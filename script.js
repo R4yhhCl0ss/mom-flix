@@ -29,12 +29,14 @@ function criarCardVideo(video, mostrarPlayer = true) {
 
   const midia = mostrarPlayer
     ? (video.videoUrl
-        ? `<video class="video-player" controls src="${video.videoUrl}"></video>`
-        : `<div class="video-placeholder">▶ ${video.titulo}</div>`)
+        ? `<video class="video-player" controls preload="metadata" src="${video.videoUrl}"></video>`
+        : `<div class="video-placeholder">▶️ ${video.titulo}</div>`)
     : '';
 
+  const emblemaTexto = video.emblema || video.badge || '';
+
   card.innerHTML = `
-    <span class="badge">${video.badge}</span>
+    ${emblemaTexto ? `<span class="badge">${emblemaTexto}</span>` : ''}
     <h3>${video.titulo}</h3>
     <p>${video.descricao}</p>
     ${midia}
@@ -51,19 +53,22 @@ async function carregarVideos() {
     ordenarTodos('desc');
 
     const listaRec = document.getElementById('lista-rec');
+    listaRec.innerHTML = '';
     listaVideos
       .filter(v => v.recente)
       .sort((a, b) => b.id - a.id)
       .forEach(v => listaRec.appendChild(criarCardVideo(v, false)));
 
     const listaFav = document.getElementById('lista-fav');
+    listaFav.innerHTML = '';
     listaVideos
       .filter(v => v.favorito)
       .sort((a, b) => b.id - a.id)
       .forEach(v => listaFav.appendChild(criarCardVideo(v, false)));
   } catch (erro) {
+    console.error('Erro ao carregar videos.json:', erro);
     document.getElementById('lista-todos').innerHTML =
-      '<div class="card"><p>Não foi possível carregar <strong>videos.json</strong>. Abra em um servidor local ou hospedagem (não via file://).</p></div>';
+      `<div class="card"><p>Não foi possível carregar <strong>videos.json</strong>: ${erro.message}</p></div>`;
   }
 }
 
@@ -73,6 +78,7 @@ async function carregarSurpresas() {
     if (!resp.ok) throw new Error('Erro HTTP ' + resp.status);
     const surpresas = await resp.json();
     const listaSurp = document.getElementById('lista-surp');
+    listaSurp.innerHTML = '';
 
     surpresas.forEach(item => {
       const box = document.createElement('div');
@@ -95,8 +101,9 @@ async function carregarSurpresas() {
       listaSurp.appendChild(box);
     });
   } catch (erro) {
+    console.error('Erro ao carregar surpresas.json:', erro);
     document.getElementById('lista-surp').innerHTML =
-      '<div class="card"><p>Não foi possível carregar <strong>surpresas.json</strong>. Abra em um servidor local ou hospedagem (não via file://).</p></div>';
+      `<div class="card"><p>Não foi possível carregar <strong>surpresas.json</strong>: ${erro.message}</p></div>`;
   }
 }
 
