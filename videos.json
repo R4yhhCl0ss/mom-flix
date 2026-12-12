@@ -10,20 +10,20 @@
   },
   {
     "id": 2,
-    "titulo": "Em cada clique: você📸❤️",
+    "titulo": "Um grande plost twist do meu coração.🥹❤️",
     "emblema": "Capítulo 02",
-    "descricao": "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
-    "videoUrl": "Momôflix02.mp4",
+    "descricao": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
+    "videoUrl": "Momôflix03.mp4",
     "recente": false,
-    "favorito": false
+    "favorito": true
   },
   {
     "id": 3,
-    "titulo": "Um grande plost twist do meu coração.🥹❤️",
+    "titulo": "Em cada clique: você📸❤️",
     "emblema": "Mais atual",
-    "descricao": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
-    "videoUrl": "Momôflix03.mp4",
+    "descricao": "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
+    "videoUrl": "Momôflix02.mp4",
     "recente": true,
-    "favorito": true
+    "favorito": false
   }
 ]
