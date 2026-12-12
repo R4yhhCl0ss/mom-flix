@@ -1,19 +1,12 @@
 let listaVideos = [];
 
 function abrirAba(idPagina, botaoClicado) {
-  const paginas = document.querySelectorAll('.page');
-  const botoes = document.querySelectorAll('.tab-btn');
+  document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
 
-  paginas.forEach((pagina) => pagina.classList.remove('active'));
-  botoes.forEach((botao) => botao.classList.remove('active'));
-
-  const paginaAlvo = document.getElementById(idPagina);
-  if (paginaAlvo) {
-    paginaAlvo.classList.add('active');
-  }
-  if (botaoClicado) {
-    botaoClicado.classList.add('active');
-  }
+  const pagina = document.getElementById(idPagina);
+  if (pagina) pagina.classList.add('active');
+  if (botaoClicado) botaoClicado.classList.add('active');
 }
 
 function ordenarTodos(direcao) {
@@ -26,9 +19,7 @@ function ordenarTodos(direcao) {
     direcao === 'asc' ? Number(a.id) - Number(b.id) : Number(b.id) - Number(a.id)
   );
 
-  ordenados.forEach((video) => {
-    listaTodos.appendChild(criarCardVideo(video, true));
-  });
+  ordenados.forEach((v) => listaTodos.appendChild(criarCardVideo(v, true)));
 }
 
 function rolarPagina(direcao) {
@@ -42,32 +33,27 @@ function rolarPagina(direcao) {
 function mostrarSurpresa(idBox) {
   const box = document.getElementById(idBox);
   if (!box) return;
-
-  const visivel = box.style.display === 'block';
-  box.style.display = visivel ? 'none' : 'block';
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
 }
 
 function criarCardVideo(video, mostrarPlayer = true) {
   const card = document.createElement('div');
   card.className = 'card';
 
-  const temVideo = Boolean(video && video.videoUrl);
   const midia = mostrarPlayer
-    ? (temVideo
+    ? (video.videoUrl
         ? `<video class="video-player" controls loop playsinline preload="metadata" src="${video.videoUrl}"></video>`
         : `<div class="video-placeholder">▶️ ${video.titulo || 'Vídeo'}</div>`)
     : '';
 
-  const emblemaTexto = (video && (video.emblema || video.badge)) || '';
-  const tituloTexto = (video && video.titulo) || '';
-  const descricaoTexto = (video && video.descricao) || '';
+  const emblemaTexto = video.emblema || video.badge || '';
 
   card.innerHTML = `
     ${emblemaTexto ? `<span class="badge">${emblemaTexto}</span>` : ''}
-    <h3>${tituloTexto}</h3>
-    <p>${descricaoTexto}</p>${midia}
+    <h3>${video.titulo || ''}</h3>
+    <p>${video.descricao || ''}</p>
+    ${midia}
   `;
-
   return card;
 }
 
@@ -93,12 +79,10 @@ async function carregarVideos() {
   const listaFav = document.getElementById('lista-fav');
 
   try {
-    const resposta = await fetch('videos.json', { cache: 'no-store' });
-    if (!resposta.ok) {
-      throw new Error(`Erro HTTP ${resposta.status}`);
-    }
+    const resp = await fetch('./videos.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
 
-    const dados = await resposta.json();
+    const dados = await resp.json();
     listaVideos = Array.isArray(dados) ? dados : [];
 
     ordenarTodos('asc');
@@ -106,7 +90,7 @@ async function carregarVideos() {
     if (listaRec) {
       listaRec.innerHTML = '';
       listaVideos
-        .filter((v) => Boolean(v.recente))
+        .filter((v) => v.recente)
         .sort((a, b) => Number(b.id) - Number(a.id))
         .forEach((v) => listaRec.appendChild(criarCardVideo(v, false)));
     }
@@ -114,7 +98,7 @@ async function carregarVideos() {
     if (listaFav) {
       listaFav.innerHTML = '';
       listaVideos
-        .filter((v) => Boolean(v.favorito))
+        .filter((v) => v.favorito)
         .sort((a, b) => Number(b.id) - Number(a.id))
         .forEach((v) => listaFav.appendChild(criarCardVideo(v, false)));
     }
@@ -123,8 +107,8 @@ async function carregarVideos() {
     if (listaTodos) {
       listaTodos.innerHTML = `
         <div class="card">
-          <p>Não foi possível carregar <strong>videos.json</strong>: ${erro.message}</p>
-          <p>Confira se o site está rodando por servidor local ou hospedagem (não por <code>file://</code>) e se o JSON está válido.</p>
+          <h3>Erro ao carregar vídeos</h3>
+          <p>Detalhe: ${erro.message}. Verifique se o <strong>videos.json</strong> existe na pasta e está com JSON válido.</p>
         </div>
       `;
     }
@@ -136,9 +120,16 @@ async function carregarSurpresas() {
   if (!listaSurp) return;
 
   try {
-    const resposta = await fetch('surpresas.json', { cache: 'no-store' });
-    if (!resposta.ok) {
-      throw new Error(`Erro HTTP ${resposta.status}`); }  const surpresas = await resposta.json(); listaSurp.innerHTML = '';  (Array.isArray(surpresas) ? surpresas : []).forEach((item) => { const box = document.createElement('div'); box.className = 'surp-box'; const idSecreta = `surpresa-secreta-${item.id}`;
+    const resp = await fetch('./surpresas.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+    const surpresas = await resp.json();
+    listaSurp.innerHTML = '';
+
+    (Array.isArray(surpresas) ? surpresas : []).forEach((item) => {
+      const box = document.createElement('div');
+      box.className = 'surp-box';
+      const idSecreta = `surpresa-secreta-${item.id}`;
 
       const linkHtml = item.linkAcao
         ? `<br><a class="link-surpresa" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || 'Abrir link'}</a>`
@@ -149,14 +140,28 @@ async function carregarSurpresas() {
         <p>${item.chamada || ''}</p>
         <button type="button" class="btn-acao" onclick="mostrarSurpresa('${idSecreta}')">${item.textoBotao || 'Abrir'}</button>
         <div id="${idSecreta}" class="surpresa-secreta">
-          <strong>Recado secreto:</strong> ${item.recadoSecreto \vert{}\vert{} ''}${linkHtml}
+          <strong>Recado secreto:</strong> ${item.recadoSecreto || ''}
+          ${linkHtml}
         </div>
       `;
-
       listaSurp.appendChild(box);
     });
   } catch (erro) {
     console.error('Erro ao carregar surpresas.json:', erro);
     listaSurp.innerHTML = `
       <div class="card">
-        <p>Não foi possível carregar <strong>surpresas.json</strong>:
+        <p>Não foi possível carregar <strong>surpresas.json</strong>: ${erro.message}</p>
+      </div>
+    `;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  configurarPlayExclusivo();
+  carregarVideos();
+  carregarSurpresas();
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});
