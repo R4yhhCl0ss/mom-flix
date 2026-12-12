@@ -1,17 +1,29 @@
 [
   {
+    "id": 1,
     "titulo": "✨Cada momento ao seu lado✨",
-    "src": "Momôflix01.mp4",
-    "descricao": "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você."
+    "emblema": "Capítulo 01",
+    "descricao": "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
+    "videoUrl": "Momôflix01.mp4",
+    "recente": false,
+    "favorito": true
   },
   {
+    "id": 2,
     "titulo": "Em cada clique: você📸❤️",
-    "src": "Momôflix02.mp4",
-    "descricao": "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo."
+    "emblema": "Capítulo 02",
+    "descricao": "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
+    "videoUrl": "Momôflix02.mp4",
+    "recente": false,
+    "favorito": false
   },
   {
+    "id": 3,
     "titulo": "Um grande plost twist do meu coração.🥹❤️",
-    "src": "Momôflix03.mp4",
-    "descricao": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti."
+    "emblema": "Mais atual",
+    "descricao": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
+    "videoUrl": "Momôflix03.mp4",
+    "recente": true,
+    "favorito": true
   }
 ]
