@@ -3,221 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nossas Histórias</title>
+  <title>MOMÔFLIX</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1e3f66" />
-  <style>
-    :root {
-      --azul: #1e3f66;
-      --verde: #4f7968;
-      --fundo: #f1e7d8;
-      --card: #ffffff;
-      --texto: #1b2a2f;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--fundo);
-      color: var(--texto);
-      min-height: 100vh;
-    }
-
-    /* Cabeçalho com degradê azul e verde */
-    header {
-      background: linear-gradient(135deg, var(--azul), var(--verde));
-      color: #fff;
-      padding: 20px 16px 0;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 6px 18px rgba(30, 63, 102, 0.22);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    header h1 {
-      margin: 0 0 16px;
-      font-size: 1.25rem;
-      text-align: center;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
-
-    /* Barra de 4 abas estilo pasta aberta */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 12px 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border-top-left-radius: 14px;
-      border-top-right-radius: 14px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    /* Aba aberta em cima */
-    .tab-btn.active {
-      background: var(--fundo);
-      color: var(--azul);
-      transform: translateY(-2px);
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Páginas de cada aba */
-    main {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
-    }
-
-    .page {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .page-header h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      color: var(--azul);
-    }
-
-    .sort-controls {
-      display: flex;
-      gap: 6px;
-    }
-
-    .arrow-btn {
-      background: linear-gradient(135deg, var(--azul), var(--verde));
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* Cards de conteúdo */
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      border-left: 5px solid var(--verde);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: rgba(79, 121, 104, 0.15);
-      color: var(--verde);
-      margin-bottom: 8px;
-    }
-
-    .card h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--azul);
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      color: #46575c;
-    }
-
-    .video-placeholder {
-      margin-top: 10px;
-      height: 160px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(30, 63, 102, 0.12), rgba(79, 121, 104, 0.18));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--azul);
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    /* Área Surpresa / Falar com ela */
-    .surp-box {
-      background: linear-gradient(135deg, var(--azul), var(--verde));
-      color: #fff;
-      border-radius: 20px;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .surp-box h3 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-    }
-
-    .surp-box p {
-      margin: 0 0 16px;
-      font-size: 0.92rem;
-      opacity: 0.92;
-    }
-
-    .btn-acao {
-      display: inline-block;
-      background: #fff;
-      color: var(--azul);
-      text-decoration: none;
-      font-weight: 700;
-      padding: 12px 20px;
-      border-radius: 12px;
-      border: none;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    #surpresa-secreta {
-      display: none;
-      margin-top: 16px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 0.95rem;
-    }
-  </style>
+  <meta name="theme-color" content="#04192e" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <header>
-    <h1>Nossas Histórias</h1>
+    <h1>MOMÔFLIX</h1>
     <nav class="tabs">
       <button class="tab-btn active" onclick="abrirAba('todos', this)">TODOS</button>
       <button class="tab-btn" onclick="abrirAba('rec', this)">REC</button>
@@ -227,117 +21,39 @@
   </header>
 
   <main>
-    <!-- PÁGINA 1: TODOS (Vídeos do mais atual para o primeiro + setas) -->
     <section id="todos" class="page active">
       <div class="page-header">
         <h2>Todos os Vídeos</h2>
         <div class="sort-controls">
-          <button class="arrow-btn" onclick="inverterOrdem('lista-todos')" title="Mais atuais primeiro">↑</button>
-          <button class="arrow-btn" onclick="inverterOrdem('lista-todos')" title="Primeiros primeiro">↓</button>
+          <button class="arrow-btn" onclick="ordenarTodos('desc')" title="Mais atuais primeiro">↑</button>
+          <button class="arrow-btn" onclick="ordenarTodos('asc')" title="Primeiros primeiro">↓</button>
         </div>
       </div>
-
-      <div id="lista-todos">
-        <div class="card">
-          <span class="badge">Mais Atual</span>
-          <h3>Nosso último rolê</h3>
-          <p>Escreva aqui a história desse vídeo ou cole o link/arquivo dele.</p>
-          <div class="video-placeholder">▶ Vídeo 03 (Mais recente)</div>
-        </div>
-
-        <div class="card">
-          <span class="badge">Meio da história</span>
-          <h3>Um dia especial juntos</h3>
-          <p>Mais uma lembrança boa guardada aqui pra gente rever quando quiser.</p>
-          <div class="video-placeholder">▶ Vídeo 02</div>
-        </div>
-
-        <div class="card">
-          <span class="badge">Primeiro de todos</span>
-          <h3>Onde tudo começou</h3>
-          <p>O primeiro vídeo da nossa história.</p>
-          <div class="video-placeholder">▶ Vídeo 01 (Primeiro)</div>
-        </div>
-      </div>
+      <div id="lista-todos"></div>
     </section>
 
-    <!-- PÁGINA 2: REC (Últimos adicionados) -->
     <section id="rec" class="page">
       <div class="page-header">
         <h2>Últimos Adicionados</h2>
       </div>
-
-      <div class="card">
-        <span class="badge">Adicionado hoje</span>
-        <h3>Memória recente #1</h3>
-        <p>Coloque aqui a novidade mais recente que você subiu no app.</p>
-      </div>
-
-      <div class="card">
-        <span class="badge">Essa semana</span>
-        <h3>Memória recente #2</h3>
-        <p>Outro momento novo que acabou de entrar na nossa coleção.</p>
-      </div>
+      <div id="lista-rec"></div>
     </section>
 
-    <!-- PÁGINA 3: FAV (Favoritos do último para o primeiro) -->
     <section id="fav" class="page">
       <div class="page-header">
         <h2>Favoritos (Último → Primeiro)</h2>
       </div>
-
-      <div class="card">
-        <span class="badge">★ Favorito mais recente</span>
-        <h3>Momento inesquecível</h3>
-        <p>Nosso favorito mais novo fica sempre no topo desta aba.</p>
-      </div>
-
-      <div class="card">
-        <span class="badge">★ Primeiro favorito</span>
-        <h3>Aquele dia clássico</h3>
-        <p>O primeiro momento que virou favorito nosso.</p>
-      </div>
+      <div id="lista-fav"></div>
     </section>
 
-    <!-- PÁGINA 4: SURP (Surpresas / Falar com ela) -->
     <section id="surp" class="page">
       <div class="page-header">
         <h2>Surpresa & Recado</h2>
       </div>
-
-      <div class="surp-box">
-        <h3>Tem uma surpresa pra você ✨</h3>
-        <p>Toque no botão abaixo para abrir seu recado ou me chamar direto.</p>
-        <button class="btn-acao" onclick="mostrarSurpresa()">Abrir Surpresa</button>
-        <div id="surpresa-secreta">
-          <strong>Recado secreto:</strong> Escreva aqui uma carta, um vale-presente ou coloque o link direto do seu WhatsApp!
-        </div>
-      </div>
+      <div id="lista-surp"></div>
     </section>
   </main>
 
-  <script>
-    function abrirAba(idPagina, botaoClicado) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(idPagina).classList.add('active');
-      botaoClicado.classList.add('active');
-    }
-
-    function inverterOrdem(idLista) {
-      const lista = document.getElementById(idLista);
-      const itens = Array.from(lista.children);
-      itens.reverse().forEach(item => lista.appendChild(item));
-    }
-
-    function mostrarSurpresa() {
-      const box = document.getElementById('surpresa-secreta');
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
-    }
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
-    }
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
