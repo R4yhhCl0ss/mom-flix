@@ -1,0 +1,30 @@
+[
+  {
+    "id": 3,
+    "titulo": "Nosso último rolê",
+    "badge": "Mais Atual",
+    "descricao": "Escreva aqui a história desse vídeo ou cole o arquivo dele.",
+    "videoUrl": "",
+    "recente": true,
+    "favorito": true
+  },
+  {
+    "id": 2,
+    "titulo": "Um dia especial juntos",
+    "badge": "Meio da história",
+    "descricao": "Mais uma lembrança boa guardada aqui pra gente rever quando quiser.",
+    "videoUrl": "",
+    "recente": true,
+    "favorito": false
+  },
+  {
+    "id": 1,
+    "titulo": "Onde tudo começou",
+    "badge": "Primeiro de todos",
+    "descricao": "O primeiro vídeo da nossa história.",
+    "videoUrl": "",
+    "recente": false,
+    "favorito": true
+  }
+]
+
