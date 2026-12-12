@@ -1,29 +1,17 @@
 [
   {
-    "id": 1,
-    "titulo": "Onde tudo começou",
-    "badge": "Primeiro de todos",
-    "descricao": "O primeiro vídeo da nossa história.",
-    "videoUrl": "",
-    "recente": false,
-    "favorito": true
+    "titulo": "✨Cada momento ao seu lado✨",
+    "src": "Momôflix01.mp4",
+    "descricao": "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você."
   },
   {
-    "id": 2,
-    "titulo": "Um dia especial juntos",
-    "badge": "Meio da história",
-    "descricao": "Mais uma lembrança boa guardada aqui pra gente rever quando quiser.",
-    "videoUrl": "",
-    "recente": true,
-    "favorito": false
+    "titulo": "Em cada clique: você📸❤️",
+    "src": "Momôflix02.mp4",
+    "descricao": "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo."
   },
   {
-    "id": 3,
-    "titulo": "Nosso último rolê",
-    "badge": "Mais Atual",
-    "descricao": "Escreva aqui a história desse vídeo ou cole o arquivo dele.",
-    "videoUrl": "",
-    "recente": true,
-    "favorito": true
+    "titulo": "Um grande plost twist do meu coração.🥹❤️",
+    "src": "Momôflix03.mp4",
+    "descricao": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti."
   }
 ]
