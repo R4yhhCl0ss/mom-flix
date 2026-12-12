@@ -1,5 +1,41 @@
 let listaVideos = [];
 
+const VIDEOS_PADRAO = [
+  {
+    id: 1,
+    titulo: "✨Cada momento ao seu lado✨",
+    emblema: "Capítulo 01",
+    src: "01.mp4",
+    citacao: "",
+    descricao: "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
+    data: "",
+    recente: false,
+    favorito: true
+  },
+  {
+    id: 2,
+    titulo: "Em cada clique: você📸❤️",
+    emblema: "Capítulo 02",
+    src: "02.mp4",
+    citacao: "",
+    descricao: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
+    data: "",
+    recente: false,
+    favorito: false
+  },
+  {
+    id: 3,
+    titulo: "Um grande plost twist do meu coração.🥹❤️",
+    emblema: "Mais atual",
+    src: "03.mp4",
+    citacao: "",
+    descricao: "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
+    data: "",
+    recente: true,
+    favorito: true
+  }
+];
+
 function abrirAba(idPagina, botaoClicado) {
   document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -40,18 +76,23 @@ function criarCardVideo(video, mostrarPlayer = true) {
   const card = document.createElement('div');
   card.className = 'card';
 
+  const caminhoVideo = video.src || video.videoUrl || '';
   const midia = mostrarPlayer
-    ? (video.videoUrl
-        ? `<video class="video-player" controls loop playsinline preload="metadata" src="${video.videoUrl}"></video>`
+    ? (caminhoVideo
+        ? `<video class="video-player" controls loop playsinline preload="metadata" src="${caminhoVideo}"></video>`
         : `<div class="video-placeholder">▶️ ${video.titulo || 'Vídeo'}</div>`)
     : '';
 
   const emblemaTexto = video.emblema || video.badge || '';
+  const citacaoHtml = video.citacao ? `<p class="citacao"><em>"${video.citacao}"</em></p>` : '';
+  const dataHtml = video.data ? `<p class="data-video"><small>${video.data}</small></p>` : '';
 
   card.innerHTML = `
     ${emblemaTexto ? `<span class="badge">${emblemaTexto}</span>` : ''}
     <h3>${video.titulo || ''}</h3>
+    ${citacaoHtml}
     <p>${video.descricao || ''}</p>
+    ${dataHtml}
     ${midia}
   `;
   return card;
@@ -73,95 +114,26 @@ function configurarPlayExclusivo() {
   }, true);
 }
 
-async function carregarVideos() {
-  const listaTodos = document.getElementById('lista-todos');
+function renderizarListasDeVideos() {
+  ordenarTodos('asc');
+
   const listaRec = document.getElementById('lista-rec');
+  if (listaRec) {
+    listaRec.innerHTML = '';
+    listaVideos
+      .filter((v) => Boolean(v.recente))
+      .sort((a, b) => Number(b.id) - Number(a.id))
+      .forEach((v) => listaRec.appendChild(criarCardVideo(v, false)));
+  }
+
   const listaFav = document.getElementById('lista-fav');
-
-  try {
-    const resp = await fetch('./videos.json', { cache: 'no-store' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-
-    const dados = await resp.json();
-    listaVideos = Array.isArray(dados) ? dados : [];
-
-    ordenarTodos('asc');
-
-    if (listaRec) {
-      listaRec.innerHTML = '';
-      listaVideos
-        .filter((v) => v.recente)
-        .sort((a, b) => Number(b.id) - Number(a.id))
-        .forEach((v) => listaRec.appendChild(criarCardVideo(v, false)));
-    }
-
-    if (listaFav) {
-      listaFav.innerHTML = '';
-      listaVideos
-        .filter((v) => v.favorito)
-        .sort((a, b) => Number(b.id) - Number(a.id))
-        .forEach((v) => listaFav.appendChild(criarCardVideo(v, false)));
-    }
-  } catch (erro) {
-    console.error('Erro ao carregar videos.json:', erro);
-    if (listaTodos) {
-      listaTodos.innerHTML = `
-        <div class="card">
-          <h3>Erro ao carregar vídeos</h3>
-          <p>Detalhe: ${erro.message}. Verifique se o <strong>videos.json</strong> existe na pasta e está com JSON válido.</p>
-        </div>
-      `;
-    }
+  if (listaFav) {
+    listaFav.innerHTML = '';
+    listaVideos
+      .filter((v) => Boolean(v.favorito))
+      .sort((a, b) => Number(b.id) - Number(a.id))
+      .forEach((v) => listaFav.appendChild(criarCardVideo(v, false)));
   }
 }
 
-async function carregarSurpresas() {
-  const listaSurp = document.getElementById('lista-surp');
-  if (!listaSurp) return;
-
-  try {
-    const resp = await fetch('./surpresas.json', { cache: 'no-store' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-
-    const surpresas = await resp.json();
-    listaSurp.innerHTML = '';
-
-    (Array.isArray(surpresas) ? surpresas : []).forEach((item) => {
-      const box = document.createElement('div');
-      box.className = 'surp-box';
-      const idSecreta = `surpresa-secreta-${item.id}`;
-
-      const linkHtml = item.linkAcao
-        ? `<br><a class="link-surpresa" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || 'Abrir link'}</a>`
-        : '';
-
-      box.innerHTML = `
-        <h3>${item.titulo || ''}</h3>
-        <p>${item.chamada || ''}</p>
-        <button type="button" class="btn-acao" onclick="mostrarSurpresa('${idSecreta}')">${item.textoBotao || 'Abrir'}</button>
-        <div id="${idSecreta}" class="surpresa-secreta">
-          <strong>Recado secreto:</strong> ${item.recadoSecreto || ''}
-          ${linkHtml}
-        </div>
-      `;
-      listaSurp.appendChild(box);
-    });
-  } catch (erro) {
-    console.error('Erro ao carregar surpresas.json:', erro);
-    listaSurp.innerHTML = `
-      <div class="card">
-        <p>Não foi possível carregar <strong>surpresas.json</strong>: ${erro.message}</p>
-      </div>
-    `;
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  configurarPlayExclusivo();
-  carregarVideos();
-  carregarSurpresas();
-
-  if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-});
+async function carregarVideos
