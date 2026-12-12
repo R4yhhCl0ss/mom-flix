@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOMÔFLIX</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#04192e" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>MOMÔFLIX</h1>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="abrirAba('todos', this)">TODOS</button>
+      <button class="tab-btn" onclick="abrirAba('rec', this)">REC</button>
+      <button class="tab-btn" onclick="abrirAba('fav', this)">FAV</button>
+      <button class="tab-btn" onclick="abrirAba('surp', this)">SURP</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PÁGINA 1: TODOS -->
+    <section id="todos" class="page active">
+      <div class="page-header">
+        <h2>Todos os Vídeos</h2>
+        <div class="sort-controls">
+          <button class="arrow-btn" onclick="inverterOrdem('lista-todos')" title="Mais atuais primeiro">↑</button>
+          <button class="arrow-btn" onclick="inverterOrdem('lista-todos')" title="Primeiros primeiro">↓</button>
+        </div>
+      </div>
+      <div id="lista-todos"></div>
+    </section>
+
+    <!-- PÁGINA 2: REC -->
+    <section id="rec" class="page">
+      <div class="page-header">
+        <h2>Últimos Adicionados</h2>
+      </div>
+      <div id="lista-rec"></div>
+    </section>
+
+    <!-- PÁGINA 3: FAV -->
+    <section id="fav" class="page">
+      <div class="page-header">
+        <h2>Favoritos (Último → Primeiro)</h2>
+      </div>
+      <div id="lista-fav"></div>
+    </section>
+
+    <!-- PÁGINA 4: SURP -->
+    <section id="surp" class="page">
+      <div class="page-header">
+        <h2>Surpresa & Recado</h2>
+      </div>
+      <div id="lista-surp"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
