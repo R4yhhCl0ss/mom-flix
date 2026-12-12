@@ -18,6 +18,14 @@ function ordenarTodos(direcao) {
   ordenados.forEach(v => listaTodos.appendChild(criarCardVideo(v, true)));
 }
 
+function rolarPagina(direcao) {
+  if (direcao === 'up') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (direcao === 'down') {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }
+}
+
 function mostrarSurpresa(idBox) {
   const box = document.getElementById(idBox);
   box.style.display = box.style.display === 'block' ? 'none' : 'block';
@@ -66,7 +74,7 @@ async function carregarVideos() {
     if (!resp.ok) throw new Error('Erro HTTP ' + resp.status);
     listaVideos = await resp.json();
 
-    ordenarTodos('desc');
+    ordenarTodos('asc');
 
     const listaRec = document.getElementById('lista-rec');
     listaRec.innerHTML = '';
@@ -123,12 +131,4 @@ async function carregarSurpresas() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  configurarPlayExclusivo();
-  carregarVideos();
-  carregarSurpresas();
-});
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
+document.addEvent
