@@ -11,9 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const featuredDesc = document.getElementById("featured-desc");
 
   const videosShowcase = document.getElementById("videos-showcase");
-  const surprisesShowcase = document.getElementById("surprises-showcase");
-  const memoriesShowcase = document.getElementById("memories-showcase");
-  const usCount = document.getElementById("us-count");
+  const favoritesShowcase = document.getElementById("favorites-showcase");
+  const recentShowcase = document.getElementById("recent-showcase");
 
   const modal = document.getElementById("player-modal");
   const closePlayerBtn = document.getElementById("close-player");
@@ -37,7 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
       </svg>`
     );
 
-  // Tenta capturar um frame real do vídeo como capa
   function capturarFrameDoVideo(videoSrc, imgEl) {
     if (!videoSrc) {
       imgEl.src = fallbackCapa;
@@ -96,7 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Prioriza capa informada no JSON ou arquivo cap-X.jpg; se não existir, pega frame do vídeo
   function aplicarCapaDoVideo(imgEl, item, index) {
     imgEl.src = fallbackCapa;
     const candidato = item.capa || item.poster || item.thumb || `./cap-${item.id || index + 1}.jpg`;
@@ -169,6 +166,28 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.setAttribute("aria-hidden", "true");
   });
 
+  function criarCardCapitulo(vid, idx) {
+    const tile = document.createElement("article");
+    tile.className = "chapter-tile";
+    tile.innerHTML = `
+      <div class="tile-thumb">
+        <img alt="${vid.titulo || ""}" />
+        <span class="tile-play">▶</span>
+      </div>
+      <div class="tile-body">
+        <div class="tile-top-line">
+          <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
+          ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
+        </div>
+        <h3 class="tile-title">${vid.titulo || ""}</h3>
+        <p class="tile-sub">${vid.descricao || ""}</p>
+      </div>
+    `;
+    aplicarCapaDoVideo(tile.querySelector("img"), vid, idx);
+    tile.addEventListener("click", () => openPlayer(vid));
+    return tile;
+  }
+
   // Carrega videos.json: lista do 1 ao último, e destaque maior = último colocado
   fetch("./videos.json")
     .then((res) => {
@@ -177,8 +196,6 @@ document.addEventListener("DOMContentLoaded", () => {
     })
     .then((videos) => {
       if (!Array.isArray(videos) || videos.length === 0) return;
-
-      if (usCount) usCount.textContent = String(videos.length);
 
       const ultimoIndex = videos.length - 1;
       const ultimo = videos[ultimoIndex];
@@ -192,71 +209,24 @@ document.addEventListener("DOMContentLoaded", () => {
       featuredTrigger.onclick = () => openPlayer(ultimo);
 
       videosShowcase.innerHTML = "";
-      memoriesShowcase.innerHTML = "";
+      favoritesShowcase.innerHTML = "";
+      recentShowcase.innerHTML = "";
 
       videos.forEach((vid, idx) => {
-        const tile = document.createElement("article");
-        tile.className = "chapter-tile";
-        tile.innerHTML = `
-          <div class="tile-thumb">
-            <img alt="${vid.titulo || ""}" />
-            <span class="tile-play">▶</span>
-          </div>
-          <div class="tile-body">
-            <div class="tile-top-line">
-              <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
-              ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
-            </div>
-            <h3 class="tile-title">${vid.titulo || ""}</h3>
-            <p class="tile-sub">${vid.descricao || ""}</p>
-          </div>
-        `;
-        aplicarCapaDoVideo(tile.querySelector("img"), vid, idx);
-        tile.addEventListener("click", () => openPlayer(vid));
-        videosShowcase.appendChild(tile);
+        videosShowcase.appendChild(criarCardCapitulo(vid, idx));
 
-        const mem = document.createElement("article");
-        mem.className = "memory-card";
-        mem.innerHTML = `
-          <span class="m-badge">${vid.emblema || ""}</span>
-          <h3>${vid.titulo || ""}</h3>
-          <p>${vid.descricao || ""}</p>
-        `;
-        memoriesShowcase.appendChild(mem);
+        if (vid.favorito) {
+          favoritesShowcase.appendChild(criarCardCapitulo(vid, idx));
+        }
+
+        if (vid.recente) {
+          recentShowcase.appendChild(criarCardCapitulo(vid, idx));
+        }
       });
-    })
-    .catch(() => {});
 
-  // Carrega surpresas.json
-  fetch("./surpresas.json")
-    .then((res) => {
-      if (!res.ok) throw new Error("Falha ao carregar surpresas.json");
-      return res.json();
-    })
-    .then((surpresas) => {
-      if (!Array.isArray(surpresas) || surpresas.length === 0) return;
-      surprisesShowcase.innerHTML = "";
-
-      surpresas.forEach((item) => {
-        const box = document.createElement("article");
-        box.className = "surprise-box";
-        const linkHtml = item.linkAcao
-          ? `<a class="s-link" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || "Abrir link"}</a>`
-          : "";
-        box.innerHTML = `
-          <h3>${item.titulo || ""}</h3>
-          <p class="s-call">${item.chamada || ""}</p>
-          <button type="button" class="s-btn">${item.textoBotao || "Abrir Surpresa"}</button>
-          <div class="s-secret">
-            <div>${item.recadoSecreto || ""}</div>
-            ${linkHtml}
-          </div>
-        `;
-        box.querySelector(".s-btn").addEventListener("click", () => {
-          box.classList.toggle("open");
-        });
-        surprisesShowcase.appendChild(box);
-      });
+      if (recentShowcase.children.length === 0) {
+        recentShowcase.appendChild(criarCardCapitulo(ultimo, ultimoIndex));
+      }
     })
     .catch(() => {});
 });
