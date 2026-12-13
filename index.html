@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#03151b">
   <title>MOMOFLIX 🍿</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <main class="page" id="top">
@@ -42,11 +42,25 @@
       <h2>Suporte 💚</h2>
       <div class="support-card">
         <div class="support-avatar-wrap">
-          <img class="support-photo" src="Suporte01.jpg?v=10" alt="Foto de Rayssa">
+          <img class="support-photo" src="Suporte01.jpg?v=15" alt="Foto de Rayssa">
         </div>
         <div class="support-content">
           <span class="support-badge">SEU AMÔ • SUPORTE</span>
           <p class="support-caption">Ficou com alguma dúvida, quer mandar um feedback ou pedir uma surpresa nova? Fala direto comigo!</p>
+
+          <div class="surprise-area">
+            <button type="button" class="folded-btn" id="surpriseBtn" aria-expanded="false" aria-controls="surpriseBox">
+              <span class="folded-btn-text">🥚 Easter egg escondido</span>
+              <span class="folded-corner" aria-hidden="true"></span>
+            </button>
+
+            <div class="surprise-box" id="surpriseBox" hidden>
+              <img class="surprise-photo" id="surprisePhoto" src="" alt="Easter egg secreto">
+              <p class="surprise-message" id="surpriseMessage"></p>
+              <button type="button" class="surprise-next" id="nextSurpriseBtn">Próximo easter egg ↻</button>
+            </div>
+          </div>
+
           <a
             class="whatsapp-btn"
             href="https://wa.me/5551996381984?text=Ol%C3%A1%2C%20tenho%20algo%20para%20dizer%20sobre%20o%20Apk%20Mom%C3%B4flix!%20podemos%20conversar%3F"
@@ -60,12 +74,4 @@
     </section>
 
     <div class="nav-arrows">
-      <button type="button" class="nav-arrow" aria-label="Voltar ao início" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-      <button type="button" class="nav-arrow down" aria-label="Descer para o próximo conteúdo" onclick="window.scrollBy({top:window.innerHeight*.75,behavior:'smooth'})">↓</button>
-    </div>
-    <footer>MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE</footer>
-  </main>
-
-  <script src="script.js?v=10"></script>
-</body>
-</html>
+      <button type="button" class="nav-arrow" aria
