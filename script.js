@@ -57,7 +57,8 @@
     } catch {}
   }
 
-  function toggleSet(set, id) {
+  function toggleSet(set, id, event) {
+    event.stopPropagation(); // Impede de abrir/fechar o vídeo ao curtir
     if (set.has(id)) {
       set.delete(id);
     } else {
@@ -67,7 +68,8 @@
     render();
   }
 
-  function playItem(item) {
+  function playItem(item, event) {
+    if (event) event.stopPropagation(); // Impede de abrir/fechar ao clicar no play
     if (item.type === "photo") {
       window.open(item.image, "_blank");
       return;
@@ -85,25 +87,34 @@
     const isLiked = liked.has(item.id);
     const isFav = favorites.has(item.id);
     const el = document.createElement("article");
-    el.className = "media-card";
+    el.className = "media-card collapsable";
+    el.dataset.id = item.id;
+
     el.innerHTML = `
       <img class="thumb" src="${item.image}" alt="${item.title}">
       <div class="media-info">
         <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
         <h3>${item.title}</h3>
-        <p>${item.description}</p>
-        <div class="actions">
-          <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
-          <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+        <div class="expanded-details">
+          <p>${item.description}</p>
+          <div class="actions">
+            <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
+            <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+          </div>
         </div>
       </div>
       <button type="button" class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
     `;
 
-    el.querySelector('[data-action="like"]').addEventListener("click", () => toggleSet(liked, item.id));
-    el.querySelector('[data-action="favorite"]').addEventListener("click", () => toggleSet(favorites, item.id));
-    el.querySelector(".play").addEventListener("click", () => playItem(item));
-    el.querySelector(".thumb").addEventListener("click", () => playItem(item));
+    // Clique no cartão expande/recolhe a legenda
+    el.addEventListener("click", () => {
+      el.classList.toggle("is-expanded");
+    });
+
+    el.querySelector('[data-action="like"]').addEventListener("click", (e) => toggleSet(liked, item.id, e));
+    el.querySelector('[data-action="favorite"]').addEventListener("click", (e) => toggleSet(favorites, item.id, e));
+    el.querySelector(".play").addEventListener("click", (e) => playItem(item, e));
+    el.querySelector(".thumb").addEventListener("click", (e) => playItem(item, e));
     return el;
   }
 
