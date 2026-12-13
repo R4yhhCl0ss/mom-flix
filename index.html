@@ -38,10 +38,10 @@
       <!-- Maior vídeo = último colocado no videos.json -->
       <article class="featured-stage" id="featured-trigger">
         <div class="featured-frame">
-          <img id="featured-poster" src="./capa-destaque.jpg" alt="Vídeo em destaque" />
+          <img id="featured-poster" src="" alt="Capa do vídeo em destaque" />
           <div class="featured-scrim"></div>
           <span class="featured-badge" id="featured-badge">Mais atual</span>
-          <button type="button" class="featured-play" aria-label="Assistir vídeo em destaque">▶</button>
+          <button type="button" class="featured-play" aria-label="Assistir vídeo em destaque">▶️</button>
           <div class="featured-caption">
             <span class="featured-kicker" id="featured-kicker">EM ALTA • ÚLTIMO ADICIONADO</span>
             <h2 id="featured-title">Carregando...</h2>
@@ -74,7 +74,7 @@
     <section id="aba-memorias" class="tab-panel">
       <div class="panel-heading">
         <h2>Nossas Memórias</h2>
-        <p>Citações e lembranças de cada capítulo.</p>
+        <p>Lembranças de cada capítulo.</p>
       </div>
       <div id="memories-showcase" class="memories-showcase"></div>
     </section>
@@ -104,7 +104,7 @@
     <button type="button" id="floating-down" class="dir-btn dir-blue floating-dir" title="Descer tela" aria-label="Descer tela">▼</button>
   </div>
 
-  <!-- Player Modal com legenda/citação -->
+  <!-- Player Modal limpo (sem legendas) -->
   <div id="player-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-top">
@@ -117,12 +117,10 @@
 
       <div class="stage-box">
         <video id="video-element" controls playsinline preload="metadata"></video>
-        <div id="subtitle-banner" class="subtitle-banner hidden"></div>
       </div>
 
       <div class="modal-bottom">
         <p id="modal-desc"></p>
-        <button type="button" id="toggle-subtitle" class="cc-chip active">CC Legenda: ON</button>
       </div>
     </div>
   </div>
