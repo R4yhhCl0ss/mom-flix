@@ -11,8 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const featuredDesc = document.getElementById("featured-desc");
 
   const videosShowcase = document.getElementById("videos-showcase");
-  const favoritesShowcase = document.getElementById("favorites-showcase");
   const recentShowcase = document.getElementById("recent-showcase");
+  const favoritesShowcase = document.getElementById("favorites-showcase");
 
   const modal = document.getElementById("player-modal");
   const closePlayerBtn = document.getElementById("close-player");
@@ -209,18 +209,18 @@ document.addEventListener("DOMContentLoaded", () => {
       featuredTrigger.onclick = () => openPlayer(ultimo);
 
       videosShowcase.innerHTML = "";
-      favoritesShowcase.innerHTML = "";
       recentShowcase.innerHTML = "";
+      favoritesShowcase.innerHTML = "";
 
       videos.forEach((vid, idx) => {
         videosShowcase.appendChild(criarCardCapitulo(vid, idx));
 
-        if (vid.favorito) {
-          favoritesShowcase.appendChild(criarCardCapitulo(vid, idx));
-        }
-
         if (vid.recente) {
           recentShowcase.appendChild(criarCardCapitulo(vid, idx));
+        }
+
+        if (vid.favorito) {
+          favoritesShowcase.appendChild(criarCardCapitulo(vid, idx));
         }
       });
 
