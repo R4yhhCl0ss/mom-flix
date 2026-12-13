@@ -25,12 +25,12 @@
       </div>
     </header>
 
-    <!-- Abas em cima -->
+    <!-- Abas em cima: Vídeos, Suporte, Favoritos, Recentes -->
     <nav class="top-tabs" aria-label="Seções do MOMOFLIX">
       <button type="button" class="top-tab active" data-tab="aba-videos">Vídeos</button>
-      <button type="button" class="top-tab" data-tab="aba-surpresas">Surpresas</button>
-      <button type="button" class="top-tab" data-tab="aba-memorias">Memórias</button>
-      <button type="button" class="top-tab" data-tab="aba-nos">Nós</button>
+      <button type="button" class="top-tab" data-tab="aba-suporte">Suporte</button>
+      <button type="button" class="top-tab" data-tab="aba-favoritos">Favoritos</button>
+      <button type="button" class="top-tab" data-tab="aba-recentes">Recentes</button>
     </nav>
 
     <!-- ABA 1: VÍDEOS -->
@@ -61,43 +61,36 @@
       <div id="videos-showcase" class="chapters-showcase"></div>
     </section>
 
-    <!-- ABA 2: SURPRESAS -->
-    <section id="aba-surpresas" class="tab-panel">
+    <!-- ABA 2: SUPORTE -->
+    <section id="aba-suporte" class="tab-panel">
       <div class="panel-heading">
-        <h2>Caixinha de Surpresas</h2>
-        <p>Recados e momentos especiais guardados aqui.</p>
-      </div>
-      <div id="surprises-showcase" class="surprises-showcase"></div>
-    </section>
-
-    <!-- ABA 3: MEMÓRIAS -->
-    <section id="aba-memorias" class="tab-panel">
-      <div class="panel-heading">
-        <h2>Nossas Memórias</h2>
-        <p>Lembranças de cada capítulo.</p>
-      </div>
-      <div id="memories-showcase" class="memories-showcase"></div>
-    </section>
-
-    <!-- ABA 4: NÓS -->
-    <section id="aba-nos" class="tab-panel">
-      <div class="panel-heading">
-        <h2>Sobre Nós</h2>
-        <p>Cada capítulo feito com carinho.</p>
+        <h2>Suporte</h2>
+        <p>Dicas rápidas se algum vídeo ou capa demorar para carregar.</p>
       </div>
       <div class="us-card">
-        <div class="us-metrics">
-          <div class="metric-pill">
-            <strong id="us-count">0</strong>
-            <span>Capítulos</span>
-          </div>
-          <div class="metric-pill">
-            <strong>∞</strong>
-            <span>Conexão</span>
-          </div>
-        </div>
-        <p class="us-note">Do primeiro momento até o último capítulo em cartaz, tudo reunido no nosso cantinho verde e azul.</p>
+        <p class="us-note">
+          • Se um vídeo não abrir, confira se o arquivo está na mesma pasta do <strong>index.html</strong> e com o mesmo nome do <strong>videos.json</strong>.<br><br>
+          • Use as setinhas <strong>▲</strong> e <strong>▼</strong> para subir e descer a tela com facilidade.
+        </p>
       </div>
+    </section>
+
+    <!-- ABA 3: FAVORITOS -->
+    <section id="aba-favoritos" class="tab-panel">
+      <div class="panel-heading">
+        <h2>Favoritos</h2>
+        <p>Os capítulos marcados como favoritos.</p>
+      </div>
+      <div id="favorites-showcase" class="chapters-showcase"></div>
+    </section>
+
+    <!-- ABA 4: RECENTES -->
+    <section id="aba-recentes" class="tab-panel">
+      <div class="panel-heading">
+        <h2>Recentes</h2>
+        <p>Os capítulos mais recentes adicionados.</p>
+      </div>
+      <div id="recent-showcase" class="chapters-showcase"></div>
     </section>
 
     <!-- Setinha flutuante de descer -->
