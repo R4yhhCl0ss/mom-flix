@@ -26,6 +26,21 @@
     }
   ];
 
+  const FALLBACK_EGGS = [
+    {
+      image: "egg1.jpg",
+      text: "Easter egg #1: Achou mesmo que ia passar batido? Te amo demais, meu amor! 💚💙"
+    },
+    {
+      image: "egg2.jpg",
+      text: "Easter egg #2: Vale oficial de um dia de preguiça, comida boa e nós dois juntinhos. ✨"
+    },
+    {
+      image: "egg3.jpg",
+      text: "Easter egg #3: Você é o plot twist mais bonito que já aconteceu na minha vida. ❤️"
+    }
+  ];
+
   const readSet = key => {
     try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
     catch { return new Set(); }
@@ -43,6 +58,8 @@
   let recent = readArray("momoflix_recent");
   let currentTab = "videos";
   let items = [...FALLBACK_ITEMS];
+  let easterEggs = [...FALLBACK_EGGS];
+  let eggIndex = 0;
 
   function save() {
     try {
@@ -104,6 +121,57 @@
     el.querySelector(".play").addEventListener("click", e => playItem(item, e));
     el.querySelector(".thumb").addEventListener("click", e => playItem(item, e));
     return el;
+  }
+
+  function showEgg(index) {
+    const photo = document.getElementById("surprisePhoto");
+    const msg = document.getElementById("surpriseMessage");
+    if (!easterEggs.length) return;
+    const safeIndex = ((index % easterEggs.length) + easterEggs.length) % easterEggs.length;
+    const current = easterEggs[safeIndex];
+    if (!current) return;
+
+    if (photo) {
+      if (current.image) {
+        photo.style.display = "block";
+        photo.src = `${current.image}?v=15`;
+        photo.alt = current.text || "Easter egg";
+      } else {
+        photo.style.display = "none";
+      }
+    }
+    if (msg) {
+      msg.textContent = current.text || "";
+    }
+  }
+
+  function setupSurprise() {
+    const btn = document.getElementById("surpriseBtn");
+    const box = document.getElementById("surpriseBox");
+    const nextBtn = document.getElementById("nextSurpriseBtn");
+
+    if (!btn || !box) return;
+
+    btn.addEventListener("click", () => {
+      const willOpen = box.hasAttribute("hidden");
+      if (willOpen) {
+        box.removeAttribute("hidden");
+        btn.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        showEgg(eggIndex);
+      } else {
+        box.setAttribute("hidden", "");
+        btn.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        eggIndex = (eggIndex + 1) % easterEggs.length;
+        showEgg(eggIndex);
+      });
+    }
   }
 
   function render() {
@@ -172,14 +240,29 @@
     const searchBox = document.getElementById("searchBox");
     if (searchBox) searchBox.addEventListener("input", render);
 
+    setupSurprise();
     render();
 
-    fetch("videos.json?v=10", { cache: "no-store" })
+    fetch("videos.json?v=15", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           items = data;
           render();
+        }
+      })
+      .catch(() => {});
+
+    fetch("surprises.json?v=15", { cache: "no-store" })
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          easterEggs = data;
+          eggIndex = 0;
+          const box = document.getElementById("surpriseBox");
+          if (box && !box.hasAttribute("hidden")) {
+            showEgg(eggIndex);
+          }
         }
       })
       .catch(() => {});
