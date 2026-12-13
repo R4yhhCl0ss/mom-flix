@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const imgPerfil = document.getElementById("img-perfil");
   const featuredTrigger = document.getElementById("featured-trigger");
-  const featuredPoster = document.getElementById("featured-poster");
+  const featuredFrame = document.getElementById("featured-frame");
   const featuredBadge = document.getElementById("featured-badge");
   const featuredKicker = document.getElementById("featured-kicker");
   const featuredTitle = document.getElementById("featured-title");
@@ -36,84 +36,77 @@ document.addEventListener("DOMContentLoaded", () => {
       </svg>`
     );
 
-  function capturarFrameDoVideo(videoSrc, imgEl) {
-    if (!videoSrc) {
-      imgEl.src = fallbackCapa;
-      return;
-    }
-
-    const tempVideo = document.createElement("video");
-    tempVideo.muted = true;
-    tempVideo.playsInline = true;
-    tempVideo.preload = "auto";
-    tempVideo.src = videoSrc;
-
-    let finalizado = false;
-    const fail = () => {
-      if (finalizado) return;
-      finalizado = true;
-      imgEl.src = fallbackCapa;
-    };
-
-    const timer = setTimeout(fail, 5000);
-
-    tempVideo.addEventListener("error", fail, { once: true });
-
-    tempVideo.addEventListener(
-      "loadeddata",
-      () => {
-        if (finalizado) return;
-        const duracao = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : 2;
-        tempVideo.currentTime = Math.min(0.8, duracao * 0.1);
-      },
-      { once: true }
-    );
-
-    tempVideo.addEventListener(
-      "seeked",
-      () => {
-        if (finalizado) return;
-        try {
-          const w = tempVideo.videoWidth || 640;
-          const h = tempVideo.videoHeight || 360;
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(tempVideo, 0, 0, w, h);
-          const url = canvas.toDataURL("image/jpeg", 0.85);
-          clearTimeout(timer);
-          finalizado = true;
-          imgEl.src = url && url.length > 100 ? url : fallbackCapa;
-        } catch {
-          clearTimeout(timer);
-          fail();
-        }
-      },
-      { once: true }
-    );
-  }
-
-  function aplicarCapaDoVideo(imgEl, item, index) {
-    imgEl.src = fallbackCapa;
-    const candidato = item.capa || item.poster || item.thumb || `./cap-${item.id || index + 1}.jpg`;
-
-    const probe = new Image();
-    probe.onload = () => {
-      imgEl.src = candidato;
-    };
-    probe.onerror = () => {
-      capturarFrameDoVideo(item.src, imgEl);
-    };
-    probe.src = candidato;
-  }
-
   if (imgPerfil) {
     imgPerfil.onerror = () => {
       imgPerfil.onerror = null;
       imgPerfil.src = fallbackCapa;
     };
     imgPerfil.src = "./perfil.jpg";
+  }
+
+  function criarMidiaCapa(item, index) {
+    const holder = document.createElement("div");
+    holder.style.position = "relative";
+    holder.style.width = "100%";
+    holder.style.height = "100%";
+
+    const img = document.createElement("img");
+    img.alt = item.titulo || "Capa do vídeo";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    img.style.display = "block";
+
+    const candidato = item.capa || item.poster || item.thumb || `./cap-${item.id || index + 1}.jpg`;
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = fallbackCapa;
+    };
+    img.src = candidato;
+
+    holder.appendChild(img);
+
+    if (item.src) {
+      const vid = document.createElement("video");
+      vid.src = item.src;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      vid.controls = false;
+      vid.disablePictureInPicture = true;
+      vid.style.position = "absolute";
+      vid.style.inset = "0";
+      vid.style.width = "100%";
+      vid.style.height = "100%";
+      vid.style.objectFit = "cover";
+      vid.style.pointerEvents = "none";
+      vid.style.opacity = "0";
+      vid.style.transition = "opacity 0.2s ease";
+
+      const mostrarFrame = () => {
+        vid.style.opacity = "1";
+      };
+
+      vid.addEventListener(
+        "loadedmetadata",
+        () => {
+          try {
+            const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 2;
+            vid.currentTime = Math.min(0.6, dur * 0.1);
+          } catch {
+            mostrarFrame();
+          }
+        },
+        { once: true }
+      );
+
+      vid.addEventListener("seeked", mostrarFrame, { once: true });
+      vid.addEventListener("loadeddata", mostrarFrame, { once: true });
+
+      holder.appendChild(vid);
+    }
+
+    return holder;
   }
 
   // Troca de abas no topo
@@ -129,15 +122,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Setinhas subir / descer
-  document.getElementById("scroll-up-btn").addEventListener("click", () => {
-    window.scrollBy({ top: -320, behavior: "smooth" });
-  });
-  document.getElementById("scroll-down-btn").addEventListener("click", () => {
-    window.scrollBy({ top: 320, behavior: "smooth" });
-  });
-  document.getElementById("floating-down").addEventListener("click", () => {
-    window.scrollBy({ top: 420, behavior: "smooth" });
-  });
+  const upBtn = document.getElementById("scroll-up-btn");
+  const downBtn = document.getElementById("scroll-down-btn");
+  const floatBtn = document.getElementById("floating-down");
+
+  if (upBtn) upBtn.addEventListener("click", () => window.scrollBy({ top: -320, behavior: "smooth" }));
+  if (downBtn) downBtn.addEventListener("click", () => window.scrollBy({ top: 320, behavior: "smooth" }));
+  if (floatBtn) floatBtn.addEventListener("click", () => window.scrollBy({ top: 420, behavior: "smooth" }));
 
   // Player sem legenda
   function openPlayer(item) {
@@ -145,12 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modalTitle.textContent = item.titulo || "Sem título";
     modalDesc.textContent = item.descricao || "";
 
-    if (item.capa || item.poster || item.thumb) {
-      videoEl.poster = item.capa || item.poster || item.thumb;
-    } else {
-      videoEl.removeAttribute("poster");
-    }
-
+    videoEl.removeAttribute("poster");
     videoEl.src = item.src || "";
     videoEl.load();
     modal.classList.add("open");
@@ -158,32 +144,42 @@ document.addEventListener("DOMContentLoaded", () => {
     videoEl.play().catch(() => {});
   }
 
-  closePlayerBtn.addEventListener("click", () => {
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-  });
+  if (closePlayerBtn) {
+    closePlayerBtn.addEventListener("click", () => {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    });
+  }
 
   function criarCardCapitulo(vid, idx) {
     const tile = document.createElement("article");
     tile.className = "chapter-tile";
-    tile.innerHTML = `
-      <div class="tile-thumb">
-        <img alt="${vid.titulo || ""}" />
-        <span class="tile-play">▶</span>
+
+    const thumbBox = document.createElement("div");
+    thumbBox.className = "tile-thumb";
+    thumbBox.appendChild(criarMidiaCapa(vid, idx));
+
+    const playBadge = document.createElement("span");
+    playBadge.className = "tile-play";
+    playBadge.textContent = "▶";
+    thumbBox.appendChild(playBadge);
+
+    const bodyBox = document.createElement("div");
+    bodyBox.className = "tile-body";
+    bodyBox.innerHTML = `
+      <div class="tile-top-line">
+        <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
+        ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
       </div>
-      <div class="tile-body">
-        <div class="tile-top-line">
-          <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
-          ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
-        </div>
-        <h3 class="tile-title">${vid.titulo || ""}</h3>
-        <p class="tile-sub">${vid.descricao || ""}</p>
-      </div>
+      <h3 class="tile-title">${vid.titulo || ""}</h3>
+      <p class="tile-sub">${vid.descricao || ""}</p>
     `;
-    aplicarCapaDoVideo(tile.querySelector("img"), vid, idx);
+
+    tile.appendChild(thumbBox);
+    tile.appendChild(bodyBox);
     tile.addEventListener("click", () => openPlayer(vid));
     return tile;
   }
@@ -200,31 +196,45 @@ document.addEventListener("DOMContentLoaded", () => {
       const ultimoIndex = videos.length - 1;
       const ultimo = videos[ultimoIndex];
 
-      featuredBadge.textContent = ultimo.emblema || "Mais atual";
-      featuredKicker.textContent = ultimo.recente ? "EM ALTA • MAIS ATUAL" : "EM ALTA • ÚLTIMO CAPÍTULO";
-      featuredTitle.textContent = ultimo.titulo || "";
-      featuredDesc.textContent = ultimo.descricao || "";
-      aplicarCapaDoVideo(featuredPoster, ultimo, ultimoIndex);
+      if (featuredBadge) featuredBadge.textContent = ultimo.emblema || "Mais atual";
+      if (featuredKicker) {
+        featuredKicker.textContent = ultimo.recente ? "EM ALTA • MAIS ATUAL" : "EM ALTA • ÚLTIMO CAPÍTULO";
+      }
+      if (featuredTitle) featuredTitle.textContent = ultimo.titulo || "";
+      if (featuredDesc) featuredDesc.textContent = ultimo.descricao || "";
 
-      featuredTrigger.onclick = () => openPlayer(ultimo);
+      if (featuredFrame) {
+        const antigoBg = featuredFrame.querySelector(".featured-bg-holder");
+        if (antigoBg) antigoBg.remove();
 
-      videosShowcase.innerHTML = "";
-      recentShowcase.innerHTML = "";
-      favoritesShowcase.innerHTML = "";
+        const bgHolder = criarMidiaCapa(ultimo, ultimoIndex);
+        bgHolder.className = "featured-bg-holder";
+        bgHolder.style.position = "absolute";
+        bgHolder.style.inset = "0";
+        featuredFrame.insertBefore(bgHolder, featuredFrame.firstChild);
+      }
+
+      if (featuredTrigger) {
+        featuredTrigger.onclick = () => openPlayer(ultimo);
+      }
+
+      if (videosShowcase) videosShowcase.innerHTML = "";
+      if (recentShowcase) recentShowcase.innerHTML = "";
+      if (favoritesShowcase) favoritesShowcase.innerHTML = "";
 
       videos.forEach((vid, idx) => {
-        videosShowcase.appendChild(criarCardCapitulo(vid, idx));
+        if (videosShowcase) videosShowcase.appendChild(criarCardCapitulo(vid, idx));
 
-        if (vid.recente) {
+        if (vid.recente && recentShowcase) {
           recentShowcase.appendChild(criarCardCapitulo(vid, idx));
         }
 
-        if (vid.favorito) {
+        if (vid.favorito && favoritesShowcase) {
           favoritesShowcase.appendChild(criarCardCapitulo(vid, idx));
         }
       });
 
-      if (recentShowcase.children.length === 0) {
+      if (recentShowcase && recentShowcase.children.length === 0) {
         recentShowcase.appendChild(criarCardCapitulo(ultimo, ultimoIndex));
       }
     })
