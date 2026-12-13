@@ -134,7 +134,7 @@
     if (photo) {
       if (current.image) {
         photo.style.display = "block";
-        photo.src = `${current.image}?v=20`;
+        photo.src = `${current.image}?v=21`;
         photo.alt = current.text || "Easter egg";
       } else {
         photo.style.display = "none";
@@ -243,7 +243,7 @@
     setupSurprise();
     render();
 
-    fetch("videos.json?v=20", { cache: "no-store" })
+    fetch("videos.json?v=21", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -251,9 +251,11 @@
           render();
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        render();
+      });
 
-    fetch("surprises.json?v=20", { cache: "no-store" })
+    fetch("surprises.json?v=21", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
