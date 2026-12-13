@@ -27,20 +27,15 @@
   ];
 
   const readSet = key => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
-    } catch {
-      return new Set();
-    }
+    try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
+    catch { return new Set(); }
   };
 
   const readArray = key => {
     try {
       const data = JSON.parse(localStorage.getItem(key) || "[]");
       return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   };
 
   let liked = readSet("momoflix_liked");
@@ -58,26 +53,20 @@
   }
 
   function toggleSet(set, id, event) {
-    event.stopPropagation(); // Impede de abrir/fechar o vídeo ao curtir
-    if (set.has(id)) {
-      set.delete(id);
-    } else {
-      set.add(id);
-    }
+    if (event) event.stopPropagation();
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
     save();
     render();
   }
 
   function playItem(item, event) {
-    if (event) event.stopPropagation(); // Impede de abrir/fechar ao clicar no play
+    if (event) event.stopPropagation();
     if (item.type === "photo") {
       window.open(item.image, "_blank");
       return;
     }
-    if (!item.url) {
-      alert("Adicione o link do vídeo no campo url deste episódio.");
-      return;
-    }
+    if (!item.url) return;
     recent = [item.id, ...recent.filter(x => x !== item.id)];
     save();
     window.open(item.url, "_blank");
@@ -106,15 +95,14 @@
       <button type="button" class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
     `;
 
-    // Clique no cartão expande/recolhe a legenda
     el.addEventListener("click", () => {
       el.classList.toggle("is-expanded");
     });
 
-    el.querySelector('[data-action="like"]').addEventListener("click", (e) => toggleSet(liked, item.id, e));
-    el.querySelector('[data-action="favorite"]').addEventListener("click", (e) => toggleSet(favorites, item.id, e));
-    el.querySelector(".play").addEventListener("click", (e) => playItem(item, e));
-    el.querySelector(".thumb").addEventListener("click", (e) => playItem(item, e));
+    el.querySelector('[data-action="like"]').addEventListener("click", e => toggleSet(liked, item.id, e));
+    el.querySelector('[data-action="favorite"]').addEventListener("click", e => toggleSet(favorites, item.id, e));
+    el.querySelector(".play").addEventListener("click", e => playItem(item, e));
+    el.querySelector(".thumb").addEventListener("click", e => playItem(item, e));
     return el;
   }
 
@@ -182,13 +170,11 @@
     });
 
     const searchBox = document.getElementById("searchBox");
-    if (searchBox) {
-      searchBox.addEventListener("input", render);
-    }
+    if (searchBox) searchBox.addEventListener("input", render);
 
     render();
 
-    fetch("videos.json?v=3", { cache: "no-store" })
+    fetch("videos.json?v=10", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
