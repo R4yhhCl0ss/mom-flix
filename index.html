@@ -25,7 +25,7 @@
       </div>
     </header>
 
-    <!-- Abas em cima: Vídeo, Recente, Favoritos e Suporte -->
+    <!-- Abas em cima -->
     <nav class="top-tabs" aria-label="Seções do MOMOFLIX">
       <button type="button" class="top-tab active" data-tab="aba-video">Vídeo</button>
       <button type="button" class="top-tab" data-tab="aba-recente">Recente</button>
@@ -35,10 +35,9 @@
 
     <!-- ABA 1: VÍDEO -->
     <section id="aba-video" class="tab-panel active">
-      <!-- Maior vídeo = último colocado no videos.json -->
+      <!-- Destaque maior = último vídeo do videos.json -->
       <article class="featured-stage" id="featured-trigger">
-        <div class="featured-frame">
-          <img id="featured-poster" src="" alt="Capa do vídeo em destaque" />
+        <div class="featured-frame" id="featured-frame">
           <div class="featured-scrim"></div>
           <span class="featured-badge" id="featured-badge">Mais atual</span>
           <button type="button" class="featured-play" aria-label="Assistir vídeo em destaque">▶️</button>
@@ -57,7 +56,7 @@
         <button type="button" id="scroll-down-btn" class="dir-btn dir-blue" title="Descer tela" aria-label="Descer tela">▼</button>
       </div>
 
-      <!-- Grade/cards do 1 ao último -->
+      <!-- Lista do 1 ao último -->
       <div id="videos-showcase" class="chapters-showcase"></div>
     </section>
 
@@ -87,7 +86,7 @@
       </div>
       <div class="us-card">
         <p class="us-note">
-          • Se algum vídeo não abrir, confira se o arquivo está na mesma pasta do <strong>index.html</strong> e com o nome exato do <strong>videos.json</strong>.<br><br>
+          • Se algum vídeo não abrir, confira se o arquivo está na mesma pasta do <strong>index.html</strong> e com o mesmo nome do <strong>videos.json</strong>.<br><br>
           • Use as setinhas <strong>▲</strong> e <strong>▼</strong> para subir e descer a tela com facilidade.
         </p>
       </div>
@@ -97,7 +96,7 @@
     <button type="button" id="floating-down" class="dir-btn dir-blue floating-dir" title="Descer tela" aria-label="Descer tela">▼</button>
   </div>
 
-  <!-- Player Modal limpo (sem legendas) -->
+  <!-- Player Modal sem legendas -->
   <div id="player-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-top">
