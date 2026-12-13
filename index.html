@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03151b">
+  <title>MOMOFLIX 🍿</title>
+  <style>
+    :root {
+      --bg: #03151b;
+      --panel: rgba(3, 24, 31, .88);
+      --panel2: rgba(5, 36, 44, .82);
+      --mint: #18e3b5;
+      --cyan: #22c9ef;
+      --text: #f2fbff;
+      --muted: #9ab9c4;
+      --line: rgba(24, 227, 181, .48);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(0, 149, 151, .22), transparent 38%),
+        radial-gradient(ellipse at 90% 62%, rgba(0, 114, 160, .18), transparent 38%),
+        linear-gradient(180deg, #061c23 0%, var(--bg) 48%, #021117 100%);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    button { font: inherit; }
+    .page { width: min(100%, 1100px); margin: 0 auto; padding: 0 18px 38px; }
+    .hero {
+      min-height: clamp(280px, 42vw, 460px);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: clamp(22px, 5vw, 48px);
+      isolation: isolate;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0; z-index: -2;
+      background-image: url("capa.jpg");
+      background-size: cover;
+      background-position: center 38%;
+      filter: saturate(.82) hue-rotate(125deg) brightness(.68);
+      transform: scale(1.025);
+    }
+    .hero::after {
+      content: "";
+      position: absolute; inset: 0; z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(1, 19, 25, .08) 0%, rgba(2, 24, 30, .18) 35%, #03151b 100%),
+        linear-gradient(90deg, rgba(0, 20, 27, .78) 0%, rgba(0, 28, 34, .30) 58%, rgba(0, 20, 27, .12) 100%);
+    }
+    .top-actions { position: absolute; right: 22px; top: 20px; display: flex; gap: 10px; }
+    .round-icon {
+      border: 1px solid rgba(24,227,181,.7); color: var(--mint);
+      background: rgba(0, 24, 31, .55); border-radius: 50%;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      cursor: pointer; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4.4rem); line-height: 1; letter-spacing: -2px; font-weight: 900; font-style: italic; text-shadow: 0 0 22px rgba(24,227,181,.42); }
+    .brand h1 span { color: var(--mint); }
+    .tagline { margin: 10px 0 0; color: #b9e8e9; font-size: clamp(.9rem, 2.4vw, 1.15rem); }
+    .hearts { color: var(--mint); }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      margin: -4px 0 24px; padding: 7px;
+      border: 1px solid rgba(31, 213, 194, .22);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(14, 108, 101, .44), rgba(3, 23, 31, .78) 88%);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+      position: relative;
+    }
+    .tab {
+      border: 0; color: #a9c5ce; background: transparent; border-radius: 13px;
+      padding: 13px 7px; cursor: pointer; font-weight: 700; font-size: .95rem;
+    }
+    .tab.active {
+      color: #00242a;
+      background: linear-gradient(180deg, #19e6b5, #20bfe5);
+      box-shadow: 0 0 22px rgba(24,227,181,.22);
+    }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 18px 2px 13px; }
+    .section-heading h2 { font-size: 1.12rem; margin: 0; }
+    .count { color: var(--muted); font-size: .82rem; }
+    .media-list { display: grid; gap: 13px; }
+    .media-card {
+      display: grid; grid-template-columns: minmax(112px, 31%) 1fr auto;
+      gap: 16px; align-items: center; padding: 10px;
+      background: linear-gradient(110deg, rgba(4,37,45,.96), rgba(2,20,28,.96));
+      border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      min-width: 0;
+    }
+    .thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; background: #0c3b46; }
+    .media-info { min-width: 0; }
+    .kind {
+      display: inline-block; border-radius: 99px; padding: 4px 12px;
+      color: #002b2c; background: linear-gradient(90deg, var(--mint), #36cce7);
+      font-size: .75rem; font-weight: 800; margin-bottom: 7px;
+    }
+    .media-info h3 { margin: 0 0 5px; font-size: clamp(1rem, 2.6vw, 1.35rem); }
+    .media-info p { color: var(--muted); margin: 0 0 10px; font-size: .9rem; }
+    .actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .action {
+      border: 1px solid rgba(24,227,181,.55); color: #bdeee9;
+      background: rgba(0,25,32,.58); border-radius: 99px;
+      padding: 7px 12px; cursor:pointer; font-size:.82rem;
+      display:inline-flex; align-items:center; gap:6px;
+    }
+    .action.active { color:#001f22; background:linear-gradient(90deg,#18e3b5,#22c9ef); border-color:transparent; }
+    .play {
+      border: 2px solid var(--mint); color: #8ffff0; background: rgba(0,25,31,.65);
+      border-radius: 50%; width: 56px; height: 56px; font-size: 22px;
+      cursor:pointer; box-shadow: 0 0 18px rgba(24,227,181,.24);
+      display:grid; place-items:center; margin: 0 8px;
+    }
+    .empty {
+      display:none; text-align:center; color:var(--muted); padding:35px 15px;
+      border:1px dashed rgba(24,227,181,.35); border-radius:18px;
+    }
+    .support {
+      display:none; padding:22px; border-radius:20px;
+      background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    }
+    .support h2 { color:var(--text); margin-top:0; }
+    .nav-arrows { display:flex; justify-content:center; align-items:center; gap:34px; margin:30px 0 24px; }
+    .nav-arrow {
+      width:68px; height:68px; border-radius:50%; border:2px solid var(--mint);
+      color:var(--mint); background:rgba(0,26,34,.65); font-size:30px;
+      cursor:pointer; box-shadow:0 0 22px rgba(24,227,181,.22);
+    }
+    .nav-arrow.down { border-color:var(--cyan); color:var(--cyan); }
+    footer { text-align:center; color:#7daab7; letter-spacing:4px; font-size:.72rem; padding:12px 0 22px; }
+    .hidden { display:none !important; }
+    @media (max-width: 620px) {
+      .page { padding: 0 11px 25px; }
+      .hero { min-height: 285px; padding: 22px 15px 28px; }
+      .hero::before { background-position: center 35%; }
+      .top-actions { top:12px; right:13px; }
+      .round-icon { width:36px; height:36px; }
+      .tabs { padding:5px; gap:2px; border-radius:15px; margin-bottom:18px; }
+      .tab { padding:12px 2px; font-size:.78rem; }
+      .media-card { grid-template-columns: 105px minmax(0,1fr); gap:10px; padding:8px; border-radius:17px; }
+      .thumb { border-radius:11px; align-self:start; }
+      .media-info h3 { font-size:1rem; }
+      .media-info p { font-size:.78rem; margin-bottom:8px; }
+      .kind { font-size:.67rem; padding:4px 9px; margin-bottom:5px; }
+      .actions { gap:5px; }
+      .action { padding:6px 8px; font-size:.72rem; }
+      .play { grid-column:2; grid-row:1; width:34px; height:34px; font-size:14px; justify-self:end; align-self:start; margin:3px 3px 0 0; }
+      .media-info { padding-right:38px; }
+      .nav-arrow { width:58px; height:58px; }
+      footer { letter-spacing:2px; font-size:.62rem; }
+    }
+    @media (min-width: 621px) and (max-width: 900px) {
+      .page { max-width: 850px; }
+      .hero { min-height: 370px; }
+      .media-card { grid-template-columns: 30% 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="top">
+    <header class="hero">
+      <div class="top-actions">
+        <button class="round-icon" aria-label="Perfil" title="Perfil">◎</button>
+        <button class="round-icon" aria-label="Buscar" title="Buscar" onclick="document.getElementById('searchBox').focus()">⌕</button>
+      </div>
+      <div class="brand">
+        <h1>MOMO<span>FLIX</span> 🍿</h1>
+        <p class="tagline">Nossa história em cartaz <span class="hearts">💚💙</span></p>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab active" data-tab="videos">▶ Vídeo</button>
+      <button class="tab" data-tab="recent">◷ Recente</button>
+      <button class="tab" data-tab="favorites">♡ Favoritos</button>
+      <button class="tab" data-tab="support">♧ Suporte</button>
+    </nav>
+
+    <input id="searchBox" class="hidden" type="search" placeholder="Buscar..." aria-label="Buscar conteúdo">
+
+    <section id="contentSection">
+      <div class="section-heading">
+        <h2 id="listTitle">Episódios e fotos</h2>
+        <span class="count" id="itemCount"></span>
+      </div>
+      <div class="media-list" id="mediaList"></div>
+      <div class="empty" id="emptyState">Ainda não há itens nesta seção.</div>
+    </section>
+
+    <section class="support" id="supportSection">
+      <h2>Suporte 💚</h2>
+      <p>Precisa de ajuda com o MOMOFLIX? Adicione aqui seu contato ou suas orientações.</p>
+      <p>Contato: <strong>adicione-seu-contato-aqui</strong></p>
+    </section>
+
+    <div class="nav-arrows">
+      <button class="nav-arrow" aria-label="Voltar ao início" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+      <button class="nav-arrow down" aria-label="Descer para o próximo conteúdo" onclick="window.scrollBy({top:window.innerHeight*.75,behavior:'smooth'})">↓</button>
+    </div>
+    <footer>MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE</footer>
+  </main>
+
+  <script>
+    // EDITE ESTA LISTA: substitua títulos, descrições, imagens e links pelos seus.
+    // Para vídeo, coloque o endereço do arquivo ou link direto em "url".
+    // Para foto, use type: "photo" e coloque o arquivo em "image".
+    const items = [
+      { id:"ep1", type:"video", title:"Capítulo 1", description:"O início de uma nova jornada...", image:"capa.jpg", url:"" },
+      { id:"ep2", type:"video", title:"Capítulo 2", description:"Lacos que não se quebram...", image:"capa.jpg", url:"" },
+      { id:"ep3", type:"video", title:"Capítulo 3", description:"Um inimigo à altura...", image:"capa.jpg", url:"" },
+      { id:"ep4", type:"video", title:"Capítulo 4", description:"O poder desperta...", image:"capa.jpg", url:"" },
+      { id:"ep5", type:"video", title:"Capítulo 5", description:"Juntos até o fim...", image:"capa.jpg", url:"" },
+      { id:"foto1", type:"photo", title:"Foto 1", description:"Galeria de fotos", image:"capa.jpg", url:"" }
+    ];
+
+    const readSet = key => new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    let liked = readSet("momoflix_liked");
+    let favorites = readSet("momoflix_favorites");
+    let recent = JSON.parse(localStorage.getItem("momoflix_recent") || "[]");
+    let currentTab = "videos";
+
+    const mediaList = document.getElementById("mediaList");
+    const emptyState = document.getElementById("emptyState");
+    const itemCount = document.getElementById("itemCount");
+    const listTitle = document.getElementById("listTitle");
+    const contentSection = document.getElementById("contentSection");
+    const supportSection = document.getElementById("supportSection");
+
+    function save() {
+      localStorage.setItem("momoflix_liked", JSON.stringify([...liked]));
+      localStorage.setItem("momoflix_favorites", JSON.stringify([...favorites]));
+      localStorage.setItem("momoflix_recent", JSON.stringify(recent));
+    }
+    function toggleSet(set, id) {
+      set.has(id) ? set.delete(id) : set.add(id);
+      save(); render();
+    }
+    function playItem(item) {
+      if (item.type === "photo") {
+        window.open(item.image, "_blank");
+        return;
+      }
+      if (!item.url) {
+        alert("Adicione o link do vídeo no campo url deste episódio no código.");
+        return;
+      }
+      recent = [item.id, ...recent.filter(x => x !== item.id)];
+      save();
+      window.open(item.url, "_blank");
+    }
+    function card(item) {
+      const isLiked = liked.has(item.id);
+      const isFav = favorites.has(item.id);
+      const el = document.createElement("article");
+      el.className = "media-card";
+      el.innerHTML = `
+        <img class="thumb" src="${item.image}" alt="${item.title}">
+        <div class="media-info">
+          <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
+          <h3>${item.title}</h3>
+          <p>${item.description}</p>
+          <div class="actions">
+            <button class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
+            <button class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+          </div>
+        </div>
+        <button class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
+      `;
+      el.querySelector('[data-action="like"]').addEventListener("click", () => toggleSet(liked, item.id));
+      el.querySelector('[data-action="favorite"]').addEventListener("click", () => toggleSet(favorites, item.id));
+      el.querySelector(".play").addEventListener("click", () => playItem(item));
+      el.querySelector(".thumb").addEventListener("click", () => playItem(item));
+      return el;
+    }
+    function render() {
+      if (currentTab === "support") {
+        contentSection.classList.add("hidden");
+        supportSection.style.display = "block";
+        return;
+      }
+      supportSection.style.display = "none";
+      contentSection.classList.remove("hidden");
+      let shown = [...items];
+      if (currentTab === "favorites") shown = shown.filter(x => favorites.has(x.id));
+      if (currentTab === "recent") shown = recent.map(id => items.find(x => x.id === id)).filter(Boolean);
+      const search = document.getElementById("searchBox").value.trim().toLowerCase();
+      if (search) shown = shown.filter(x => (x.title + " " + x.description).toLowerCase().includes(search));
+      listTitle.textContent = currentTab === "favorites" ? "Seus favoritos" : currentTab === "recent" ? "Assistidos recentemente" : "Episódios e fotos";
+      itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
+      mediaList.innerHTML = "";
+      shown.forEach(item => mediaList.appendChild(card(item)));
+      emptyState.style.display = shown.length ? "none" : "block";
+    }
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+      currentTab = btn.dataset.tab;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }));
+    document.getElementById("searchBox").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
