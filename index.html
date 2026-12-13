@@ -1,171 +1,132 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MOMOFLIX - Nossa história em cartaz</title>
+  <title>MOMOFLIX — Nossa história em cartaz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-
-  <div class="app-container">
-    <!-- Cabeçalho -->
-    <header class="top-header">
-      <div class="brand">
-        <div class="logo-row">
-          <h1 class="logo-text">MOMOFLIX</h1>
-          <span class="popcorn-badge">🍿</span>
+  <div class="app-shell">
+    <!-- Topo com marca e foto -->
+    <header class="top-bar">
+      <div class="brand-box">
+        <div class="brand-title-row">
+          <span class="brand-name">MOMOFLIX</span>
+          <span class="brand-popcorn" aria-hidden="true">🍿</span>
         </div>
-        <p class="subtitle">Nossa história em cartaz 🍿💚💙</p>
+        <p class="brand-tagline">Nossa história em cartaz 💚💙</p>
       </div>
-      <div class="profile-avatar">
-        <img id="profile-img" src="" alt="Perfil Casal" />
-        <span class="online-dot">♥</span>
+      <div class="avatar-ring">
+        <img id="img-perfil" src="./perfil.jpg" alt="Foto do casal" />
       </div>
     </header>
 
-    <!-- ABA 1: VÍDEOS (Tela Principal) -->
-    <main id="tab-videos" class="tab-content active">
+    <!-- Abas em cima -->
+    <nav class="top-tabs" aria-label="Seções do MOMOFLIX">
+      <button type="button" class="top-tab active" data-tab="aba-videos">Vídeos</button>
+      <button type="button" class="top-tab" data-tab="aba-surpresas">Surpresas</button>
+      <button type="button" class="top-tab" data-tab="aba-memorias">Memórias</button>
+      <button type="button" class="top-tab" data-tab="aba-nos">Nós</button>
+    </nav>
 
-      <!-- Card Principal (Sempre exibe o ÚLTIMO vídeo da lista) -->
-      <section class="hero-card" id="hero-player-trigger">
-        <div class="hero-media">
-          <img id="hero-thumb" src="" alt="Capa em destaque" />
-          <div class="hero-gradient"></div>
-
-          <span class="film-icon-badge">🎞️</span>
-
-          <button type="button" class="play-btn-large" aria-label="Reproduzir destaque">
-            <span>▶</span>
-          </button>
-
-          <div class="hero-info">
-            <h2 id="hero-title">EM ALTA: A carregar...</h2>
-            <p id="hero-meta">Capítulo -- • 00:00</p>
+    <!-- ABA 1: VÍDEOS -->
+    <section id="aba-videos" class="tab-panel active">
+      <!-- Maior vídeo = último colocado no videos.json -->
+      <article class="featured-stage" id="featured-trigger">
+        <div class="featured-frame">
+          <img id="featured-poster" src="./capa-destaque.jpg" alt="Vídeo em destaque" />
+          <div class="featured-scrim"></div>
+          <span class="featured-badge" id="featured-badge">Mais atual</span>
+          <button type="button" class="featured-play" aria-label="Assistir vídeo em destaque">▶</button>
+          <div class="featured-caption">
+            <span class="featured-kicker" id="featured-kicker">EM ALTA • ÚLTIMO ADICIONADO</span>
+            <h2 id="featured-title">Carregando...</h2>
+            <p id="featured-desc"></p>
           </div>
         </div>
-      </section>
+      </article>
 
-      <!-- Barra de Controles (Setinha Subir, Indicador e Setinha Descer) -->
-      <div class="scroll-controls-bar">
-        <button type="button" id="btn-scroll-up" class="arrow-btn green-glow" title="Subir ecrã" aria-label="Subir ecrã">
-          ▲
-        </button>
-
-        <div class="scroll-hint">
-          <span>↓ Desça para ver mais momentos</span>
-        </div>
-
-        <button type="button" id="btn-scroll-down" class="arrow-btn blue-glow" title="Descer ecrã" aria-label="Descer ecrã">
-          ▼
-        </button>
+      <!-- Barra de setinhas subir/descer -->
+      <div class="nav-arrows-strip">
+        <button type="button" id="scroll-up-btn" class="dir-btn dir-green" title="Subir tela" aria-label="Subir tela">▲</button>
+        <div class="strip-label">Capítulo 1 ao último • Toque para assistir</div>
+        <button type="button" id="scroll-down-btn" class="dir-btn dir-blue" title="Descer tela" aria-label="Descer tela">▼</button>
       </div>
 
-      <!-- Lista de Capítulos (Ordem do 1 ao Último) -->
-      <section class="episodes-list" id="episodes-container"></section>
-
-    </main>
+      <!-- Grade/cards do 1 ao último -->
+      <div id="videos-showcase" class="chapters-showcase"></div>
+    </section>
 
     <!-- ABA 2: SURPRESAS -->
-    <main id="tab-surpresas" class="tab-content">
-      <div class="section-header">
-        <h2>Caixinha de Surpresas 🎁</h2>
-        <p>Toque nos cartões para revelar mensagens especiais</p>
+    <section id="aba-surpresas" class="tab-panel">
+      <div class="panel-heading">
+        <h2>Caixinha de Surpresas</h2>
+        <p>Recados e momentos especiais guardados aqui.</p>
       </div>
-      <div class="surprises-grid" id="surprises-container"></div>
-    </main>
+      <div id="surprises-showcase" class="surprises-showcase"></div>
+    </section>
 
     <!-- ABA 3: MEMÓRIAS -->
-    <main id="tab-memorias" class="tab-content">
-      <div class="section-header">
-        <h2>As Nossas Memórias 📸</h2>
-        <p>Momentos congelados no tempo</p>
+    <section id="aba-memorias" class="tab-panel">
+      <div class="panel-heading">
+        <h2>Nossas Memórias</h2>
+        <p>Citações e lembranças de cada capítulo.</p>
       </div>
-      <div class="memories-grid" id="memories-container"></div>
-    </main>
+      <div id="memories-showcase" class="memories-showcase"></div>
+    </section>
 
-    <!-- ABA 4: SUPORTE / NÓS -->
-    <main id="tab-nos" class="tab-content">
-      <div class="about-card">
-        <h2>Sobre Nós 💚💙</h2>
-        <p>Cada capítulo aqui dentro guarda um pedacinho da nossa história. Do primeiro "oi" até ao nosso momento mais recente em cartaz.</p>
-        <div class="stats-row">
-          <div class="stat-box">
-            <strong id="total-chapters">0</strong>
+    <!-- ABA 4: NÓS -->
+    <section id="aba-nos" class="tab-panel">
+      <div class="panel-heading">
+        <h2>Sobre Nós</h2>
+        <p>Cada capítulo feito com carinho.</p>
+      </div>
+      <div class="us-card">
+        <div class="us-metrics">
+          <div class="metric-pill">
+            <strong id="us-count">0</strong>
             <span>Capítulos</span>
           </div>
-          <div class="stat-box">
+          <div class="metric-pill">
             <strong>∞</strong>
-            <span>Amor</span>
+            <span>Conexão</span>
           </div>
         </div>
+        <p class="us-note">Do primeiro momento até o último capítulo em cartaz, tudo reunido no nosso cantinho verde e azul.</p>
       </div>
-    </main>
+    </section>
 
-    <!-- Banner Flutuante Instalar App -->
-    <div class="install-banner" id="install-banner">
-      <div class="install-icon">💚</div>
-      <div class="install-text">
-        <strong>Instalar MOMOFLIX</strong>
-        <span>no ecrã inicial 📲✨</span>
-      </div>
-      <button type="button" class="close-install" id="close-install" aria-label="Fechar aviso">✕</button>
-    </div>
-
-    <!-- Botão Flutuante Inferior Direito (Descer) -->
-    <button type="button" id="floating-down-btn" class="arrow-btn blue-glow floating-arrow" aria-label="Descer rápido">
-      ▼
-    </button>
-
-    <!-- Navegação Inferior -->
-    <nav class="bottom-nav">
-      <button type="button" class="nav-item active" data-target="tab-videos">
-        <span class="nav-icon play-nav">▶</span>
-        <span>Vídeos</span>
-      </button>
-      <button type="button" class="nav-item" data-target="tab-surpresas">
-        <span class="nav-icon">🎁</span>
-        <span>Surpresas</span>
-      </button>
-      <button type="button" class="nav-item" data-target="tab-memorias">
-        <span class="nav-icon">📷</span>
-        <span>Memórias</span>
-      </button>
-      <button type="button" class="nav-item" data-target="tab-nos">
-        <span class="nav-icon">💬</span>
-        <span>Suporte / Nós</span>
-      </button>
-    </nav>
+    <!-- Setinha flutuante de descer -->
+    <button type="button" id="floating-down" class="dir-btn dir-blue floating-dir" title="Descer tela" aria-label="Descer tela">▼</button>
   </div>
 
-  <!-- Modal do Player de Vídeo com Legendas (começa sempre fechado) -->
-  <div class="video-modal" id="video-modal" aria-hidden="true">
-    <div class="modal-content">
-      <div class="modal-header">
+  <!-- Player Modal com legenda/citação -->
+  <div id="player-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-top">
         <div>
-          <span id="modal-chapter" class="modal-tag">Capítulo 01</span>
-          <h3 id="modal-title">Título do Vídeo</h3>
+          <span id="modal-badge" class="modal-pill">Capítulo</span>
+          <h3 id="modal-title">Título</h3>
         </div>
-        <button type="button" id="close-modal" class="close-modal-btn" aria-label="Fechar vídeo">✕</button>
+        <button type="button" id="close-player" class="modal-close" aria-label="Fechar player">✕</button>
       </div>
 
-      <div class="video-wrapper">
-        <video id="main-video-player" controls playsinline preload="metadata"></video>
-        <div id="custom-subtitle-box" class="subtitle-overlay hidden"></div>
+      <div class="stage-box">
+        <video id="video-element" controls playsinline preload="metadata"></video>
+        <div id="subtitle-banner" class="subtitle-banner hidden"></div>
       </div>
 
-      <div class="modal-footer">
-        <p id="modal-description">Descrição do momento...</p>
-        <button type="button" id="toggle-subs-btn" class="subs-toggle active">CC Legendas: ON</button>
+      <div class="modal-bottom">
+        <p id="modal-desc"></p>
+        <button type="button" id="toggle-subtitle" class="cc-chip active">CC Legenda: ON</button>
       </div>
     </div>
   </div>
 
-  <script src="./videos.js"></script>
-  <script src="./surpresas.js"></script>
   <script src="./script.js"></script>
 </body>
 </html>
