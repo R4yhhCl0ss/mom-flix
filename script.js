@@ -1,20 +1,9 @@
-// EDITE ESTA LISTA: substitua títulos, descrições, imagens e links pelos seus.
-// Para vídeo, coloque o endereço do arquivo ou link direto em "url".
-// Para foto, use type: "photo" e coloque o arquivo em "image".
-const items = [
-  { id:"ep1", type:"video", title:"Capítulo 1", description:"O início de uma nova jornada...", image:"capa.jpg", url:"" },
-  { id:"ep2", type:"video", title:"Capítulo 2", description:"Lacos que não se quebram...", image:"capa.jpg", url:"" },
-  { id:"ep3", type:"video", title:"Capítulo 3", description:"Um inimigo à altura...", image:"capa.jpg", url:"" },
-  { id:"ep4", type:"video", title:"Capítulo 4", description:"O poder desperta...", image:"capa.jpg", url:"" },
-  { id:"ep5", type:"video", title:"Capítulo 5", description:"Juntos até o fim...", image:"capa.jpg", url:"" },
-  { id:"foto1", type:"photo", title:"Foto 1", description:"Galeria de fotos", image:"capa.jpg", url:"" }
-];
-
 const readSet = key => new Set(JSON.parse(localStorage.getItem(key) || "[]"));
 let liked = readSet("momoflix_liked");
 let favorites = readSet("momoflix_favorites");
 let recent = JSON.parse(localStorage.getItem("momoflix_recent") || "[]");
 let currentTab = "videos";
+let items = [];
 
 const mediaList = document.getElementById("mediaList");
 const emptyState = document.getElementById("emptyState");
@@ -41,7 +30,7 @@ function playItem(item) {
     return;
   }
   if (!item.url) {
-    alert("Adicione o link do vídeo no campo url deste episódio no código.");
+    alert("Adicione o link do vídeo no campo url deste episódio.");
     return;
   }
   recent = [item.id, ...recent.filter(x => x !== item.id)];
@@ -94,6 +83,18 @@ function render() {
   emptyState.style.display = shown.length ? "none" : "block";
 }
 
+async function init() {
+  try {
+    const res = await fetch("videos.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("Falha ao carregar videos.json");
+    items = await res.json();
+  } catch (err) {
+    console.error(err);
+    items = [];
+  }
+  render();
+}
+
 document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
   currentTab = btn.dataset.tab;
@@ -102,4 +103,4 @@ document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", (
 }));
 
 document.getElementById("searchBox").addEventListener("input", render);
-render();
+init();
