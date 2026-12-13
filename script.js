@@ -31,7 +31,8 @@ function save() {
 
 function toggleSet(set, id) {
   set.has(id) ? set.delete(id) : set.add(id);
-  save(); render();
+  save();
+  render();
 }
 
 function playItem(item) {
@@ -55,4 +56,50 @@ function card(item) {
   el.className = "media-card";
   el.innerHTML = `
     <img class="thumb" src="${item.image}" alt="${item.title}">
-    <div
+    <div class="media-info">
+      <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
+      <h3>${item.title}</h3>
+      <p>${item.description}</p>
+      <div class="actions">
+        <button class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
+        <button class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+      </div>
+    </div>
+    <button class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
+  `;
+  el.querySelector('[data-action="like"]').addEventListener("click", () => toggleSet(liked, item.id));
+  el.querySelector('[data-action="favorite"]').addEventListener("click", () => toggleSet(favorites, item.id));
+  el.querySelector(".play").addEventListener("click", () => playItem(item));
+  el.querySelector(".thumb").addEventListener("click", () => playItem(item));
+  return el;
+}
+
+function render() {
+  if (currentTab === "support") {
+    contentSection.classList.add("hidden");
+    supportSection.style.display = "block";
+    return;
+  }
+  supportSection.style.display = "none";
+  contentSection.classList.remove("hidden");
+  let shown = [...items];
+  if (currentTab === "favorites") shown = shown.filter(x => favorites.has(x.id));
+  if (currentTab === "recent") shown = recent.map(id => items.find(x => x.id === id)).filter(Boolean);
+  const search = document.getElementById("searchBox").value.trim().toLowerCase();
+  if (search) shown = shown.filter(x => (x.title + " " + x.description).toLowerCase().includes(search));
+  listTitle.textContent = currentTab === "favorites" ? "Seus favoritos" : currentTab === "recent" ? "Assistidos recentemente" : "Episódios e fotos";
+  itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
+  mediaList.innerHTML = "";
+  shown.forEach(item => mediaList.appendChild(card(item)));
+  emptyState.style.display = shown.length ? "none" : "block";
+}
+
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+  currentTab = btn.dataset.tab;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}));
+
+document.getElementById("searchBox").addEventListener("input", render);
+render();
