@@ -1,244 +1,182 @@
-:root {
-  --azul-escuro: #04192e;
-  --azul: #0f4c81;
-  --azul-brilho: #38bdf8;
-  --verde-escuro: #064e3b;
-  --verde: #10b981;
-  --verde-agua: #2dd4bf;
-  --texto: #ecfdf5;
-  --texto-suave: #cceee6;
-}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOMOFLIX - Nossa história em cartaz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
 
-* {
-  box-sizing: border-box;
-}
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="logo-row">
+          <h1 class="logo-text">MOMOFLIX</h1>
+          <span class="popcorn-badge">🍿</span>
+        </div>
+        <p class="subtitle">Nossa história em cartaz 🍿💚💙</p>
+      </div>
+      <div class="profile-avatar">
+        <!-- Troque o src pela foto de vocês -->
+        <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=150&q=80" alt="Perfil Casal" />
+        <span class="online-dot">♥</span>
+      </div>
+    </header>
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(160deg, #072540 0%, #0b4a5e 50%, #0d6b53 100%);
-  background-attachment: fixed;
-  color: var(--texto);
-  min-height: 100vh;
-}
+    <!-- ABA 1: VÍDEOS (Tela Principal) -->
+    <main id="tab-videos" class="tab-content active">
+      
+      <!-- Card Principal (Sempre exibe o ÚLTIMO vídeo da lista) -->
+      <section class="hero-card" id="hero-player-trigger">
+        <div class="hero-media">
+          <img id="hero-thumb" src="" alt="Capa em destaque" />
+          <div class="hero-gradient"></div>
+          
+          <span class="film-icon-badge">🎞️</span>
+          
+          <button class="play-btn-large" aria-label="Reproduzir destaque">
+            <span>▶</span>
+          </button>
 
-header {
-  background: linear-gradient(135deg, #04192e 0%, #0f4c81 50%, #148f6b 100%);
-  color: #fff;
-  padding: 20px 16px 0;
-  border-bottom-left-radius: 24px;
-  border-bottom-right-radius: 24px;
-  border-bottom: 2px solid rgba(45, 212, 191, 0.35);
-  box-shadow: 0 8px 24px rgba(2, 18, 36, 0.45);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
+          <div class="hero-info">
+            <h2 id="hero-title">EM ALTA: Carregando...</h2>
+            <p id="hero-meta">Capítulo -- • 00:00</p>
+          </div>
+        </div>
+      </section>
 
-header h1 {
-  margin: 0 0 16px;
-  font-size: 1.4rem;
-  text-align: center;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: #e0f7fa;
-}
+      <!-- Barra de Controles (Setinha Subir, Indicador e Setinha Descer) -->
+      <div class="scroll-controls-bar">
+        <button id="btn-scroll-up" class="arrow-btn green-glow" title="Subir tela" aria-label="Subir tela">
+          ▲
+        </button>
+        
+        <div class="scroll-hint">
+          <span>↓ Role para ver mais momentos</span>
+        </div>
+        
+        <button id="btn-scroll-down" class="arrow-btn blue-glow" title="Descer tela" aria-label="Descer tela">
+          ▼
+        </button>
+      </div>
 
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
+      <!-- Lista de Capítulos (Ordem do 1 ao Último) -->
+      <section class="episodes-list" id="episodes-container">
+        <!-- Preenchido via script.js usando videos.js -->
+      </section>
 
-.tab-btn {
-  border: none;
-  background: rgba(6, 40, 68, 0.55);
-  color: #a7f3d0;
-  padding: 12px 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border-top-left-radius: 14px;
-  border-top-right-radius: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
+    </main>
 
-.tab-btn:hover {
-  background: rgba(16, 185, 129, 0.28);
-}
+    <!-- ABA 2: SURPRESAS -->
+    <main id="tab-surpresas" class="tab-content">
+      <div class="section-header">
+        <h2>Caixinha de Surpresas 🎁</h2>
+        <p>Toque nos cartões para revelar mensagens especiais</p>
+      </div>
+      <div class="surprises-grid" id="surprises-container">
+        <!-- Preenchido via script.js usando surpresas.js -->
+      </div>
+    </main>
 
-.tab-btn.active {
-  background: #08344c;
-  color: #5eead4;
-  border-top: 2px solid var(--verde-agua);
-  transform: translateY(-2px);
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.25);
-}
+    <!-- ABA 3: MEMÓRIAS -->
+    <main id="tab-memorias" class="tab-content">
+      <div class="section-header">
+        <h2>Nossas Memórias 📸</h2>
+        <p>Momentos congelados no tempo</p>
+      </div>
+      <div class="memories-grid" id="memories-container">
+        <!-- Preenchido automaticamente com as capas dos capítulos -->
+      </div>
+    </main>
 
-main {
-  max-width: 540px;
-  margin: 0 auto;
-  padding: 20px 16px 40px;
-}
+    <!-- ABA 4: SUPORTE / NÓS -->
+    <main id="tab-nos" class="tab-content">
+      <div class="about-card">
+        <h2>Sobre Nós 💚💙</h2>
+        <p>Cada capítulo aqui dentro guarda um pedacinho da nossa história. Do primeiro "oi" até o nosso momento mais recente em cartaz.</p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <strong id="total-chapters">0</strong>
+            <span>Capítulos</span>
+          </div>
+          <div class="stat-box">
+            <strong>∞</strong>
+            <span>Amor</span>
+          </div>
+        </div>
+      </div>
+    </main>
 
-.page {
-  display: none;
-  animation: fadeIn 0.25s ease;
-}
+    <!-- Banner Flutuante Instalar App -->
+    <div class="install-banner" id="install-banner">
+      <div class="install-icon">💚</div>
+      <div class="install-text">
+        <strong>Instalar MOMOFLIX</strong>
+        <span>na tela inicial 📲✨</span>
+      </div>
+      <button class="close-install" id="close-install" aria-label="Fechar aviso">✕</button>
+    </div>
 
-.page.active {
-  display: block;
-}
+    <!-- Botão Flutuante Inferior Direito (Descer) -->
+    <button id="floating-down-btn" class="arrow-btn blue-glow floating-arrow" aria-label="Descer rápido">
+      ▼
+    </button>
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+    <!-- Navegação Inferior -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="tab-videos">
+        <span class="nav-icon play-nav">▶</span>
+        <span>Vídeos</span>
+      </button>
+      <button class="nav-item" data-target="tab-surpresas">
+        <span class="nav-icon">🎁</span>
+        <span>Surpresas</span>
+      </button>
+      <button class="nav-item" data-target="tab-memorias">
+        <span class="nav-icon">📷</span>
+        <span>Memórias</span>
+      </button>
+      <button class="nav-item" data-target="tab-nos">
+        <span class="nav-icon">💬</span>
+        <span>Suporte / Nós</span>
+      </button>
+    </nav>
+  </div>
 
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
+  <!-- Modal do Player de Vídeo com Legendas -->
+  <div class="video-modal" id="video-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span id="modal-chapter" class="modal-tag">Capítulo 01</span>
+          <h3 id="modal-title">Título do Vídeo</h3>
+        </div>
+        <button id="close-modal" class="close-modal-btn">✕</button>
+      </div>
 
-.page-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #7dd3fc;
-}
+      <div class="video-wrapper">
+        <video id="main-video-player" controls playsinline>
+          <!-- Fonte e legenda carregadas via JS -->
+        </video>
+        <!-- Legenda estilizada customizada na tela -->
+        <div id="custom-subtitle-box" class="subtitle-overlay"></div>
+      </div>
 
-.sort-controls {
-  display: flex;
-  gap: 6px;
-}
+      <div class="modal-footer">
+        <p id="modal-description">Descrição do momento...</p>
+        <button id="toggle-subs-btn" class="subs-toggle active">CC Legendas: ON</button>
+      </div>
+    </div>
+  </div>
 
-.arrow-btn {
-  background: linear-gradient(135deg, #0284c7, #10b981);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  padding: 6px 11px;
-  font-size: 0.9rem;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
-}
-
-.card {
-  background: linear-gradient(145deg, rgba(11, 61, 92, 0.92) 0%, rgba(12, 92, 78, 0.92) 100%);
-  border-radius: 18px;
-  padding: 16px;
-  margin-bottom: 14px;
-  box-shadow: 0 6px 18px rgba(2, 18, 36, 0.35);
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  border-left: 5px solid var(--verde-agua);
-}
-
-.badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: linear-gradient(135deg, #0284c7, #10b981);
-  color: #ffffff;
-  margin-bottom: 8px;
-}
-
-.card h3 {
-  margin: 0 0 6px;
-  font-size: 1rem;
-  color: #7dd3fc;
-}
-
-.card p {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: var(--texto-suave);
-}
-
-.video-placeholder {
-  margin-top: 10px;
-  height: 160px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(16, 185, 129, 0.28));
-  border: 1.5px dashed #34d399;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #a7f3d0;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.video-player {
-  margin-top: 10px;
-  width: 100%;
-  border-radius: 12px;
-  background: #04192e;
-  border: 1px solid rgba(52, 211, 153, 0.4);
-}
-
-.surp-box {
-  background: linear-gradient(135deg, #0c4a6e 0%, #047857 100%);
-  color: #fff;
-  border-radius: 20px;
-  padding: 20px;
-  margin-bottom: 14px;
-  text-align: center;
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  box-shadow: 0 8px 24px rgba(2, 18, 36, 0.4);
-}
-
-.surp-box h3 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
-  color: #a7f3d0;
-}
-
-.surp-box p {
-  margin: 0 0 16px;
-  font-size: 0.92rem;
-  color: #e0f2fe;
-}
-
-.btn-acao {
-  display: inline-block;
-  background: linear-gradient(135deg, #38bdf8, #34d399);
-  color: #042f2e;
-  text-decoration: none;
-  font-weight: 700;
-  padding: 12px 20px;
-  border-radius: 12px;
-  border: none;
-  font-size: 0.95rem;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-}
-
-.surpresa-secreta {
-  display: none;
-  margin-top: 16px;
-  background: rgba(4, 25, 46, 0.45);
-  border: 1px solid rgba(94, 234, 212, 0.35);
-  padding: 14px;
-  border-radius: 14px;
-  font-size: 0.95rem;
-  color: #ecfdf5;
-}
-
-.link-surpresa {
-  display: inline-block;
-  margin-top: 12px;
-  color: #5eead4;
-  font-weight: 700;
-  text-decoration: underline;
-}
+  <!-- Ordem de carregamento dos scripts -->
+  <script src="videos.js"></script>
+  <script src="surpresas.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
