@@ -77,16 +77,71 @@
     render();
   }
 
+  function closePlayer() {
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+    if (photo) {
+      photo.style.display = "none";
+      photo.src = "";
+    }
+    if (modal) modal.setAttribute("hidden", "");
+  }
+
+  function openPhoto(src, label) {
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    const title = document.getElementById("playerTitle");
+
+    if (title) title.textContent = label || "Foto";
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.style.display = "none";
+    }
+    if (photo && src) {
+      photo.src = src;
+      photo.alt = label || "Foto";
+      photo.style.display = "block";
+    }
+    if (modal) modal.removeAttribute("hidden");
+  }
+
   function playItem(item, event) {
     if (event) event.stopPropagation();
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    const title = document.getElementById("playerTitle");
+
     if (item.type === "photo") {
-      window.open(item.image, "_blank");
+      openPhoto(item.image, item.title || "Foto");
       return;
     }
+
     if (!item.url) return;
     recent = [item.id, ...recent.filter(x => x !== item.id)];
     save();
-    window.open(item.url, "_blank");
+
+    if (title) title.textContent = item.title || "Episódio";
+    if (photo) {
+      photo.style.display = "none";
+      photo.src = "";
+    }
+    if (video) {
+      video.style.display = "block";
+      video.src = item.url;
+      video.load();
+      video.play().catch(() => {});
+    }
+    if (modal) modal.removeAttribute("hidden");
   }
 
   function buildCard(item) {
@@ -134,7 +189,7 @@
     if (photo) {
       if (current.image) {
         photo.style.display = "block";
-        photo.src = `${current.image}?v=21`;
+        photo.src = `${current.image}?v=23`;
         photo.alt = current.text || "Easter egg";
       } else {
         photo.style.display = "none";
@@ -240,10 +295,26 @@
     const searchBox = document.getElementById("searchBox");
     if (searchBox) searchBox.addEventListener("input", render);
 
+    const supportPhoto = document.getElementById("supportPhoto");
+    if (supportPhoto) {
+      supportPhoto.addEventListener("click", () => {
+        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=23", "Foto de Rayssa");
+      });
+    }
+
+    const closeBtn = document.getElementById("closePlayerBtn");
+    const modal = document.getElementById("playerModal");
+    if (closeBtn) closeBtn.addEventListener("click", closePlayer);
+    if (modal) {
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closePlayer();
+      });
+    }
+
     setupSurprise();
     render();
 
-    fetch("videos.json?v=21", { cache: "no-store" })
+    fetch("videos.json?v=23", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -255,7 +326,7 @@
         render();
       });
 
-    fetch("surprises.json?v=21", { cache: "no-store" })
+    fetch("surprises.json?v=23", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
