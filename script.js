@@ -1,211 +1,212 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const heroTrigger = document.getElementById("hero-player-trigger");
-  const heroThumb = document.getElementById("hero-thumb");
-  const heroTitle = document.getElementById("hero-title");
-  const heroMeta = document.getElementById("hero-meta");
-  const profileImg = document.getElementById("profile-img");
-  const episodesContainer = document.getElementById("episodes-container");
-  const surprisesContainer = document.getElementById("surprises-container");
-  const memoriesContainer = document.getElementById("memories-container");
-  const totalChaptersEl = document.getElementById("total-chapters");
+  const tabs = document.querySelectorAll(".top-tab");
+  const panels = document.querySelectorAll(".tab-panel");
 
-  const videoModal = document.getElementById("video-modal");
-  const closeModalBtn = document.getElementById("close-modal");
-  const videoPlayer = document.getElementById("main-video-player");
-  const modalChapter = document.getElementById("modal-chapter");
+  const featuredTrigger = document.getElementById("featured-trigger");
+  const featuredPoster = document.getElementById("featured-poster");
+  const featuredBadge = document.getElementById("featured-badge");
+  const featuredKicker = document.getElementById("featured-kicker");
+  const featuredTitle = document.getElementById("featured-title");
+  const featuredDesc = document.getElementById("featured-desc");
+
+  const videosShowcase = document.getElementById("videos-showcase");
+  const surprisesShowcase = document.getElementById("surprises-showcase");
+  const memoriesShowcase = document.getElementById("memories-showcase");
+  const usCount = document.getElementById("us-count");
+
+  const modal = document.getElementById("player-modal");
+  const closePlayerBtn = document.getElementById("close-player");
+  const videoEl = document.getElementById("video-element");
+  const modalBadge = document.getElementById("modal-badge");
   const modalTitle = document.getElementById("modal-title");
-  const modalDescription = document.getElementById("modal-description");
-  const subtitleBox = document.getElementById("custom-subtitle-box");
-  const toggleSubsBtn = document.getElementById("toggle-subs-btn");
+  const modalDesc = document.getElementById("modal-desc");
+  const subtitleBanner = document.getElementById("subtitle-banner");
+  const toggleSubBtn = document.getElementById("toggle-subtitle");
 
-  const videos = Array.isArray(window.listaVideos) ? window.listaVideos : [];
-  const surpresas = Array.isArray(window.listaSurpresas) ? window.listaSurpresas : [];
-
-  // Garante que o modal começa fechado
-  videoModal.classList.remove("open");
-
-  let currentVideo = null;
-  let subtitlesEnabled = true;
-
-  // Imagem de reserva em SVG caso uma foto externa não carregue
-  const fallbackImg =
+  const fallbackCapa =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0d2336"/>
-        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#2ee59d" font-family="sans-serif" font-size="24">MOMOFLIX 💚💙</text>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b3b36"/>
+            <stop offset="100%" stop-color="#09263a"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#2ee59d" font-family="sans-serif" font-size="30" font-weight="bold">MOMOFLIX 💚💙</text>
       </svg>`
     );
 
-  function aplicarImagemSegura(imgEl, url) {
-    imgEl.onerror = () => {
-      imgEl.onerror = null;
-      imgEl.src = fallbackImg;
+  function setSafeImage(img, primarySrc, secondarySrc) {
+    img.onerror = () => {
+      if (secondarySrc && img.dataset.triedSecondary !== "1") {
+        img.dataset.triedSecondary = "1";
+        img.src = secondarySrc;
+      } else {
+        img.onerror = null;
+        img.src = fallbackCapa;
+      }
     };
-    imgEl.src = url || fallbackImg;
+    img.src = primarySrc;
   }
 
-  // 1. DESTAQUE PRINCIPAL = ÚLTIMO VÍDEO COLOCADO
-  if (videos.length > 0) {
-    const ultimoVideo = videos[videos.length - 1];
-    aplicarImagemSegura(profileImg, ultimoVideo.capa);
-    aplicarImagemSegura(heroThumb, ultimoVideo.capa);
-    heroTitle.textContent = `EM ALTA: ${ultimoVideo.titulo}`;
-    heroMeta.textContent = `${ultimoVideo.capitulo} • ${ultimoVideo.duracao}`;
-    totalChaptersEl.textContent = videos.length;
-
-    heroTrigger.addEventListener("click", () => openVideoModal(ultimoVideo));
-  } else {
-    aplicarImagemSegura(profileImg, fallbackImg);
-    aplicarImagemSegura(heroThumb, fallbackImg);
-    heroTitle.textContent = "EM ALTA: Sem vídeos ainda";
-    heroMeta.textContent = "Adicione itens no videos.js";
+  function capaDoCapitulo(item, index) {
+    return item.capa || `./cap-${item.id || index + 1}.jpg`;
   }
 
-  // 2. LISTA DE VÍDEOS = ORDEM CRESCENTE (1 AO ÚLTIMO, DE CIMA PARA BAIXO)
-  episodesContainer.innerHTML = "";
-  memoriesContainer.innerHTML = "";
-
-  videos.forEach((video, index) => {
-    const card = document.createElement("article");
-    card.className = "episode-card";
-
-    card.innerHTML = `
-      <div class="ep-thumb-box">
-        <img alt="${video.titulo}" />
-        <div class="ep-play-mini">▶</div>
-        <span class="ep-duration">${video.duracao || "00:00"}</span>
-      </div>
-      <div class="ep-details">
-        <span class="ep-chapter">${video.capitulo}</span>
-        <h3 class="ep-title">${video.titulo}</h3>
-        <span class="ep-heart">${index % 2 === 0 ? "❤️" : "💚"}</span>
-      </div>
-    `;
-
-    aplicarImagemSegura(card.querySelector("img"), video.capa);
-    card.addEventListener("click", () => openVideoModal(video));
-    episodesContainer.appendChild(card);
-
-    const memItem = document.createElement("div");
-    memItem.className = "memory-item";
-    memItem.innerHTML = `
-      <img alt="${video.titulo}" />
-      <span>${video.capitulo}: ${video.titulo}</span>
-    `;
-    aplicarImagemSegura(memItem.querySelector("img"), video.capa);
-    memoriesContainer.appendChild(memItem);
-  });
-
-  // 3. RENDERIZAR SURPRESAS
-  surprisesContainer.innerHTML = "";
-  surpresas.forEach((item) => {
-    const card = document.createElement("div");
-    card.className = "surprise-card";
-    card.innerHTML = `
-      <div class="surprise-header">
-        <span>${item.titulo}</span>
-        <span>🔓</span>
-      </div>
-      <div class="surprise-body">
-        ${item.mensagem}
-      </div>
-    `;
-    card.addEventListener("click", () => {
-      card.classList.toggle("opened");
-    });
-    surprisesContainer.appendChild(card);
-  });
-
-  // 4. SETINHAS DE SUBIR E DESCER O ECRÃ
-  document.getElementById("btn-scroll-up").addEventListener("click", () => {
-    window.scrollBy({ top: -320, behavior: "smooth" });
-  });
-
-  document.getElementById("btn-scroll-down").addEventListener("click", () => {
-    window.scrollBy({ top: 320, behavior: "smooth" });
-  });
-
-  document.getElementById("floating-down-btn").addEventListener("click", () => {
-    window.scrollBy({ top: 450, behavior: "smooth" });
-  });
-
-  // 5. ABRIR PLAYER E SINCRONIZAR LEGENDAS
-  function openVideoModal(video) {
-    currentVideo = video;
-    modalChapter.textContent = video.capitulo;
-    modalTitle.textContent = video.titulo;
-    modalDescription.textContent = video.descricao || "";
-    subtitleBox.textContent = "";
-    subtitleBox.classList.add("hidden");
-
-    if (video.videoUrl) {
-      videoPlayer.src = video.videoUrl;
-      videoPlayer.load();
-      videoPlayer.play().catch(() => {});
-    }
-
-    videoModal.classList.add("open");
-  }
-
-  videoPlayer.addEventListener("timeupdate", () => {
-    if (!currentVideo || !Array.isArray(currentVideo.legendas) || !subtitlesEnabled) {
-      subtitleBox.classList.add("hidden");
-      return;
-    }
-
-    const tempoAtual = videoPlayer.currentTime;
-    const legendaAtual = currentVideo.legendas.find(
-      (leg) => tempoAtual >= leg.inicio && tempoAtual <= leg.fim
-    );
-
-    if (legendaAtual) {
-      subtitleBox.textContent = legendaAtual.texto;
-      subtitleBox.classList.remove("hidden");
-    } else {
-      subtitleBox.classList.add("hidden");
-    }
-  });
-
-  toggleSubsBtn.addEventListener("click", () => {
-    subtitlesEnabled = !subtitlesEnabled;
-    toggleSubsBtn.textContent = subtitlesEnabled ? "CC Legendas: ON" : "CC Legendas: OFF";
-    toggleSubsBtn.classList.toggle("active", subtitlesEnabled);
-    if (!subtitlesEnabled) {
-      subtitleBox.classList.add("hidden");
-    }
-  });
-
-  closeModalBtn.addEventListener("click", () => {
-    videoPlayer.pause();
-    videoPlayer.removeAttribute("src");
-    videoPlayer.load();
-    videoModal.classList.remove("open");
-  });
-
-  // 6. NAVEGAÇÃO ENTRE ABAS INFERIORES
-  const navItems = document.querySelectorAll(".nav-item");
-  const tabContents = document.querySelectorAll(".tab-content");
-
-  navItems.forEach((btn) => {
+  // Troca de abas no topo
+  tabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-target");
-
-      navItems.forEach((item) => item.classList.remove("active"));
-      tabContents.forEach((tab) => tab.classList.remove("active"));
-
+      const targetId = btn.dataset.tab;
+      tabs.forEach((t) => t.classList.remove("active"));
+      panels.forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById(targetId).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
-  // Fechar banner "Instalar MOMOFLIX"
-  const installBanner = document.getElementById("install-banner");
-  const closeInstall = document.getElementById("close-install");
-  if (closeInstall && installBanner) {
-    closeInstall.addEventListener("click", () => {
-      installBanner.classList.add("hidden");
-    });
+  // Setinhas subir / descer
+  document.getElementById("scroll-up-btn").addEventListener("click", () => {
+    window.scrollBy({ top: -320, behavior: "smooth" });
+  });
+  document.getElementById("scroll-down-btn").addEventListener("click", () => {
+    window.scrollBy({ top: 320, behavior: "smooth" });
+  });
+  document.getElementById("floating-down").addEventListener("click", () => {
+    window.scrollBy({ top: 420, behavior: "smooth" });
+  });
+
+  // Player e legenda (usa citacao ou descricao do videos.json)
+  let activeVideo = null;
+  let ccEnabled = true;
+
+  function openPlayer(item) {
+    activeVideo = item;
+    modalBadge.textContent = item.emblema || "Capítulo";
+    modalTitle.textContent = item.titulo || "Sem título";
+    modalDesc.textContent = item.descricao || "";
+
+    const legendaTexto = (item.citacao && item.citacao.trim()) || item.descricao || "";
+    if (ccEnabled && legendaTexto) {
+      subtitleBanner.textContent = legendaTexto;
+      subtitleBanner.classList.remove("hidden");
+    } else {
+      subtitleBanner.textContent = "";
+      subtitleBanner.classList.add("hidden");
+    }
+
+    videoEl.src = item.src || "";
+    videoEl.load();
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    videoEl.play().catch(() => {});
   }
+
+  toggleSubBtn.addEventListener("click", () => {
+    ccEnabled = !ccEnabled;
+    toggleSubBtn.textContent = ccEnabled ? "CC Legenda: ON" : "CC Legenda: OFF";
+    toggleSubBtn.classList.toggle("active", ccEnabled);
+    if (!activeVideo) return;
+    const legendaTexto = (activeVideo.citacao && activeVideo.citacao.trim()) || activeVideo.descricao || "";
+    if (ccEnabled && legendaTexto) {
+      subtitleBanner.textContent = legendaTexto;
+      subtitleBanner.classList.remove("hidden");
+    } else {
+      subtitleBanner.classList.add("hidden");
+    }
+  });
+
+  closePlayerBtn.addEventListener("click", () => {
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.load();
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    activeVideo = null;
+  });
+
+  // Carrega videos.json mantendo a ordem do 1 ao último, e colocando o ÚLTIMO no destaque maior
+  fetch("./videos.json")
+    .then((res) => (res.ok ? res.json() : []))
+    .then((videos) => {
+      if (!Array.isArray(videos) || videos.length === 0) return;
+
+      if (usCount) usCount.textContent = String(videos.length);
+
+      const ultimo = videos[videos.length - 1];
+      featuredBadge.textContent = ultimo.emblema || "Último colocado";
+      featuredKicker.textContent = ultimo.recente ? "EM ALTA • MAIS ATUAL" : "EM ALTA • ÚLTIMO CAPÍTULO";
+      featuredTitle.textContent = ultimo.titulo || "";
+      featuredDesc.textContent = ultimo.descricao || "";
+      setSafeImage(featuredPoster, capaDoCapitulo(ultimo, videos.length - 1), "./capa-destaque.jpg");
+      featuredTrigger.addEventListener("click", () => openPlayer(ultimo));
+
+      videosShowcase.innerHTML = "";
+      memoriesShowcase.innerHTML = "";
+
+      videos.forEach((vid, idx) => {
+        const tile = document.createElement("article");
+        tile.className = "chapter-tile";
+        tile.innerHTML = `
+          <div class="tile-thumb">
+            <img alt="${vid.titulo || ""}" />
+            <span class="tile-play">▶</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-top-line">
+              <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
+              ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
+            </div>
+            <h3 class="tile-title">${vid.titulo || ""}</h3>
+            <p class="tile-sub">${vid.descricao || ""}</p>
+          </div>
+        `;
+        setSafeImage(tile.querySelector("img"), capaDoCapitulo(vid, idx), "./capa-destaque.jpg");
+        tile.addEventListener("click", () => openPlayer(vid));
+        videosShowcase.appendChild(tile);
+
+        const mem = document.createElement("article");
+        mem.className = "memory-card";
+        const textoMemoria = (vid.citacao && vid.citacao.trim()) || vid.descricao || "";
+        mem.innerHTML = `
+          <span class="m-badge">${vid.emblema || ""}</span>
+          <h3>${vid.titulo || ""}</h3>
+          <p>${textoMemoria}</p>
+        `;
+        memoriesShowcase.appendChild(mem);
+      });
+    })
+    .catch(() => {});
+
+  // Carrega surpresas.json
+  fetch("./surpresas.json")
+    .then((res) => (res.ok ? res.json() : []))
+    .then((surpresas) => {
+      if (!Array.isArray(surpresas) || surpresas.length === 0) return;
+      surprisesShowcase.innerHTML = "";
+
+      surpresas.forEach((item) => {
+        const box = document.createElement("article");
+        box.className = "surprise-box";
+        const linkHtml = item.linkAcao
+          ? `<a class="s-link" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || "Abrir link"}</a>`
+          : "";
+        box.innerHTML = `
+          <h3>${item.titulo || ""}</h3>
+          <p class="s-call">${item.chamada || ""}</p>
+          <button type="button" class="s-btn">${item.textoBotao || "Abrir Surpresa"}</button>
+          <div class="s-secret">
+            <div>${item.recadoSecreto || ""}</div>
+            ${linkHtml}
+          </div>
+        `;
+        box.querySelector(".s-btn").addEventListener("click", () => {
+          box.classList.toggle("open");
+        });
+        surprisesShowcase.appendChild(box);
+      });
+    })
+    .catch(() => {});
 });
