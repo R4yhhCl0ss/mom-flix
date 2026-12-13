@@ -444,7 +444,6 @@ button { font: inherit; }
 footer { text-align: center; color: #7daab7; letter-spacing: 4px; font-size: .72rem; padding: 12px 0 22px; }
 .hidden { display: none !important; }
 
-/* Celular */
 @media (max-width: 620px) {
   .page { padding: 0 12px 24px; }
   .hero { height: 210px; max-height: 210px; padding: 16px; }
