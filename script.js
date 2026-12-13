@@ -1,198 +1,177 @@
-let listaVideos = [];
-
-const VIDEOS_PADRAO = [
-  {
-    id: 1,
-    titulo: "✨Cada momento ao seu lado✨",
-    emblema: "Capítulo 01",
-    src: "01.mp4",
-    citacao: "",
-    descricao: "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
-    data: "",
-    recente: false,
-    favorito: true
-  },
-  {
-    id: 2,
-    titulo: "Em cada clique: você📸❤️",
-    emblema: "Capítulo 02",
-    src: "02.mp4",
-    citacao: "",
-    descricao: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
-    data: "",
-    recente: false,
-    favorito: false
-  },
-  {
-    id: 3,
-    titulo: "Um grande plost twist do meu coração.🥹❤️",
-    emblema: "Mais atual",
-    src: "03.mp4",
-    citacao: "",
-    descricao: "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
-    data: "",
-    recente: true,
-    favorito: true
-  }
-];
-
-function abrirAba(idPagina, botaoClicado) {
-  document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-
-  const pagina = document.getElementById(idPagina);
-  if (pagina) pagina.classList.add("active");
-  if (botaoClicado) botaoClicado.classList.add("active");
-}
-
-function ordenarTodos(direcao) {
-  const listaTodos = document.getElementById("lista-todos");
-  if (!listaTodos) return;
-
-  listaTodos.innerHTML = "";
-
-  const ordenados = [...listaVideos].sort((a, b) =>
-    direcao === "asc" ? Number(a.id) - Number(b.id) : Number(b.id) - Number(a.id)
-  );
-
-  ordenados.forEach((v) => listaTodos.appendChild(criarCardVideo(v, true)));
-}
-
-function rolarPagina(direcao) {
-  if (direcao === "up") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else if (direcao === "down") {
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-  }
-}
-
-function mostrarSurpresa(idBox) {
-  const box = document.getElementById(idBox);
-  if (!box) return;
-  box.style.display = box.style.display === "block" ? "none" : "block";
-}
-
-function criarCardVideo(video, mostrarPlayer = true) {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const caminhoVideo = video.src || video.videoUrl || "";
-  const midia = mostrarPlayer
-    ? (caminhoVideo
-        ? `<video class="video-player" controls loop playsinline preload="metadata" src="${caminhoVideo}"></video>`
-        : `<div class="video-placeholder">▶️ ${video.titulo || "Vídeo"}</div>`)
-    : "";
-
-  const emblemaTexto = video.emblema || video.badge || "";
-  const citacaoHtml = video.citacao ? `<p class="citacao"><em>"${video.citacao}"</em></p>` : "";
-  const dataHtml = video.data ? `<p class="data-video"><small>${video.data}</small></p>` : "";
-
-  card.innerHTML = `
-    ${emblemaTexto ? `<span class="badge">${emblemaTexto}</span>` : ""}
-    <h3>${video.titulo || ""}</h3>
-    ${citacaoHtml}
-    <p>${video.descricao || ""}</p>
-    ${dataHtml}
-    ${midia}
-  `;
-  return card;
-}
-
-function configurarPlayExclusivo() {
-  document.addEventListener("play", (evento) => {
-    const videoAtual = evento.target;
-    if (!videoAtual || videoAtual.tagName !== "VIDEO") return;
-
-    videoAtual.loop = true;
-
-    document.querySelectorAll("video").forEach((outroVideo) => {
-      if (outroVideo !== videoAtual && !outroVideo.paused) {
-        outroVideo.pause();
-        outroVideo.currentTime = 0;
-      }
-    });
-  }, true);
-}
-
-function renderizarListasDeVideos() {
-  ordenarTodos("asc");
-
-  const listaRec = document.getElementById("lista-rec");
-  if (listaRec) {
-    listaRec.innerHTML = "";
-    listaVideos
-      .filter((v) => Boolean(v.recente))
-      .sort((a, b) => Number(b.id) - Number(a.id))
-      .forEach((v) => listaRec.appendChild(criarCardVideo(v, false)));
-  }
-
-  const listaFav = document.getElementById("lista-fav");
-  if (listaFav) {
-    listaFav.innerHTML = "";
-    listaVideos
-      .filter((v) => Boolean(v.favorito))
-      .sort((a, b) => Number(b.id) - Number(a.id))
-      .forEach((v) => listaFav.appendChild(criarCardVideo(v, false)));
-  }
-}
-
-async function carregarVideos() {
-  try {
-    const resp = await fetch(`./videos.json?v=${Date.now()}`, { cache: "no-store" });
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-
-    const dados = await resp.json();
-    listaVideos = Array.isArray(dados) && dados.length > 0 ? dados : VIDEOS_PADRAO;
-  } catch (erro) {
-    console.warn("Usando lista padrão:", erro);
-    listaVideos = VIDEOS_PADRAO;
-  }
-
-  renderizarListasDeVideos();
-}
-
-async function carregarSurpresas() {
-  const listaSurp = document.getElementById("lista-surp");
-  if (!listaSurp) return;
-
-  try {
-    const resp = await fetch(`./surpresas.json?v=${Date.now()}`, { cache: "no-store" });
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-
-    const surpresas = await resp.json();
-    listaSurp.innerHTML = "";
-
-    (Array.isArray(surpresas) ? surpresas : []).forEach((item) => {
-      const box = document.createElement("div");
-      box.className = "surp-box";
-      const idSecreta = `surpresa-secreta-${item.id}`;
-
-      const linkHtml = item.linkAcao
-        ? `<br><a class="link-surpresa" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || "Abrir link"}</a>`
-        : "";
-
-      box.innerHTML = `
-        <h3>${item.titulo || ""}</h3>
-        <p>${item.chamada || ""}</p>
-        <button type="button" class="btn-acao" onclick="mostrarSurpresa('${idSecreta}')">${item.textoBotao || "Abrir"}</button>
-        <div id="${idSecreta}" class="surpresa-secreta">
-          <strong>Recado secreto:</strong> ${item.recadoSecreto || ""}
-          ${linkHtml}
-        </div>
-      `;
-      listaSurp.appendChild(box);
-    });
-  } catch (erro) {
-    console.warn("Erro ao carregar surpresas.json:", erro);
-  }
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  configurarPlayExclusivo();
-  carregarVideos();
-  carregarSurpresas();
+  // Elementos principais
+  const heroTrigger = document.getElementById("hero-player-trigger");
+  const heroThumb = document.getElementById("hero-thumb");
+  const heroTitle = document.getElementById("hero-title");
+  const heroMeta = document.getElementById("hero-meta");
+  const episodesContainer = document.getElementById("episodes-container");
+  const surprisesContainer = document.getElementById("surprises-container");
+  const memoriesContainer = document.getElementById("memories-container");
+  const totalChaptersEl = document.getElementById("total-chapters");
 
-  if ("serviceWorker" in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  // Modal & Player
+  const videoModal = document.getElementById("video-modal");
+  const closeModalBtn = document.getElementById("close-modal");
+  const videoPlayer = document.getElementById("main-video-player");
+  const modalChapter = document.getElementById("modal-chapter");
+  const modalTitle = document.getElementById("modal-title");
+  const modalDescription = document.getElementById("modal-description");
+  const subtitleBox = document.getElementById("custom-subtitle-box");
+  const toggleSubsBtn = document.getElementById("toggle-subs-btn");
+
+  let currentVideo = null;
+  let subtitlesEnabled = true;
+
+  // 1. DESTAQUE PRINCIPAL = ÚLTIMO VÍDEO COLOCADO
+  if (listaVideos && listaVideos.length > 0) {
+    const ultimoVideo = listaVideos[listaVideos.length - 1];
+
+    heroThumb.src = ultimoVideo.capa;
+    heroTitle.textContent = `EM ALTA: ${ultimoVideo.titulo}`;
+    heroMeta.textContent = `${ultimoVideo.capitulo} • ${ultimoVideo.duracao}`;
+
+    heroTrigger.addEventListener("click", () => openVideoModal(ultimoVideo));
+    totalChaptersEl.textContent = listaVideos.length;
+  }
+
+  // 2. LISTA DE VÍDEOS = ORDEM CRESCENTE (1 AO ÚLTIMO, DE CIMA PARA BAIXO)
+  listaVideos.forEach((video, index) => {
+    const card = document.createElement("article");
+    card.className = "episode-card";
+
+    card.innerHTML = `
+      <div class="ep-thumb-box">
+        <img src="${video.capa}" alt="${video.titulo}" />
+        <div class="ep-play-mini">▶</div>
+        <span class="ep-duration">${video.duracao}</span>
+      </div>
+      <div class="ep-details">
+        <span class="ep-chapter">${video.capitulo}</span>
+        <h3 class="ep-title">${video.titulo}</h3>
+        <span class="ep-heart">${index % 2 === 0 ? "❤️" : "💚"}</span>
+      </div>
+    `;
+
+    card.addEventListener("click", () => openVideoModal(video));
+    episodesContainer.appendChild(card);
+
+    // Preenche também a aba Memórias
+    const memItem = document.createElement("div");
+    memItem.className = "memory-item";
+    memItem.innerHTML = `
+      <img src="${video.capa}" alt="${video.titulo}" />
+      <span>${video.capitulo}: ${video.titulo}</span>
+    `;
+    memoriesContainer.appendChild(memItem);
+  });
+
+  // 3. RENDERIZAR SURPRESAS
+  listaSurpresas.forEach((item) => {
+    const card = document.createElement("div");
+    card.className = "surprise-card";
+    card.innerHTML = `
+      <div class="surprise-header">
+        <span>${item.titulo}</span>
+        <span>🔓</span>
+      </div>
+      <div class="surprise-body">
+        ${item.mensagem}
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      card.classList.toggle("opened");
+    });
+    surprisesContainer.appendChild(card);
+  });
+
+  // 4. SETINHAS DE SUBIR E DESCER A TELA
+  const btnScrollUp = document.getElementById("btn-scroll-up");
+  const btnScrollDown = document.getElementById("btn-scroll-down");
+  const floatingDownBtn = document.getElementById("floating-down-btn");
+
+  btnScrollUp.addEventListener("click", () => {
+    window.scrollBy({ top: -320, behavior: "smooth" });
+  });
+
+  btnScrollDown.addEventListener("click", () => {
+    window.scrollBy({ top: 320, behavior: "smooth" });
+  });
+
+  floatingDownBtn.addEventListener("click", () => {
+    window.scrollBy({ top: 450, behavior: "smooth" });
+  });
+
+  // 5. ABRIR PLAYER E SINCRONIZAR LEGENDAS
+  function openVideoModal(video) {
+    currentVideo = video;
+    modalChapter.textContent = video.capitulo;
+    modalTitle.textContent = video.titulo;
+    modalDescription.textContent = video.descricao;
+    videoPlayer.src = video.videoUrl;
+    subtitleBox.textContent = "";
+    subtitleBox.classList.add("hidden");
+
+    videoModal.classList.add("open");
+    videoPlayer.play().catch(() => {});
+  }
+
+  videoPlayer.addEventListener("timeupdate", () => {
+    if (!currentVideo || !currentVideo.legendas || !subtitlesEnabled) {
+      subtitleBox.classList.add("hidden");
+      return;
+    }
+
+    const tempoAtual = videoPlayer.currentTime;
+    const legendaAtual = currentVideo.legendas.find(
+      (leg) => tempoAtual >= leg.inicio && tempoAtual <= leg.fim
+    );
+
+    if (legendaAtual) {
+      subtitleBox.textContent = legendaAtual.texto;
+      subtitleBox.classList.remove("hidden");
+    } else {
+      subtitleBox.classList.add("hidden");
+    }
+  });
+
+  toggleSubsBtn.addEventListener("click", () => {
+    subtitlesEnabled = !subtitlesEnabled;
+    toggleSubsBtn.textContent = subtitlesEnabled ? "CC Legendas: ON" : "CC Legendas: OFF";
+    toggleSubsBtn.classList.toggle("active", subtitlesEnabled);
+    if (!subtitlesEnabled) {
+      subtitleBox.classList.add("hidden");
+    }
+  });
+
+  closeModalBtn.addEventListener("click", () => {
+    videoPlayer.pause();
+    videoPlayer.src = "";
+    videoModal.classList.remove("open");
+  });
+
+  // 6. NAVEGAÇÃO ENTRE ABAS INFERIORES
+  const navItems = document.querySelectorAll(".nav-item");
+  const tabContents = document.querySelectorAll(".tab-content");
+
+  navItems.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-target");
+
+      navItems.forEach((item) => item.classList.remove("active"));
+      tabContents.forEach((tab) => tab.classList.remove("active"));
+
+      btn.classList.add("active");
+      document.getElementById(targetId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Fechar banner "Instalar MOMOFLIX"
+  const installBanner = document.getElementById("install-banner");
+  const closeInstall = document.getElementById("close-install");
+  if (closeInstall) {
+    closeInstall.addEventListener("click", () => {
+      installBanner.classList.add("hidden");
+    });
   }
 });
