@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const tabs = document.querySelectorAll(".top-tab");
   const panels = document.querySelectorAll(".tab-panel");
 
+  const imgPerfil = document.getElementById("img-perfil");
   const featuredTrigger = document.getElementById("featured-trigger");
   const featuredPoster = document.getElementById("featured-poster");
   const featuredBadge = document.getElementById("featured-badge");
@@ -38,175 +39,57 @@ document.addEventListener("DOMContentLoaded", () => {
       </svg>`
     );
 
-  function setSafeImage(img, primarySrc, secondarySrc) {
-    img.onerror = () => {
-      if (secondarySrc && img.dataset.triedSecondary !== "1") {
-        img.dataset.triedSecondary = "1";
-        img.src = secondarySrc;
-      } else {
-        img.onerror = null;
-        img.src = fallbackCapa;
-      }
+  // Extrai um frame do próprio vídeo como capa caso não exista imagem .jpg
+  function extrairCapaDoVideo(videoSrc, imgEl) {
+    if (!videoSrc) {
+      imgEl.src = fallbackCapa;
+      return;
+    }
+
+    const tempVideo = document.createElement("video");
+    tempVideo.muted = true;
+    tempVideo.playsInline = true;
+    tempVideo.preload = "metadata";
+    tempVideo.src = videoSrc;
+
+    const cleanupAndFallback = () => {
+      imgEl.src = fallbackCapa;
     };
-    img.src = primarySrc;
+
+    tempVideo.addEventListener("error", cleanupAndFallback, { once: true });
+
+    tempVideo.addEventListener(
+      "loadedmetadata",
+      () => {
+        const alvo = Math.min(1, (tempVideo.duration || 2) * 0.15);
+        tempVideo.currentTime = alvo;
+      },
+      { once: true }
+    );
+
+    tempVideo.addEventListener(
+      "seeked",
+      () => {
+        try {
+          const w = tempVideo.videoWidth || 640;
+          const h = tempVideo.videoHeight || 360;
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(tempVideo, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          if (dataUrl && dataUrl.length > 100) {
+            imgEl.src = dataUrl;
+          } else {
+            cleanupAndFallback();
+          }
+        } catch {
+          cleanupAndFallback();
+        }
+      },
+      { once: true }
+    );
   }
 
-  function capaDoCapitulo(item, index) {
-    return item.capa || `./cap-${item.id || index + 1}.jpg`;
-  }
-
-  // Troca de abas no topo
-  tabs.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.dataset.tab;
-      tabs.forEach((t) => t.classList.remove("active"));
-      panels.forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(targetId).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-
-  // Setinhas subir / descer
-  document.getElementById("scroll-up-btn").addEventListener("click", () => {
-    window.scrollBy({ top: -320, behavior: "smooth" });
-  });
-  document.getElementById("scroll-down-btn").addEventListener("click", () => {
-    window.scrollBy({ top: 320, behavior: "smooth" });
-  });
-  document.getElementById("floating-down").addEventListener("click", () => {
-    window.scrollBy({ top: 420, behavior: "smooth" });
-  });
-
-  // Player e legenda (usa citacao ou descricao do videos.json)
-  let activeVideo = null;
-  let ccEnabled = true;
-
-  function openPlayer(item) {
-    activeVideo = item;
-    modalBadge.textContent = item.emblema || "Capítulo";
-    modalTitle.textContent = item.titulo || "Sem título";
-    modalDesc.textContent = item.descricao || "";
-
-    const legendaTexto = (item.citacao && item.citacao.trim()) || item.descricao || "";
-    if (ccEnabled && legendaTexto) {
-      subtitleBanner.textContent = legendaTexto;
-      subtitleBanner.classList.remove("hidden");
-    } else {
-      subtitleBanner.textContent = "";
-      subtitleBanner.classList.add("hidden");
-    }
-
-    videoEl.src = item.src || "";
-    videoEl.load();
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    videoEl.play().catch(() => {});
-  }
-
-  toggleSubBtn.addEventListener("click", () => {
-    ccEnabled = !ccEnabled;
-    toggleSubBtn.textContent = ccEnabled ? "CC Legenda: ON" : "CC Legenda: OFF";
-    toggleSubBtn.classList.toggle("active", ccEnabled);
-    if (!activeVideo) return;
-    const legendaTexto = (activeVideo.citacao && activeVideo.citacao.trim()) || activeVideo.descricao || "";
-    if (ccEnabled && legendaTexto) {
-      subtitleBanner.textContent = legendaTexto;
-      subtitleBanner.classList.remove("hidden");
-    } else {
-      subtitleBanner.classList.add("hidden");
-    }
-  });
-
-  closePlayerBtn.addEventListener("click", () => {
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-    activeVideo = null;
-  });
-
-  // Carrega videos.json mantendo a ordem do 1 ao último, e colocando o ÚLTIMO no destaque maior
-  fetch("./videos.json")
-    .then((res) => (res.ok ? res.json() : []))
-    .then((videos) => {
-      if (!Array.isArray(videos) || videos.length === 0) return;
-
-      if (usCount) usCount.textContent = String(videos.length);
-
-      const ultimo = videos[videos.length - 1];
-      featuredBadge.textContent = ultimo.emblema || "Último colocado";
-      featuredKicker.textContent = ultimo.recente ? "EM ALTA • MAIS ATUAL" : "EM ALTA • ÚLTIMO CAPÍTULO";
-      featuredTitle.textContent = ultimo.titulo || "";
-      featuredDesc.textContent = ultimo.descricao || "";
-      setSafeImage(featuredPoster, capaDoCapitulo(ultimo, videos.length - 1), "./capa-destaque.jpg");
-      featuredTrigger.addEventListener("click", () => openPlayer(ultimo));
-
-      videosShowcase.innerHTML = "";
-      memoriesShowcase.innerHTML = "";
-
-      videos.forEach((vid, idx) => {
-        const tile = document.createElement("article");
-        tile.className = "chapter-tile";
-        tile.innerHTML = `
-          <div class="tile-thumb">
-            <img alt="${vid.titulo || ""}" />
-            <span class="tile-play">▶</span>
-          </div>
-          <div class="tile-body">
-            <div class="tile-top-line">
-              <span class="tile-tag">${vid.emblema || `Capítulo ${String(idx + 1).padStart(2, "0")}`}</span>
-              ${vid.favorito ? '<span class="tile-fav">💚</span>' : ""}
-            </div>
-            <h3 class="tile-title">${vid.titulo || ""}</h3>
-            <p class="tile-sub">${vid.descricao || ""}</p>
-          </div>
-        `;
-        setSafeImage(tile.querySelector("img"), capaDoCapitulo(vid, idx), "./capa-destaque.jpg");
-        tile.addEventListener("click", () => openPlayer(vid));
-        videosShowcase.appendChild(tile);
-
-        const mem = document.createElement("article");
-        mem.className = "memory-card";
-        const textoMemoria = (vid.citacao && vid.citacao.trim()) || vid.descricao || "";
-        mem.innerHTML = `
-          <span class="m-badge">${vid.emblema || ""}</span>
-          <h3>${vid.titulo || ""}</h3>
-          <p>${textoMemoria}</p>
-        `;
-        memoriesShowcase.appendChild(mem);
-      });
-    })
-    .catch(() => {});
-
-  // Carrega surpresas.json
-  fetch("./surpresas.json")
-    .then((res) => (res.ok ? res.json() : []))
-    .then((surpresas) => {
-      if (!Array.isArray(surpresas) || surpresas.length === 0) return;
-      surprisesShowcase.innerHTML = "";
-
-      surpresas.forEach((item) => {
-        const box = document.createElement("article");
-        box.className = "surprise-box";
-        const linkHtml = item.linkAcao
-          ? `<a class="s-link" href="${item.linkAcao}" target="_blank" rel="noopener noreferrer">${item.textoLink || "Abrir link"}</a>`
-          : "";
-        box.innerHTML = `
-          <h3>${item.titulo || ""}</h3>
-          <p class="s-call">${item.chamada || ""}</p>
-          <button type="button" class="s-btn">${item.textoBotao || "Abrir Surpresa"}</button>
-          <div class="s-secret">
-            <div>${item.recadoSecreto || ""}</div>
-            ${linkHtml}
-          </div>
-        `;
-        box.querySelector(".s-btn").addEventListener("click", () => {
-          box.classList.toggle("open");
-        });
-        surprisesShowcase.appendChild(box);
-      });
-    })
-    .catch(() => {});
-});
+  function aplicar
