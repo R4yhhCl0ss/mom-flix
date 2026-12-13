@@ -25,16 +25,16 @@
       </div>
     </header>
 
-    <!-- Abas em cima: Vídeos, Suporte, Favoritos, Recentes -->
+    <!-- Abas em cima: Vídeo, Recente, Favoritos e Suporte -->
     <nav class="top-tabs" aria-label="Seções do MOMOFLIX">
-      <button type="button" class="top-tab active" data-tab="aba-videos">Vídeos</button>
-      <button type="button" class="top-tab" data-tab="aba-suporte">Suporte</button>
+      <button type="button" class="top-tab active" data-tab="aba-video">Vídeo</button>
+      <button type="button" class="top-tab" data-tab="aba-recente">Recente</button>
       <button type="button" class="top-tab" data-tab="aba-favoritos">Favoritos</button>
-      <button type="button" class="top-tab" data-tab="aba-recentes">Recentes</button>
+      <button type="button" class="top-tab" data-tab="aba-suporte">Suporte</button>
     </nav>
 
-    <!-- ABA 1: VÍDEOS -->
-    <section id="aba-videos" class="tab-panel active">
+    <!-- ABA 1: VÍDEO -->
+    <section id="aba-video" class="tab-panel active">
       <!-- Maior vídeo = último colocado no videos.json -->
       <article class="featured-stage" id="featured-trigger">
         <div class="featured-frame">
@@ -61,18 +61,13 @@
       <div id="videos-showcase" class="chapters-showcase"></div>
     </section>
 
-    <!-- ABA 2: SUPORTE -->
-    <section id="aba-suporte" class="tab-panel">
+    <!-- ABA 2: RECENTE -->
+    <section id="aba-recente" class="tab-panel">
       <div class="panel-heading">
-        <h2>Suporte</h2>
-        <p>Dicas rápidas se algum vídeo ou capa demorar para carregar.</p>
+        <h2>Recente</h2>
+        <p>Os capítulos mais recentes adicionados.</p>
       </div>
-      <div class="us-card">
-        <p class="us-note">
-          • Se um vídeo não abrir, confira se o arquivo está na mesma pasta do <strong>index.html</strong> e com o mesmo nome do <strong>videos.json</strong>.<br><br>
-          • Use as setinhas <strong>▲</strong> e <strong>▼</strong> para subir e descer a tela com facilidade.
-        </p>
-      </div>
+      <div id="recent-showcase" class="chapters-showcase"></div>
     </section>
 
     <!-- ABA 3: FAVORITOS -->
@@ -84,13 +79,18 @@
       <div id="favorites-showcase" class="chapters-showcase"></div>
     </section>
 
-    <!-- ABA 4: RECENTES -->
-    <section id="aba-recentes" class="tab-panel">
+    <!-- ABA 4: SUPORTE -->
+    <section id="aba-suporte" class="tab-panel">
       <div class="panel-heading">
-        <h2>Recentes</h2>
-        <p>Os capítulos mais recentes adicionados.</p>
+        <h2>Suporte</h2>
+        <p>Ajuda rápida para o MOMOFLIX.</p>
       </div>
-      <div id="recent-showcase" class="chapters-showcase"></div>
+      <div class="us-card">
+        <p class="us-note">
+          • Se algum vídeo não abrir, confira se o arquivo está na mesma pasta do <strong>index.html</strong> e com o nome exato do <strong>videos.json</strong>.<br><br>
+          • Use as setinhas <strong>▲</strong> e <strong>▼</strong> para subir e descer a tela com facilidade.
+        </p>
+      </div>
     </section>
 
     <!-- Setinha flutuante de descer -->
