@@ -1,182 +1,671 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MOMOFLIX - Nossa história em cartaz</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
+:root {
+  --bg-base: #051018;
+  --bg-grad: radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.22), transparent 45%),
+             radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.2), transparent 50%),
+             linear-gradient(180deg, #071824 0%, #040c13 100%);
+  --surface: rgba(9, 27, 39, 0.86);
+  --surface-alt: rgba(12, 37, 52, 0.92);
+  --emerald: #2ee59d;
+  --sky: #38bdf8;
+  --teal: #14b8a6;
+  --ink: #f0f9ff;
+  --muted: #93b4c8;
+  --line-green: rgba(46, 229, 157, 0.42);
+  --line-blue: rgba(56, 189, 248, 0.35);
+}
 
-  <div class="app-container">
-    <!-- Cabeçalho -->
-    <header class="top-header">
-      <div class="brand">
-        <div class="logo-row">
-          <h1 class="logo-text">MOMOFLIX</h1>
-          <span class="popcorn-badge">🍿</span>
-        </div>
-        <p class="subtitle">Nossa história em cartaz 🍿💚💙</p>
-      </div>
-      <div class="profile-avatar">
-        <!-- Troque o src pela foto de vocês -->
-        <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=150&q=80" alt="Perfil Casal" />
-        <span class="online-dot">♥</span>
-      </div>
-    </header>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    <!-- ABA 1: VÍDEOS (Tela Principal) -->
-    <main id="tab-videos" class="tab-content active">
-      
-      <!-- Card Principal (Sempre exibe o ÚLTIMO vídeo da lista) -->
-      <section class="hero-card" id="hero-player-trigger">
-        <div class="hero-media">
-          <img id="hero-thumb" src="" alt="Capa em destaque" />
-          <div class="hero-gradient"></div>
-          
-          <span class="film-icon-badge">🎞️</span>
-          
-          <button class="play-btn-large" aria-label="Reproduzir destaque">
-            <span>▶</span>
-          </button>
+html {
+  scroll-behavior: smooth;
+}
 
-          <div class="hero-info">
-            <h2 id="hero-title">EM ALTA: Carregando...</h2>
-            <p id="hero-meta">Capítulo -- • 00:00</p>
-          </div>
-        </div>
-      </section>
+body {
+  min-height: 100vh;
+  background: var(--bg-grad);
+  background-color: var(--bg-base);
+  color: var(--ink);
+  display: flex;
+  justify-content: center;
+}
 
-      <!-- Barra de Controles (Setinha Subir, Indicador e Setinha Descer) -->
-      <div class="scroll-controls-bar">
-        <button id="btn-scroll-up" class="arrow-btn green-glow" title="Subir tela" aria-label="Subir tela">
-          ▲
-        </button>
-        
-        <div class="scroll-hint">
-          <span>↓ Role para ver mais momentos</span>
-        </div>
-        
-        <button id="btn-scroll-down" class="arrow-btn blue-glow" title="Descer tela" aria-label="Descer tela">
-          ▼
-        </button>
-      </div>
+.app-shell {
+  width: 100%;
+  max-width: 450px;
+  min-height: 100vh;
+  padding: 18px 16px 88px;
+  position: relative;
+}
 
-      <!-- Lista de Capítulos (Ordem do 1 ao Último) -->
-      <section class="episodes-list" id="episodes-container">
-        <!-- Preenchido via script.js usando videos.js -->
-      </section>
+/* Topo */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
 
-    </main>
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-    <!-- ABA 2: SURPRESAS -->
-    <main id="tab-surpresas" class="tab-content">
-      <div class="section-header">
-        <h2>Caixinha de Surpresas 🎁</h2>
-        <p>Toque nos cartões para revelar mensagens especiais</p>
-      </div>
-      <div class="surprises-grid" id="surprises-container">
-        <!-- Preenchido via script.js usando surpresas.js -->
-      </div>
-    </main>
+.brand-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: linear-gradient(90deg, var(--emerald), var(--sky));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 
-    <!-- ABA 3: MEMÓRIAS -->
-    <main id="tab-memorias" class="tab-content">
-      <div class="section-header">
-        <h2>Nossas Memórias 📸</h2>
-        <p>Momentos congelados no tempo</p>
-      </div>
-      <div class="memories-grid" id="memories-container">
-        <!-- Preenchido automaticamente com as capas dos capítulos -->
-      </div>
-    </main>
+.brand-popcorn {
+  font-size: 1.15rem;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: rgba(46, 229, 157, 0.12);
+  border: 1px solid var(--line-green);
+}
 
-    <!-- ABA 4: SUPORTE / NÓS -->
-    <main id="tab-nos" class="tab-content">
-      <div class="about-card">
-        <h2>Sobre Nós 💚💙</h2>
-        <p>Cada capítulo aqui dentro guarda um pedacinho da nossa história. Do primeiro "oi" até o nosso momento mais recente em cartaz.</p>
-        <div class="stats-row">
-          <div class="stat-box">
-            <strong id="total-chapters">0</strong>
-            <span>Capítulos</span>
-          </div>
-          <div class="stat-box">
-            <strong>∞</strong>
-            <span>Amor</span>
-          </div>
-        </div>
-      </div>
-    </main>
+.brand-tagline {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
 
-    <!-- Banner Flutuante Instalar App -->
-    <div class="install-banner" id="install-banner">
-      <div class="install-icon">💚</div>
-      <div class="install-text">
-        <strong>Instalar MOMOFLIX</strong>
-        <span>na tela inicial 📲✨</span>
-      </div>
-      <button class="close-install" id="close-install" aria-label="Fechar aviso">✕</button>
-    </div>
+.avatar-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--emerald), var(--sky));
+  flex-shrink: 0;
+}
 
-    <!-- Botão Flutuante Inferior Direito (Descer) -->
-    <button id="floating-down-btn" class="arrow-btn blue-glow floating-arrow" aria-label="Descer rápido">
-      ▼
-    </button>
+.avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
 
-    <!-- Navegação Inferior -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-target="tab-videos">
-        <span class="nav-icon play-nav">▶</span>
-        <span>Vídeos</span>
-      </button>
-      <button class="nav-item" data-target="tab-surpresas">
-        <span class="nav-icon">🎁</span>
-        <span>Surpresas</span>
-      </button>
-      <button class="nav-item" data-target="tab-memorias">
-        <span class="nav-icon">📷</span>
-        <span>Memórias</span>
-      </button>
-      <button class="nav-item" data-target="tab-nos">
-        <span class="nav-icon">💬</span>
-        <span>Suporte / Nós</span>
-      </button>
-    </nav>
-  </div>
+/* Abas em cima */
+.top-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(6, 20, 30, 0.9);
+  border: 1px solid var(--line-blue);
+  margin-bottom: 16px;
+}
 
-  <!-- Modal do Player de Vídeo com Legendas -->
-  <div class="video-modal" id="video-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div>
-          <span id="modal-chapter" class="modal-tag">Capítulo 01</span>
-          <h3 id="modal-title">Título do Vídeo</h3>
-        </div>
-        <button id="close-modal" class="close-modal-btn">✕</button>
-      </div>
+.top-tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 9px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
 
-      <div class="video-wrapper">
-        <video id="main-video-player" controls playsinline>
-          <!-- Fonte e legenda carregadas via JS -->
-        </video>
-        <!-- Legenda estilizada customizada na tela -->
-        <div id="custom-subtitle-box" class="subtitle-overlay"></div>
-      </div>
+.top-tab.active {
+  color: #04131a;
+  background: linear-gradient(135deg, var(--emerald), var(--sky));
+  box-shadow: 0 4px 16px rgba(46, 229, 157, 0.25);
+}
 
-      <div class="modal-footer">
-        <p id="modal-description">Descrição do momento...</p>
-        <button id="toggle-subs-btn" class="subs-toggle active">CC Legendas: ON</button>
-      </div>
-    </div>
-  </div>
+/* Painéis */
+.tab-panel {
+  display: none;
+}
 
-  <!-- Ordem de carregamento dos scripts -->
-  <script src="videos.js"></script>
-  <script src="surpresas.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+.tab-panel.active {
+  display: block;
+  animation: fadePanel 0.22s ease;
+}
+
+@keyframes fadePanel {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Vídeo maior (último do videos.json) */
+.featured-stage {
+  border-radius: 22px;
+  padding: 7px;
+  background: linear-gradient(145deg, rgba(46, 229, 157, 0.22), rgba(56, 189, 248, 0.16));
+  border: 1px solid var(--line-green);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.featured-frame {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #061520;
+}
+
+.featured-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.featured-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 12, 19, 0.12) 15%, rgba(4, 12, 19, 0.92) 100%);
+}
+
+.featured-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #04131a;
+  background: var(--emerald);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.featured-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--emerald);
+  background: rgba(6, 22, 34, 0.78);
+  color: var(--emerald);
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(46, 229, 157, 0.35);
+}
+
+.featured-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+}
+
+.featured-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sky);
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+}
+
+.featured-caption h2 {
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.featured-caption p {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Setinhas subir / descer */
+.nav-arrows-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.dir-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.dir-btn:active {
+  transform: scale(0.92);
+}
+
+.dir-green {
+  border: 1.5px solid var(--emerald);
+  color: var(--emerald);
+  box-shadow: 0 0 12px rgba(46, 229, 157, 0.2);
+}
+
+.dir-blue {
+  border: 1.5px solid var(--sky);
+  color: var(--sky);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+.strip-label {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line-blue);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.floating-dir {
+  position: fixed;
+  right: max(16px, calc(50% - 209px));
+  bottom: 20px;
+  z-index: 35;
+}
+
+/* Capítulos 1 ao último */
+.chapters-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chapter-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, rgba(14, 48, 56, 0.78), rgba(9, 26, 38, 0.92));
+  border: 1px solid var(--line-blue);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.chapter-tile:hover {
+  border-color: var(--emerald);
+}
+
+.chapter-tile:active {
+  transform: scale(0.985);
+}
+
+.tile-thumb {
+  position: relative;
+  width: 108px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line-green);
+}
+
+.tile-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tile-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(5, 18, 28, 0.78);
+  border: 1.5px solid var(--emerald);
+  color: var(--emerald);
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tile-top-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.tile-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.tile-fav {
+  font-size: 0.72rem;
+}
+
+.tile-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Cabeçalho das outras abas */
+.panel-heading {
+  margin-bottom: 14px;
+}
+
+.panel-heading h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--emerald);
+}
+
+.panel-heading p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Surpresas */
+.surprises-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.surprise-box {
+  background: var(--surface);
+  border: 1px solid var(--line-green);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.surprise-box h3 {
+  font-size: 1rem;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.surprise-box .s-call {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.s-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #04131a;
+  background: linear-gradient(135deg, var(--emerald), var(--sky));
+  cursor: pointer;
+}
+
+.s-secret {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(46, 229, 157, 0.1);
+  border: 1px dashed var(--line-green);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.surprise-box.open .s-secret {
+  display: block;
+}
+
+.s-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sky);
+  text-decoration: none;
+}
+
+/* Memórias */
+.memories-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.memory-card {
+  background: var(--surface);
+  border: 1px solid var(--line-blue);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.memory-card .m-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--sky);
+}
+
+.memory-card h3 {
+  font-size: 0.96rem;
+  margin: 3px 0 6px;
+}
+
+.memory-card p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Aba Nós */
+.us-card {
+  background: var(--surface);
+  border: 1px solid var(--line-green);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.us-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.metric-pill {
+  background: var(--surface-alt);
+  border: 1px solid var(--line-blue);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.metric-pill strong {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--emerald);
+}
+
+.metric-pill span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.us-note {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Modal Player */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 9, 14, 0.92);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 80;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--emerald);
+  border-radius: 22px;
+  padding: 16px;
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--emerald);
+  text-transform: uppercase;
+}
+
+.modal-top h3 {
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line-blue);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.stage-box {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+
+.stage-box video {
+  width: 100%;
+  max-height: 54vh;
+  display: block;
+}
+
+.subtitle-banner {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 42px;
+  text-align: center;
+  background: rgba(4, 12, 19, 0.82);
+  border: 1px solid var(--line-green);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.subtitle-banner.hidden {
+  display: none;
+}
+
+.modal-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.modal-bottom p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.35;
+  flex: 1;
+}
+
+.cc-chip {
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--sky);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--sky);
+  white-space: nowrap;
+}
+
+.cc-chip.active {
+  border-color: var(--emerald);
+  background: rgba(46, 229, 157, 0.16);
+  color: var(--emerald);
+}
