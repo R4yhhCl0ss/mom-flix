@@ -1,9 +1,52 @@
-const readSet = key => new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+const FALLBACK_ITEMS = [
+  {
+    id: "ep1",
+    type: "video",
+    title: "✨Cada momento ao seu lado✨",
+    description: "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
+    image: "capa.jpg",
+    url: "01.mp4"
+  },
+  {
+    id: "ep2",
+    type: "video",
+    title: "Em cada clique: você📸❤️",
+    description: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
+    image: "capa.jpg",
+    url: "02.mp4"
+  },
+  {
+    id: "ep3",
+    type: "video",
+    title: "Um grande plost twist do meu coração.🥹❤️",
+    description: "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
+    image: "capa.jpg",
+    url: "03.mp4"
+  }
+];
+
+const readSet = key => {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  } catch {
+    return new Set();
+  }
+};
+
+const readArray = key => {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+};
+
 let liked = readSet("momoflix_liked");
 let favorites = readSet("momoflix_favorites");
-let recent = JSON.parse(localStorage.getItem("momoflix_recent") || "[]");
+let recent = readArray("momoflix_recent");
 let currentTab = "videos";
-let items = [];
+let items = [...FALLBACK_ITEMS];
 
 const mediaList = document.getElementById("mediaList");
 const emptyState = document.getElementById("emptyState");
@@ -11,6 +54,7 @@ const itemCount = document.getElementById("itemCount");
 const listTitle = document.getElementById("listTitle");
 const contentSection = document.getElementById("contentSection");
 const supportSection = document.getElementById("supportSection");
+const searchBox = document.getElementById("searchBox");
 
 function save() {
   localStorage.setItem("momoflix_liked", JSON.stringify([...liked]));
@@ -50,11 +94,11 @@ function card(item) {
       <h3>${item.title}</h3>
       <p>${item.description}</p>
       <div class="actions">
-        <button class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
-        <button class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+        <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
+        <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
       </div>
     </div>
-    <button class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
+    <button type="button" class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
   `;
   el.querySelector('[data-action="like"]').addEventListener("click", () => toggleSet(liked, item.id));
   el.querySelector('[data-action="favorite"]').addEventListener("click", () => toggleSet(favorites, item.id));
@@ -64,43 +108,73 @@ function card(item) {
 }
 
 function render() {
+  if (!contentSection || !supportSection || !mediaList) return;
+
   if (currentTab === "support") {
     contentSection.classList.add("hidden");
     supportSection.style.display = "block";
     return;
   }
+
   supportSection.style.display = "none";
   contentSection.classList.remove("hidden");
+
   let shown = [...items];
-  if (currentTab === "favorites") shown = shown.filter(x => favorites.has(x.id));
-  if (currentTab === "recent") shown = recent.map(id => items.find(x => x.id === id)).filter(Boolean);
-  const search = document.getElementById("searchBox").value.trim().toLowerCase();
-  if (search) shown = shown.filter(x => (x.title + " " + x.description).toLowerCase().includes(search));
-  listTitle.textContent = currentTab === "favorites" ? "Seus favoritos" : currentTab === "recent" ? "Assistidos recentemente" : "Episódios e fotos";
-  itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
+  if (currentTab === "favorites") {
+    shown = shown.filter(x => favorites.has(x.id));
+  } else if (currentTab === "recent") {
+    shown = recent.map(id => items.find(x => x.id === id)).filter(Boolean);
+  }
+
+  const query = searchBox ? searchBox.value.trim().toLowerCase() : "";
+  if (query) {
+    shown = shown.filter(x => ((x.title || "") + " " + (x.description || "")).toLowerCase().includes(query));
+  }
+
+  if (listTitle) {
+    listTitle.textContent =
+      currentTab === "favorites"
+        ? "Seus favoritos"
+        : currentTab === "recent"
+          ? "Assistidos recentemente"
+          : "Episódios e fotos";
+  }
+
+  if (itemCount) {
+    itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
+  }
+
   mediaList.innerHTML = "";
   shown.forEach(item => mediaList.appendChild(card(item)));
-  emptyState.style.display = shown.length ? "none" : "block";
-}
 
-async function init() {
-  try {
-    const res = await fetch("videos.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("Falha ao carregar videos.json");
-    items = await res.json();
-  } catch (err) {
-    console.error(err);
-    items = [];
+  if (emptyState) {
+    emptyState.style.display = shown.length ? "none" : "block";
   }
-  render();
 }
 
-document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
-  currentTab = btn.dataset.tab;
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}));
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+    currentTab = btn.dataset.tab;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
 
-document.getElementById("searchBox").addEventListener("input", render);
-init();
+if (searchBox) {
+  searchBox.addEventListener("input", render);
+}
+
+render();
+
+fetch("videos.json", { cache: "no-store" })
+  .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+  .then(data => {
+    if (Array.isArray(data) && data.length > 0) {
+      items = data;
+      render();
+    }
+  })
+  .catch(() => {
+    // Mantém FALLBACK_ITEMS se o JSON não estiver disponível
+  });
