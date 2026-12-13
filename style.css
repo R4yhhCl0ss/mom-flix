@@ -176,10 +176,7 @@ button { font: inherit; }
   flex-shrink: 0;
 }
 
-.media-info {
-  min-width: 0;
-  width: 100%;
-}
+.media-info { min-width: 0; width: 100%; }
 
 .kind {
   display: inline-block;
@@ -303,7 +300,7 @@ button { font: inherit; }
   object-fit: cover;
   border-radius: 50%;
   display: block;
-  transform: scale(1.06);
+  transform: scale(1.16);
 }
 
 .support-badge {
@@ -364,7 +361,7 @@ button { font: inherit; }
 footer { text-align: center; color: #7daab7; letter-spacing: 4px; font-size: .72rem; padding: 12px 0 22px; }
 .hidden { display: none !important; }
 
-/* Telemóvel */
+/* Celular */
 @media (max-width: 620px) {
   .page { padding: 0 12px 24px; }
   .hero { height: 210px; max-height: 210px; padding: 16px; }
