@@ -83,6 +83,7 @@
     const photo = document.getElementById("photoPlayer");
     if (video) {
       video.pause();
+      video.loop = false;
       video.removeAttribute("src");
       video.load();
     }
@@ -102,6 +103,7 @@
     if (title) title.textContent = label || "Foto";
     if (video) {
       video.pause();
+      video.loop = false;
       video.removeAttribute("src");
       video.load();
       video.style.display = "none";
@@ -137,6 +139,7 @@
     }
     if (video) {
       video.style.display = "block";
+      video.loop = true;
       video.src = item.url;
       video.load();
       video.play().catch(() => {});
@@ -189,7 +192,7 @@
     if (photo) {
       if (current.image) {
         photo.style.display = "block";
-        photo.src = `${current.image}?v=23`;
+        photo.src = `${current.image}?v=24`;
         photo.alt = current.text || "Easter egg";
       } else {
         photo.style.display = "none";
@@ -298,7 +301,7 @@
     const supportPhoto = document.getElementById("supportPhoto");
     if (supportPhoto) {
       supportPhoto.addEventListener("click", () => {
-        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=23", "Foto de Rayssa");
+        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=24", "Foto de seu amô");
       });
     }
 
@@ -314,7 +317,7 @@
     setupSurprise();
     render();
 
-    fetch("videos.json?v=23", { cache: "no-store" })
+    fetch("videos.json?v=24", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -326,7 +329,7 @@
         render();
       });
 
-    fetch("surprises.json?v=23", { cache: "no-store" })
+    fetch("surprises.json?v=24", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
