@@ -9,7 +9,7 @@ const FALLBACK_ITEMS = [
   },
   {
     id: "ep2",
-    type: "video",
+    type": "video",
     title: "Em cada clique: você📸❤️",
     description: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
     image: "capa.jpg",
@@ -167,7 +167,7 @@ if (searchBox) {
 
 render();
 
-fetch("videos.json", { cache: "no-store" })
+fetch("videos.json?v=2", { cache: "no-store" })
   .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
   .then(data => {
     if (Array.isArray(data) && data.length > 0) {
