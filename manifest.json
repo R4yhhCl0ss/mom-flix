@@ -1,0 +1,22 @@
+{
+  "name": "MOMOFLIX",
+  "short_name": "MOMOFLIX",
+  "description": "De Rayssa para Felipe",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03151b",
+  "theme_color": "#03151b",
+  "icons": [
+    {
+      "src": "IconePWA.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "IconePWA.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
