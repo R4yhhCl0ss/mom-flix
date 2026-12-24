@@ -22,5 +22,14 @@
     "description": "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
     "image": "capa.jpg",
     "url": "03.mp4"
-  }
+  },
+  {
+    "id": "ep2",
+    "type": "video",
+    "title": "💭Primeiro e último pensamento💭",
+    "description": "Se eu amo? Você é literalmente o meu primeiro pensamento quando acordo e o último antes de dormir.",
+    "image": "capa2.jpg",
+    "url": "04.mp4"
+}
+
 ]
