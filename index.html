@@ -40,7 +40,7 @@
       <div class="empty" id="emptyState">Ainda não há itens nesta seção.</div>
     </section>
 
-    <section class="support" id="supportSection" style="display:none;">
+    <section class="support" id="supportSection" hidden>
       <h2>Suporte 💚</h2>
       <div class="support-card">
         <div class="support-avatar-wrap">
@@ -51,35 +51,4 @@
           <p class="support-caption">Ficou com alguma dúvida, quer mandar um feedback ou pedir uma surpresa nova? Fala direto comigo!</p>
 
           <div class="surprise-area">
-            <button type="button" class="folded-btn gold-egg-btn" id="surpriseBtn" aria-expanded="false" aria-controls="surpriseBox">
-              <span class="folded-btn-text">✨ Easter Egg Secreto</span>
-              <span class="folded-corner" aria-hidden="true"></span>
-            </button>
-
-            <div class="surprise-box" id="surpriseBox" hidden>
-              <img class="surprise-photo" id="surprisePhoto" src="" alt="Easter egg secreto">
-              <p class="surprise-message" id="surpriseMessage"></p>
-              <button type="button" class="surprise-next" id="nextSurpriseBtn">Próximo easter egg ↻</button>
-            </div>
-          </div>
-
-          <a
-            class="whatsapp-btn"
-            href="https://wa.me/5551996381984?text=Ol%C3%A1%2C%20tenho%20algo%20para%20dizer%20sobre%20o%20Apk%20Mom%C3%B4flix!%20podemos%20conversar%3F"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Conversar no WhatsApp
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <div class="nav-arrows">
-      <button type="button" class="nav-arrow" aria-label="Voltar ao início" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-      <button type="button" class="nav-arrow down" aria-label="Descer para o próximo conteúdo" onclick="window.scrollBy({top:window.innerHeight*.75,behavior:'smooth'})">↓</button>
-    </div>
-    <footer>MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE</footer>
-  </main>
-
-  <div class="player
+            <button type="button" class="folded-btn gold-egg-btn" id="surpriseBtn" aria-expanded="false" aria-controls="surprise
