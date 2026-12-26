@@ -207,6 +207,10 @@ body {
   color: #b7d7de;
 }
 
+.empty-state[hidden] {
+  display: none;
+}
+
 .support-card {
   background: #07222b;
   border: 1px solid rgba(255, 255, 255, 0.12);
