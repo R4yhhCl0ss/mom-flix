@@ -1,32 +1,86 @@
-const CACHE_VERSION = "v=42";
+const CACHE_VERSION = "v=44";
 
 const FALLBACK_MEDIA = [
   {
-    id: "v1",
-    kind: "EPISÓDIO",
-    title: "✨ Cada momento ao seu lado ✨",
+    id: "ep1",
     type: "video",
-    src: "01.mp4",
+    kind: "EPISÓDIO",
+    title: "✨Cada momento ao seu lado✨",
+    description: "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
     thumb: "capa.jpg",
-    description: "Um episódio só nosso."
+    src: "01.mp4"
   },
   {
-    id: "v2",
-    kind: "EPISÓDIO",
-    title: "Em cada clique: você 💗",
+    id: "ep2",
     type: "video",
-    src: "02.mp4",
+    kind: "EPISÓDIO",
+    title: "Em cada clique: você📸❤️",
+    description: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
     thumb: "capa.jpg",
-    description: "Mais um capítulo favorito."
+    src: "02.mp4"
   },
   {
-    id: "v3",
-    kind: "EPISÓDIO",
-    title: "Um grande plot twist do meu coração. 🥹❤️",
+    id: "ep3",
     type: "video",
-    src: "03.mp4",
+    kind: "EPISÓDIO",
+    title: "Um grande plot twist do meu coração.🥹❤️",
+    description: "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
     thumb: "capa.jpg",
-    description: "A melhor surpresa."
+    src: "03.mp4"
+  },
+  {
+    id: "ep4",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "💭Primeiro e último pensamento💭",
+    description: "Se eu amo? Você é literalmente o meu primeiro pensamento quando acordo e o último antes de dormir.",
+    thumb: "capa.jpg",
+    src: "04.mp4"
+  },
+  {
+    id: "ep5",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "🤍Só tu🤍",
+    description: "Depois que eu te encontrei, o resto perdeu a graça. Nosso filme favorito é a vida real.",
+    thumb: "capa.jpg",
+    src: "05.mp4"
+  },
+  {
+    id: "ep6",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "🥂Minha maior sorte🥂",
+    description: "Minha melhor escolha, minha maior certeza e minha maior felicidade, tudo isso em uma só pessoa.",
+    thumb: "capa.jpg",
+    src: "06.mp4"
+  },
+  {
+    id: "ep7",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "🤍A vida toda🤍",
+    description: "Esta noite sonhei contigo — e quero que seja assim a vida toda, Felipe.",
+    thumb: "capa.jpg",
+    src: "07.mp4"
+  },
+  {
+    id: "ep8",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "🌹Valeu a pena esperar🌹",
+    description: "Entre tantas fotos e momentos, o teu sorriso continua a ser o meu lugar favorito. Te amo, meu ruivinho.",
+    thumb: "capa.jpg",
+    src: "08.mp4"
+  },
+  {
+    id: "ep9",
+    type: "video",
+    kind: "EPISÓDIO",
+    title: "📓Memórias inesquecíveis📓",
+    description: "Nem sempre é perfeito, mas sempre é verdadeiro — e é isso que torna tudo tão especial.",
+    thumb: "capa.jpg",
+    src: "09.mp4"
   }
 ];
 
@@ -59,8 +113,8 @@ const STORAGE_KEYS = {
   recent: "momoflix_recent_v1"
 };
 
-let mediaItems = [];
-let surprises = [];
+let mediaItems = [...FALLBACK_MEDIA];
+let surprises = [...SURPRISE_FALLBACK];
 let currentTab = "videos";
 let searchQuery = "";
 let surpriseBag = [];
@@ -114,14 +168,15 @@ function withVersion(url) {
   return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
 }
 
-function normalizeMediaItem(item) {
+function normalizeMediaItem(item, index = 0) {
   return {
-    ...item,
+    id: item.id || `ep${index + 1}`,
+    type: item.type || "video",
+    kind: item.kind || "EPISÓDIO",
     title: item.title || item.título || "Sem título",
     description: item.description || item.descrição || "Momento especial do MOMÔFLIX.",
     thumb: item.thumb || item.image || item.polegar || "capa.jpg",
-    src: item.src || item.url || "",
-    kind: item.kind || "EPISÓDIO"
+    src: item.src || item.url || ""
   };
 }
 
@@ -186,7 +241,7 @@ function toggleListItem(storageKey, id) {
 function getFilteredItems() {
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const recent = readStorageArray(STORAGE_KEYS.recent);
-  let list = mediaItems.map(normalizeMediaItem);
+  let list = mediaItems.map((item, idx) => normalizeMediaItem(item, idx));
 
   if (currentTab === "favorites") {
     list = list.filter((item) => favorites.includes(item.id));
@@ -210,6 +265,8 @@ function getFilteredItems() {
 }
 
 function renderMediaList() {
+  if (!mediaList || !listTitle || !itemCount || !emptyState) return;
+
   const likes = readStorageArray(STORAGE_KEYS.likes);
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const list = getFilteredItems();
@@ -231,8 +288,7 @@ function renderMediaList() {
   }
   emptyState.hidden = true;
 
-  list.forEach((rawItem) => {
-    const item = normalizeMediaItem(rawItem);
+  list.forEach((item) => {
     const card = document.createElement("article");
     card.className = "media-card";
     const isLiked = likes.includes(item.id);
@@ -288,8 +344,8 @@ function setActiveTab(tabName) {
   currentTab = tabName;
   tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
   const isSupport = tabName === "support";
-  contentSection.hidden = isSupport;
-  supportSection.hidden = !isSupport;
+  if (contentSection) contentSection.hidden = isSupport;
+  if (supportSection) supportSection.hidden = !isSupport;
   if (!isSupport) renderMediaList();
 }
 
@@ -366,11 +422,10 @@ async function loadMediaJson() {
       }
     } catch {}
   }
-  mediaItems = FALLBACK_MEDIA;
 }
 
 async function loadSurprisesJson() {
-  for (const file of ["surprises.json", "Surprise.json"]) {
+  for (const file of ["Surprise.json", "surprises.json"]) {
     try {
       const res = await fetch(withVersion(file), { cache: "no-store" });
       if (!res.ok) continue;
@@ -382,8 +437,6 @@ async function loadSurprisesJson() {
       }
     } catch {}
   }
-  surprises = SURPRISE_FALLBACK;
-  surpriseBag = [];
 }
 
 tabs.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
@@ -444,7 +497,7 @@ if (photoPlayer) {
   photoPlayer.addEventListener("click", () => photoPlayer.classList.toggle("is-zoomed"));
 }
 
-(async function init() {
-  await Promise.all([loadMediaJson(), loadSurprisesJson()]);
+renderMediaList();
+Promise.allSettled([loadMediaJson(), loadSurprisesJson()]).then(() => {
   renderMediaList();
-})();
+});
