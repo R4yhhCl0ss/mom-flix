@@ -160,7 +160,7 @@
         <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
         <h3>${item.title}</h3>
         <div class="expanded-details">
-          <p>${item.description}</p>
+          <p>${item.description || ""}</p>
           <div class="actions">
             <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
             <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
@@ -174,10 +174,15 @@
       el.classList.toggle("is-expanded");
     });
 
-    el.querySelector('[data-action="like"]').addEventListener("click", e => toggleSet(liked, item.id, e));
-    el.querySelector('[data-action="favorite"]').addEventListener("click", e => toggleSet(favorites, item.id, e));
-    el.querySelector(".play").addEventListener("click", e => playItem(item, e));
-    el.querySelector(".thumb").addEventListener("click", e => playItem(item, e));
+    const likeBtn = el.querySelector('[data-action="like"]');
+    const favBtn = el.querySelector('[data-action="favorite"]');
+    const playBtn = el.querySelector(".play");
+    const thumb = el.querySelector(".thumb");
+
+    if (likeBtn) likeBtn.addEventListener("click", e => toggleSet(liked, item.id, e));
+    if (favBtn) favBtn.addEventListener("click", e => toggleSet(favorites, item.id, e));
+    if (playBtn) playBtn.addEventListener("click", e => playItem(item, e));
+    if (thumb) thumb.addEventListener("click", e => playItem(item, e));
     return el;
   }
 
@@ -226,4 +231,132 @@
 
     if (nextBtn) {
       nextBtn.addEventListener("click", () => {
-        eggIndex = (eggIndex + 1) %
+        eggIndex = (eggIndex + 1) % easterEggs.length;
+        showEgg(eggIndex);
+      });
+    }
+  }
+
+  function render() {
+    const mediaList = document.getElementById("mediaList");
+    const emptyState = document.getElementById("emptyState");
+    const itemCount = document.getElementById("itemCount");
+    const listTitle = document.getElementById("listTitle");
+    const contentSection = document.getElementById("contentSection");
+    const supportSection = document.getElementById("supportSection");
+    const searchBox = document.getElementById("searchBox");
+
+    if (!mediaList) return;
+
+    const tab = currentTab === "video" ? "videos" : currentTab;
+
+    if (tab === "support") {
+      if (contentSection) contentSection.classList.add("hidden");
+      if (supportSection) supportSection.style.display = "block";
+      return;
+    }
+
+    if (supportSection) supportSection.style.display = "none";
+    if (contentSection) contentSection.classList.remove("hidden");
+
+    const source = Array.isArray(items) && items.length ? items : FALLBACK_ITEMS;
+    let shown = [...source];
+
+    if (tab === "favorites") {
+      shown = shown.filter(x => favorites.has(x.id));
+    } else if (tab === "recent") {
+      const videosOnly = source.filter(x => x.type === "video" || (!x.type && x.url));
+      shown = (videosOnly.length ? videosOnly : source).slice(-3).reverse();
+    }
+
+    const query = searchBox ? searchBox.value.trim().toLowerCase() : "";
+    if (query) {
+      shown = shown.filter(x => ((x.title || "") + " " + (x.description || "")).toLowerCase().includes(query));
+    }
+
+    if (listTitle) {
+      listTitle.textContent =
+        tab === "favorites"
+          ? "Seus favoritos"
+          : tab === "recent"
+            ? "Adicionados recentemente"
+            : "Episódios e fotos";
+    }
+
+    if (itemCount) {
+      itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
+    }
+
+    mediaList.innerHTML = "";
+    shown.forEach(item => mediaList.appendChild(buildCard(item)));
+
+    if (emptyState) {
+      emptyState.style.display = shown.length ? "none" : "block";
+    }
+  }
+
+  function init() {
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+        currentTab = btn.dataset.tab || "videos";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    const searchBox = document.getElementById("searchBox");
+    if (searchBox) searchBox.addEventListener("input", render);
+
+    const supportPhoto = document.getElementById("supportPhoto");
+    if (supportPhoto) {
+      supportPhoto.addEventListener("click", () => {
+        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=24", "Foto de seu amô");
+      });
+    }
+
+    const closeBtn = document.getElementById("closePlayerBtn");
+    const modal = document.getElementById("playerModal");
+    if (closeBtn) closeBtn.addEventListener("click", closePlayer);
+    if (modal) {
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closePlayer();
+      });
+    }
+
+    setupSurprise();
+    render();
+
+    fetch("videos.json?v=24", { cache: "no-store" })
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          items = data;
+          render();
+        }
+      })
+      .catch(() => {
+        render();
+      });
+
+    fetch("surprises.json?v=24", { cache: "no-store" })
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          easterEggs = data;
+          eggIndex = 0;
+          const box = document.getElementById("surpriseBox");
+          if (box && !box.hasAttribute("hidden")) {
+            showEgg(eggIndex);
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
