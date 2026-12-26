@@ -77,14 +77,6 @@ body {
   color: #cde8ee;
 }
 
-.highlight-wrap {
-  margin-top: 14px;
-}
-
-.highlight-card {
-  border-color: rgba(41, 182, 246, 0.35);
-}
-
 .tabs {
   display: flex;
   gap: 8px;
@@ -243,6 +235,7 @@ body {
 }
 
 .surprise-area {
+  width: 100%;
   margin: 16px 0;
 }
 
@@ -256,56 +249,68 @@ body {
   cursor: pointer;
 }
 
-/* Easter Egg: foto em cima, legenda embaixo, visual alinhado aos cartões */
+/* Easter Egg: capa grande em cima, legenda embaixo */
 .surprise-box {
+  width: 100% !important;
+  max-width: 100% !important;
   margin-top: 14px;
   padding: 14px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(245, 208, 97, 0.14), rgba(7, 34, 43, 0.95));
+  background: linear-gradient(180deg, rgba(245, 208, 97, 0.14), rgba(7, 34, 43, 0.96));
   border: 1px solid rgba(245, 208, 97, 0.55);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
   gap: 12px;
-  text-align: center;
+  text-align: left;
 }
 
 .surprise-box[hidden] {
-  display: none;
+  display: none !important;
 }
 
 .surprise-photo {
-  width: 100%;
-  max-width: 420px;
-  aspect-ratio: 16 / 10;
+  order: 1;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 75vh;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 12px;
   border: 1px solid rgba(245, 208, 97, 0.35);
   display: block;
+  margin: 0 !important;
   cursor: zoom-in;
 }
 
 .surprise-message {
-  margin: 0;
-  width: 100%;
-  max-width: 420px;
-  padding: 12px 14px;
+  order: 2;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px;
   border-radius: 12px;
   background: #07222b;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #e9f6f8;
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font-size: 0.98rem;
+  line-height: 1.5;
   white-space: pre-line;
+  text-align: center;
 }
 
 .surprise-next {
-  margin-top: 2px;
+  order: 3;
+  align-self: center;
+  width: 100%;
+  max-width: 320px;
   background: #0d323e;
   color: #fde68a;
   border: 1px solid rgba(245, 208, 97, 0.45);
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 10px 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
