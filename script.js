@@ -319,6 +319,15 @@
     const searchBox = document.getElementById("searchBox");
     if (searchBox) searchBox.addEventListener("input", render);
 
+    const heroPhoto = document.getElementById("heroPhoto");
+    if (heroPhoto) {
+      heroPhoto.addEventListener("click", e => {
+        e.stopPropagation();
+        const src = heroPhoto.currentSrc || heroPhoto.getAttribute("src");
+        if (src) openPhoto(src, "MOMOFLIX");
+      });
+    }
+
     const supportPhoto = document.getElementById("supportPhoto");
     if (supportPhoto) {
       supportPhoto.style.cursor = "pointer";
