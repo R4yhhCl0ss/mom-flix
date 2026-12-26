@@ -1,4 +1,6 @@
 (function () {
+  const ASSET_VERSION = "31";
+
   const FALLBACK_ITEMS = [
     {
       id: "ep1",
@@ -186,7 +188,7 @@
     if (photo) {
       if (current.image) {
         photo.style.display = "block";
-        photo.src = `${current.image}?v=26`;
+        photo.src = `${current.image}?v=${ASSET_VERSION}`;
         photo.alt = current.text || "Easter egg";
       } else {
         photo.style.display = "none";
@@ -304,7 +306,7 @@
     const supportPhoto = document.getElementById("supportPhoto");
     if (supportPhoto) {
       supportPhoto.addEventListener("click", () => {
-        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=26", "Foto de seu amô");
+        openPhoto(supportPhoto.currentSrc || supportPhoto.src || `Suporte01.jpg?v=${ASSET_VERSION}`, "Foto de seu amô");
       });
     }
 
