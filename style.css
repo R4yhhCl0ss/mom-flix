@@ -249,68 +249,86 @@ body {
   cursor: pointer;
 }
 
-/* Easter Egg: capa grande em cima, legenda embaixo */
+/* Estilo carta/póster: moldura rosa neon, legenda embaixo e 2 botões */
 .surprise-box {
   width: 100% !important;
-  max-width: 100% !important;
-  margin-top: 14px;
-  padding: 14px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(245, 208, 97, 0.14), rgba(7, 34, 43, 0.96));
-  border: 1px solid rgba(245, 208, 97, 0.55);
+  max-width: 540px !important;
+  margin: 16px auto 0 !important;
+  padding: 0;
+  background: transparent;
   display: flex !important;
   flex-direction: column !important;
-  align-items: stretch !important;
   gap: 12px;
-  text-align: left;
 }
 
 .surprise-box[hidden] {
   display: none !important;
 }
 
+.surprise-frame {
+  width: 100%;
+  border-radius: 22px;
+  padding: 4px;
+  background: linear-gradient(180deg, #ff5ca8, #ff2b8a);
+  box-shadow: 0 0 24px rgba(255, 59, 148, 0.35);
+  overflow: hidden;
+}
+
 .surprise-photo {
-  order: 1;
   width: 100% !important;
   max-width: 100% !important;
   height: auto !important;
-  max-height: 75vh;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid rgba(245, 208, 97, 0.35);
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 18px;
   display: block;
-  margin: 0 !important;
+  background: #140812;
   cursor: zoom-in;
 }
 
 .surprise-message {
-  order: 2;
-  width: 100% !important;
-  max-width: 100% !important;
   margin: 0 !important;
-  padding: 14px;
-  border-radius: 12px;
-  background: #07222b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e9f6f8;
-  font-size: 0.98rem;
-  line-height: 1.5;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #230c1a;
+  border: 1px solid rgba(255, 92, 168, 0.45);
+  color: #ffe6f2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.45;
   white-space: pre-line;
   text-align: center;
 }
 
-.surprise-next {
-  order: 3;
-  align-self: center;
+.surprise-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
   width: 100%;
-  max-width: 320px;
-  background: #0d323e;
-  color: #fde68a;
-  border: 1px solid rgba(245, 208, 97, 0.45);
-  border-radius: 10px;
-  padding: 10px 14px;
+}
+
+.surprise-next {
+  width: 100%;
+  background: #1a0b15;
+  color: #ffd6ea;
+  border: 1.5px solid rgba(255, 92, 168, 0.55);
+  border-radius: 14px;
+  padding: 12px 14px;
   font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.surprise-close {
+  width: 100%;
+  background: #ff2f8e;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
