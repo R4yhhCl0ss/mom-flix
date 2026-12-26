@@ -41,86 +41,39 @@
     }
   ];
 
-  const readSet = key => {
-    try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
-    catch { return new Set(); }
+  const STORAGE_KEYS = {
+    liked: "momoflix_liked",
+    favorites: "momoflix_favorites",
+    recent: "momoflix_recent"
   };
 
-  const readArray = key => {
+  function readSet(key) {
     try {
-      const data = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(data) ? data : [];
-    } catch { return []; }
-  };
+      const raw = JSON.parse(localStorage.getItem(key) || "[]");
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch {
+      return new Set();
+    }
+  }
 
-  let liked = readSet("momoflix_liked");
-  let favorites = readSet("momoflix_favorites");
-  let recent = readArray("momoflix_recent");
-  let currentTab = "videos";
-  let items = [...FALLBACK_ITEMS];
-  let easterEggs = [...FALLBACK_EGGS];
-  let eggIndex = 0;
+  function readArray(key) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
 
   function normalizeTab(tab) {
-    if (tab === "video") return "videos";
-    return tab || "videos";
+    if (!tab) return "videos";
+    const t = String(tab).toLowerCase();
+    if (t === "video" || t === "videos") return "videos";
+    if (t === "recent" || t === "recentes") return "recent";
+    if (t === "favorites" || t === "favoritos") return "favorites";
+    if (t === "support" || t === "suporte") return "support";
+    return "videos";
   }
 
-  function save() {
-    try {
-      localStorage.setItem("momoflix_liked", JSON.stringify([...liked]));
-      localStorage.setItem("momoflix_favorites", JSON.stringify([...favorites]));
-      localStorage.setItem("momoflix_recent", JSON.stringify(recent));
-    } catch {}
-  }
-
-  function toggleSet(set, id, event) {
-    if (event) event.stopPropagation();
-    if (set.has(id)) set.delete(id);
-    else set.add(id);
-    save();
-    render();
-  }
-
-  function closePlayer() {
-    const modal = document.getElementById("playerModal");
-    const video = document.getElementById("videoPlayer");
-    const photo = document.getElementById("photoPlayer");
-    if (video) {
-      video.pause();
-      video.loop = false;
-      video.removeAttribute("src");
-      video.load();
-    }
-    if (photo) {
-      photo.style.display = "none";
-      photo.src = "";
-    }
-    if (modal) modal.setAttribute("hidden", "");
-  }
-
-  function openPhoto(src, label) {
-    const modal = document.getElementById("playerModal");
-    const video = document.getElementById("videoPlayer");
-    const photo = document.getElementById("photoPlayer");
-    const title = document.getElementById("playerTitle");
-
-    if (title) title.textContent = label || "Foto";
-    if (video) {
-      video.pause();
-      video.loop = false;
-      video.removeAttribute("src");
-      video.load();
-      video.style.display = "none";
-    }
-    if (photo && src) {
-      photo.src = src;
-      photo.alt = label || "Foto";
-      photo.style.display = "block";
-    }
-    if (modal) modal.removeAttribute("hidden");
-  }
-
-  function playItem(item, event) {
-    if (event) event.stopPropagation();
-    const modal = document.
+  function escapeAttr(val) {
+    return
