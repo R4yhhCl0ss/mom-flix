@@ -4,83 +4,94 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MOMÔFLIX</title>
-  <link rel="stylesheet" href="style.css?v=40" />
+  <link rel="stylesheet" href="style.css?v=42" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">MOMÔFLIX</div>
-    <input
-      id="searchBox"
-      class="search"
-      type="search"
-      placeholder="Buscar episódios, fotos..."
-      aria-label="Buscar episódios e fotos"
-    />
-  </header>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <h1>MOMÔ<span>FLIX</span></h1>
+        <p class="tagline">Nosso catálogo especial</p>
+      </div>
+      <input
+        id="searchBox"
+        class="search-box"
+        type="search"
+        placeholder="Buscar episódios, fotos..."
+        aria-label="Buscar episódios e fotos"
+      />
+    </header>
 
-  <main class="container">
-    <section class="hero" aria-label="Capa do MOMÔFLIX">
-      <img id="heroPhoto" src="capa.jpg?v=40" alt="Capa do MOMÔFLIX" />
-      <div class="hero-overlay">
-        <h1>MOMÔFLIX</h1>
-        <p>Nosso catálogo especial</p>
-        <div class="hero-actions">
-          <button id="surpriseBtn" type="button" class="btn-primary" aria-expanded="false">
-            Carta Lendária
-          </button>
+    <main>
+      <section class="hero" aria-label="Capa do MOMÔFLIX">
+        <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=42" alt="Capa do MOMÔFLIX" />
+        <div class="hero-overlay"></div>
+        <div class="hero-inner">
+          <div class="top-actions">
+            <button id="surpriseBtn" type="button" class="gold-egg-btn" aria-expanded="false">
+              👑 Carta Lendária
+            </button>
+          </div>
+          <div>
+            <h2>Episódios e memórias</h2>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="surpriseBox" class="surprise-box" hidden>
-      <img id="surprisePhoto" src="" alt="Carta Lendária" hidden />
-      <p id="surpriseMessage"></p>
-      <div class="surprise-actions">
-        <button id="nextSurpriseBtn" type="button" class="btn-secondary">Próxima carta</button>
-        <button id="closeSurpriseBtn" type="button" class="btn-ghost">Fechar</button>
-      </div>
-    </section>
+      <section id="surpriseBox" class="surprise-box" hidden>
+        <div class="surprise-frame">
+          <img id="surprisePhoto" class="surprise-photo" src="" alt="Carta Lendária" hidden />
+        </div>
+        <p id="surpriseMessage" class="surprise-message"></p>
+        <div class="surprise-actions">
+          <button id="nextSurpriseBtn" type="button" class="surprise-next">Próxima carta</button>
+          <button id="closeSurpriseBtn" type="button" class="surprise-close">Fechar</button>
+        </div>
+      </section>
 
-    <nav class="tabs" aria-label="Seções">
-      <button type="button" class="tab active" data-tab="videos">Episódios e fotos</button>
-      <button type="button" class="tab" data-tab="recent">Recentes</button>
-      <button type="button" class="tab" data-tab="favorites">Favoritos</button>
-      <button type="button" class="tab" data-tab="support">Suporte</button>
-    </nav>
+      <nav class="tabs" aria-label="Seções">
+        <button type="button" class="tab active" data-tab="videos">Episódios e fotos</button>
+        <button type="button" class="tab" data-tab="recent">Recentes</button>
+        <button type="button" class="tab" data-tab="favorites">Favoritos</button>
+        <button type="button" class="tab" data-tab="support">Suporte</button>
+      </nav>
 
-    <section id="contentSection">
-      <div class="list-header">
-        <h2 id="listTitle">Episódios e fotos</h2>
-        <span id="itemCount">0 itens</span>
-      </div>
+      <section id="contentSection">
+        <div class="section-heading">
+          <h2 id="listTitle">Episódios e fotos</h2>
+          <span id="itemCount">0 itens</span>
+        </div>
 
-      <div id="mediaList" class="media-list"></div>
+        <div id="mediaList" class="media-list"></div>
 
-      <div id="emptyState" class="empty-state" hidden>
-        Nenhum item encontrado por aqui.
-      </div>
-    </section>
+        <div id="emptyState" class="empty-state" hidden>
+          Nenhum item encontrado por aqui.
+        </div>
+      </section>
 
-    <section id="supportSection" class="support-section" hidden>
-      <h2>Suporte</h2>
-      <p>Qualquer dúvida ou pedido especial, fala com o teu amô.</p>
-      <img id="supportPhoto" src="Suporte01.jpg?v=40" alt="Suporte MOMÔFLIX" />
-    </section>
-  </main>
+      <section id="supportSection" class="support-card" hidden>
+        <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=42" alt="Suporte MOMÔFLIX" />
+        <span class="support-badge">Online para você</span>
+        <h2>Suporte</h2>
+        <p>Qualquer dúvida ou pedido especial, fala com o teu amô.</p>
+      </section>
+    </main>
 
-  <div id="playerModal" class="modal" hidden>
-    <div class="modal-content">
-      <div class="modal-header">
+    <footer>MOMÔFLIX • Feito com carinho</footer>
+  </div>
+
+  <div id="playerModal" class="player-modal" hidden>
+    <div class="player-box">
+      <div class="player-top">
         <h3 id="playerTitle">Visualização</h3>
-        <button id="closePlayerBtn" type="button" aria-label="Fechar">✕</button>
+        <button id="closePlayerBtn" type="button" class="player-close" aria-label="Fechar">✕</button>
       </div>
-      <div class="modal-body">
-        <video id="videoPlayer" controls playsinline hidden></video>
-        <img id="photoPlayer" alt="Imagem" hidden />
-      </div>
+      <video id="videoPlayer" controls playsinline hidden></video>
+      <img id="photoPlayer" alt="Imagem" hidden />
+      <p id="modalCaption" class="modal-caption" hidden></p>
     </div>
   </div>
 
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>
