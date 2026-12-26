@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=41";
+const CACHE_VERSION = "v=42";
 
 const FALLBACK_MEDIA = [
   {
@@ -114,6 +114,17 @@ function withVersion(url) {
   return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
 }
 
+function normalizeMediaItem(item) {
+  return {
+    ...item,
+    title: item.title || item.título || "Sem título",
+    description: item.description || item.descrição || "Momento especial do MOMÔFLIX.",
+    thumb: item.thumb || item.image || item.polegar || "capa.jpg",
+    src: item.src || item.url || "",
+    kind: item.kind || "EPISÓDIO"
+  };
+}
+
 function openPhotoModal(src, title, caption = "") {
   videoPlayer.pause();
   videoPlayer.removeAttribute("src");
@@ -133,6 +144,7 @@ function openPhotoModal(src, title, caption = "") {
 }
 
 function openVideoModal(item) {
+  const normalized = normalizeMediaItem(item);
   photoPlayer.hidden = true;
   photoPlayer.removeAttribute("src");
   photoPlayer.classList.remove("is-zoomed");
@@ -141,13 +153,13 @@ function openVideoModal(item) {
     modalCaption.hidden = true;
   }
   videoPlayer.hidden = false;
-  videoPlayer.src = withVersion(item.src);
+  videoPlayer.src = withVersion(normalized.src);
   videoPlayer.play().catch(() => {});
-  playerTitle.textContent = item.title || "Episódio";
+  playerTitle.textContent = normalized.title || "Episódio";
   playerModal.hidden = false;
 
-  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== item.id);
-  recent.unshift(item.id);
+  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== normalized.id);
+  recent.unshift(normalized.id);
   writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
 }
 
@@ -174,7 +186,7 @@ function toggleListItem(storageKey, id) {
 function getFilteredItems() {
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const recent = readStorageArray(STORAGE_KEYS.recent);
-  let list = [...mediaItems];
+  let list = mediaItems.map(normalizeMediaItem);
 
   if (currentTab === "favorites") {
     list = list.filter((item) => favorites.includes(item.id));
@@ -189,9 +201,9 @@ function getFilteredItems() {
     const q = searchQuery.trim().toLowerCase();
     list = list.filter(
       (item) =>
-        (item.title || "").toLowerCase().includes(q) ||
-        (item.description || "").toLowerCase().includes(q) ||
-        (item.kind || "").toLowerCase().includes(q)
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.kind.toLowerCase().includes(q)
     );
   }
   return list;
@@ -219,18 +231,19 @@ function renderMediaList() {
   }
   emptyState.hidden = true;
 
-  list.forEach((item) => {
+  list.forEach((rawItem) => {
+    const item = normalizeMediaItem(rawItem);
     const card = document.createElement("article");
     card.className = "media-card";
     const isLiked = likes.includes(item.id);
     const isFav = favorites.includes(item.id);
-    const thumbSrc = withVersion(item.thumb || "capa.jpg");
+    const thumbSrc = withVersion(item.thumb);
 
     card.innerHTML = `
-      <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}">
+      <img class="thumb" src="${thumbSrc}" alt="${item.title}">
       <div class="media-info">
-        <span class="kind">${item.kind || "EPISÓDIO"}</span>
-        <h3>${item.title || "Sem título"}</h3>
+        <span class="kind">${item.kind}</span>
+        <h3>${item.title}</h3>
         <div class="actions">
           <button type="button" class="action like-btn ${isLiked ? "active" : ""}">
             ${isLiked ? "👍 Curtido" : "👍 Curtir"}
@@ -241,7 +254,7 @@ function renderMediaList() {
           <button type="button" class="action open-btn">Abrir</button>
         </div>
         <div class="expanded-details">
-          <p>${item.description || "Momento especial do MOMÔFLIX."}</p>
+          <p>${item.description}</p>
         </div>
       </div>
       <button type="button" class="play" aria-label="Reproduzir">▶</button>
@@ -250,7 +263,7 @@ function renderMediaList() {
     card.addEventListener("click", (ev) => {
       if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
         ev.stopPropagation();
-        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title, item.description || "");
+        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title, item.description);
         else openVideoModal(item);
         return;
       }
@@ -325,9 +338,7 @@ function showRandomSurprise(openInModal = true) {
   if (!imgSrc) {
     surprisePhoto.hidden = true;
     surprisePhoto.removeAttribute("src");
-    if (openInModal) {
-      openPhotoModal("", "Carta Lendária", message);
-    }
+    if (openInModal) openPhotoModal("", "Carta Lendária", message);
     return;
   }
 
@@ -340,21 +351,21 @@ function showRandomSurprise(openInModal = true) {
   };
   surprisePhoto.src = withVersion(imgSrc);
 
-  if (openInModal) {
-    openPhotoModal(imgSrc, "Carta Lendária", message);
-  }
+  if (openInModal) openPhotoModal(imgSrc, "Carta Lendária", message);
 }
 
 async function loadMediaJson() {
-  try {
-    const res = await fetch(withVersion("videos.json"), { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      mediaItems = data;
-      return;
-    }
-  } catch {}
+  for (const file of ["videos.json", "Video.json"]) {
+    try {
+      const res = await fetch(withVersion(file), { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        mediaItems = data;
+        return;
+      }
+    } catch {}
+  }
   mediaItems = FALLBACK_MEDIA;
 }
 
@@ -376,14 +387,14 @@ async function loadSurprisesJson() {
 }
 
 tabs.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
-searchBox.addEventListener("input", (e) => {
+searchBox?.addEventListener("input", (e) => {
   searchQuery = e.target.value || "";
   renderMediaList();
 });
 
 if (hero) {
   hero.addEventListener("click", (e) => {
-    if (e.target.closest(".round-icon")) return;
+    if (e.target.closest(".gold-egg-btn")) return;
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
     openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX");
   });
