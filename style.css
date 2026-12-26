@@ -378,13 +378,8 @@ body {
 }
 
 @keyframes goldSweep {
-  0% {
-    left: -75%;
-  }
-  55%,
-  100% {
-    left: 135%;
-  }
+  0% { left: -75%; }
+  55%, 100% { left: 135%; }
 }
 
 .surprise-box {
