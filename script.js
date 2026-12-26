@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=37";
+const CACHE_VERSION = "v=39";
 
 const FALLBACK_MEDIA = [
   { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
@@ -24,7 +24,7 @@ const SURPRISE_FALLBACK = [
     text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
   },
   {
-    image: "Egg05.jpg",
+    image: "epEgg05.jpg",
     text: "O meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
   }
 ];
@@ -53,7 +53,6 @@ const supportSection = document.getElementById("supportSection");
 
 const hero = document.querySelector(".hero");
 const heroPhoto = document.getElementById("heroPhoto");
-const featuredCard = document.getElementById("featuredCard");
 const supportPhoto = document.getElementById("supportPhoto");
 
 const surpriseBtn = document.getElementById("surpriseBtn");
@@ -190,7 +189,7 @@ function renderMediaList() {
         <h3>${item.title || "Sem título"}</h3>
         <div class="actions">
           <button type="button" class="action like-btn ${isLiked ? "active" : ""}">
-            ${isLiked ? "Curtido" : "Curtir"}
+            ${isLiked ? "👍 Curtido" : "👍 Curtir"}
           </button>
           <button type="button" class="action fav-btn ${isFav ? "active" : ""}">
             ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
@@ -335,13 +334,6 @@ if (hero) {
     if (e.target.closest(".round-icon")) return;
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
     openPhotoModal(src.split("?")[0], "Capa do MOMOFLIX");
-  });
-}
-
-if (featuredCard) {
-  featuredCard.addEventListener("click", (ev) => {
-    if (ev.target.closest(".round-icon")) return;
-    openPhotoModal("capa.jpg", "Capa do MOMOFLIX");
   });
 }
 
