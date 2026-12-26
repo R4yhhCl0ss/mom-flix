@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=34";
+const CACHE_VERSION = "v=35";
 
 const FALLBACK_MEDIA = [
   { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
@@ -346,7 +346,6 @@ async function loadSurprisesJson() {
   surpriseBag = [];
 }
 
-// Eventos
 tabs.forEach((btn) => {
   btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
 });
@@ -405,7 +404,6 @@ if (photoPlayer) {
   });
 }
 
-// Inicialização
 (async function init() {
   await Promise.all([loadMediaJson(), loadSurprisesJson()]);
   renderMediaList();
