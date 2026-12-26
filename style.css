@@ -59,6 +59,20 @@ body {
   justify-content: flex-end;
 }
 
+.hero-title h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.hero-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.98rem;
+  color: #d9f3f8;
+  font-weight: 500;
+}
+
 .brand h1 {
   margin: 0;
   font-size: 2rem;
