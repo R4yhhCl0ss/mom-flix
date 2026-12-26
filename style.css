@@ -340,6 +340,7 @@ footer {
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 14px;
+  overflow: hidden;
 }
 
 .player-top {
@@ -368,6 +369,11 @@ footer {
   border-radius: 12px;
   object-fit: contain;
   background: #000;
+  transition: transform 0.25s ease;
+}
+
+#photoPlayer.is-zoomed {
+  transform: scale(1.65);
 }
 
 .empty {
