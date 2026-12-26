@@ -1,31 +1,55 @@
-const CACHE_VERSION = "v=39";
+const CACHE_VERSION = "v=40";
 
 const FALLBACK_MEDIA = [
-  { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
-  { id: "v2", kind: "EPISÓDIO", title: "Em cada clique: você 💗", type: "video", src: "02.mp4", thumb: "capa.jpg", description: "Mais um capítulo favorito." },
-  { id: "v3", kind: "EPISÓDIO", title: "Um grande plot twist do meu coração. 🥹❤️", type: "video", src: "03.mp4", thumb: "capa.jpg", description: "A melhor surpresa." }
+  {
+    id: "v1",
+    kind: "EPISÓDIO",
+    title: "✨ Cada momento ao seu lado ✨",
+    type: "video",
+    src: "01.mp4",
+    thumb: "capa.jpg",
+    description: "Um episódio só nosso."
+  },
+  {
+    id: "v2",
+    kind: "EPISÓDIO",
+    title: "Em cada clique: você 💗",
+    type: "video",
+    src: "02.mp4",
+    thumb: "capa.jpg",
+    description: "Mais um capítulo favorito."
+  },
+  {
+    id: "v3",
+    kind: "EPISÓDIO",
+    title: "Um grande plot twist do meu coração. 🥹❤️",
+    type: "video",
+    src: "03.mp4",
+    thumb: "capa.jpg",
+    description: "A melhor surpresa."
+  }
 ];
 
 const SURPRISE_FALLBACK = [
   {
     image: "Egg01.jpg",
-    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. Obrigada por cada plano e por fazer tudo valer a pena ao teu lado. 💙💚"
+    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. 💙💚"
   },
   {
     image: "Egg02.jpg",
-    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” Onde quer que a vida leve a gente, o meu lugar favorito continua a ser ao teu lado. 💙💚"
+    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” 💙💚"
   },
   {
     image: "Egg03.jpg",
-    text: "👑 Carta Lendária #3: Conexão Eterna ativada. No meio de qualquer tempestade, tu continuas a ser a paz do meu coração e o meu para sempre. 💙💚"
+    text: "👑 Carta Lendária #3: Conexão Eterna ativada. 💙💚"
   },
   {
     image: "Egg04.jpg",
-    text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
+    text: "👑 Carta Lendária #4: “Pra sempre.” 💙💚"
   },
   {
     image: "epEgg05.jpg",
-    text: "O meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
+    text: "O meu lugar favorito é bem ao teu lado. 💙💚"
   }
 ];
 
@@ -60,6 +84,7 @@ const surpriseBox = document.getElementById("surpriseBox");
 const surprisePhoto = document.getElementById("surprisePhoto");
 const surpriseMessage = document.getElementById("surpriseMessage");
 const nextSurpriseBtn = document.getElementById("nextSurpriseBtn");
+const closeSurpriseBtn = document.getElementById("closeSurpriseBtn");
 
 const playerModal = document.getElementById("playerModal");
 const playerTitle = document.getElementById("playerTitle");
@@ -109,6 +134,7 @@ function openVideoModal(item) {
   videoPlayer.play().catch(() => {});
   playerTitle.textContent = item.title || "Episódio";
   playerModal.hidden = false;
+
   const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== item.id);
   recent.unshift(item.id);
   writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
@@ -139,15 +165,18 @@ function getFilteredItems() {
     list = list.filter((item) => favorites.includes(item.id));
   } else if (currentTab === "recent") {
     const orderMap = new Map(recent.map((id, idx) => [id, idx]));
-    list = list.filter((item) => orderMap.has(item.id)).sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id));
+    list = list
+      .filter((item) => orderMap.has(item.id))
+      .sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id));
   }
 
   if (searchQuery.trim()) {
     const q = searchQuery.trim().toLowerCase();
-    list = list.filter((item) =>
-      (item.title || "").toLowerCase().includes(q) ||
-      (item.description || "").toLowerCase().includes(q) ||
-      (item.kind || "").toLowerCase().includes(q)
+    list = list.filter(
+      (item) =>
+        (item.title || "").toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q) ||
+        (item.kind || "").toLowerCase().includes(q)
     );
   }
   return list;
@@ -333,7 +362,7 @@ if (hero) {
   hero.addEventListener("click", (e) => {
     if (e.target.closest(".round-icon")) return;
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
-    openPhotoModal(src.split("?")[0], "Capa do MOMOFLIX");
+    openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX");
   });
 }
 
@@ -353,8 +382,15 @@ if (surpriseBtn && surpriseBox) {
 if (nextSurpriseBtn) {
   nextSurpriseBtn.addEventListener("click", () => {
     surpriseBox.hidden = false;
-    surpriseBtn.setAttribute("aria-expanded", "true");
+    surpriseBtn?.setAttribute("aria-expanded", "true");
     showRandomSurprise();
+  });
+}
+
+if (closeSurpriseBtn && surpriseBox) {
+  closeSurpriseBtn.addEventListener("click", () => {
+    surpriseBox.hidden = true;
+    surpriseBtn?.setAttribute("aria-expanded", "false");
   });
 }
 
@@ -366,8 +402,14 @@ if (surprisePhoto) {
 }
 
 if (closePlayerBtn) closePlayerBtn.addEventListener("click", closeModal);
-if (playerModal) playerModal.addEventListener("click", (e) => { if (e.target === playerModal) closeModal(); });
-if (photoPlayer) photoPlayer.addEventListener("click", () => photoPlayer.classList.toggle("is-zoomed"));
+if (playerModal) {
+  playerModal.addEventListener("click", (e) => {
+    if (e.target === playerModal) closeModal();
+  });
+}
+if (photoPlayer) {
+  photoPlayer.addEventListener("click", () => photoPlayer.classList.toggle("is-zoomed"));
+}
 
 (async function init() {
   await Promise.all([loadMediaJson(), loadSurprisesJson()]);
