@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=40";
+const CACHE_VERSION = "v=41";
 
 const FALLBACK_MEDIA = [
   {
@@ -33,23 +33,23 @@ const FALLBACK_MEDIA = [
 const SURPRISE_FALLBACK = [
   {
     image: "Egg01.jpg",
-    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. 💙💚"
+    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. Obrigada por cada plano e por fazer tudo valer a pena ao teu lado. 💙💚"
   },
   {
     image: "Egg02.jpg",
-    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” 💙💚"
+    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” Onde quer que a vida leve a gente, o meu lugar favorito continua a ser ao teu lado. 💙💚"
   },
   {
     image: "Egg03.jpg",
-    text: "👑 Carta Lendária #3: Conexão Eterna ativada. 💙💚"
+    text: "👑 Carta Lendária #3: Conexão Eterna ativada. No meio de qualquer tempestade, tu continuas a ser a paz do meu coração e o meu para sempre. 💙💚"
   },
   {
     image: "Egg04.jpg",
-    text: "👑 Carta Lendária #4: “Pra sempre.” 💙💚"
+    text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
   },
   {
     image: "epEgg05.jpg",
-    text: "O meu lugar favorito é bem ao teu lado. 💙💚"
+    text: "O meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
   }
 ];
 
@@ -91,6 +91,7 @@ const playerTitle = document.getElementById("playerTitle");
 const closePlayerBtn = document.getElementById("closePlayerBtn");
 const videoPlayer = document.getElementById("videoPlayer");
 const photoPlayer = document.getElementById("photoPlayer");
+const modalCaption = document.getElementById("modalCaption");
 
 function readStorageArray(key) {
   try {
@@ -113,7 +114,7 @@ function withVersion(url) {
   return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
 }
 
-function openPhotoModal(src, title) {
+function openPhotoModal(src, title, caption = "") {
   videoPlayer.pause();
   videoPlayer.removeAttribute("src");
   videoPlayer.hidden = true;
@@ -121,6 +122,12 @@ function openPhotoModal(src, title) {
   photoPlayer.src = withVersion(src);
   photoPlayer.alt = title || "Imagem";
   photoPlayer.hidden = false;
+
+  if (modalCaption) {
+    modalCaption.textContent = caption || "";
+    modalCaption.hidden = !caption;
+  }
+
   playerTitle.textContent = title || "Visualização";
   playerModal.hidden = false;
 }
@@ -129,6 +136,10 @@ function openVideoModal(item) {
   photoPlayer.hidden = true;
   photoPlayer.removeAttribute("src");
   photoPlayer.classList.remove("is-zoomed");
+  if (modalCaption) {
+    modalCaption.textContent = "";
+    modalCaption.hidden = true;
+  }
   videoPlayer.hidden = false;
   videoPlayer.src = withVersion(item.src);
   videoPlayer.play().catch(() => {});
@@ -146,6 +157,10 @@ function closeModal() {
   videoPlayer.removeAttribute("src");
   photoPlayer.removeAttribute("src");
   photoPlayer.classList.remove("is-zoomed");
+  if (modalCaption) {
+    modalCaption.textContent = "";
+    modalCaption.hidden = true;
+  }
 }
 
 function toggleListItem(storageKey, id) {
@@ -235,7 +250,7 @@ function renderMediaList() {
     card.addEventListener("click", (ev) => {
       if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
         ev.stopPropagation();
-        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title);
+        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title, item.description || "");
         else openVideoModal(item);
         return;
       }
@@ -298,17 +313,21 @@ function pickRandomSurpriseItem() {
   return chosen;
 }
 
-function showRandomSurprise() {
+function showRandomSurprise(openInModal = true) {
   const item = pickRandomSurpriseItem();
   if (!item) return;
 
   const imgSrc = item.image || item.photo || "";
   const message = item.text || item.message || "";
+
   surpriseMessage.textContent = message;
 
   if (!imgSrc) {
     surprisePhoto.hidden = true;
     surprisePhoto.removeAttribute("src");
+    if (openInModal) {
+      openPhotoModal("", "Carta Lendária", message);
+    }
     return;
   }
 
@@ -320,6 +339,10 @@ function showRandomSurprise() {
     surpriseMessage.textContent = `${message}\n[Não achei a imagem: ${imgSrc}]`;
   };
   surprisePhoto.src = withVersion(imgSrc);
+
+  if (openInModal) {
+    openPhotoModal(imgSrc, "Carta Lendária", message);
+  }
 }
 
 async function loadMediaJson() {
@@ -372,10 +395,9 @@ if (supportPhoto) {
 
 if (surpriseBtn && surpriseBox) {
   surpriseBtn.addEventListener("click", () => {
-    const willOpen = surpriseBox.hidden;
-    surpriseBox.hidden = !willOpen;
-    surpriseBtn.setAttribute("aria-expanded", String(willOpen));
-    if (willOpen) showRandomSurprise();
+    surpriseBox.hidden = false;
+    surpriseBtn.setAttribute("aria-expanded", "true");
+    showRandomSurprise(true);
   });
 }
 
@@ -383,7 +405,7 @@ if (nextSurpriseBtn) {
   nextSurpriseBtn.addEventListener("click", () => {
     surpriseBox.hidden = false;
     surpriseBtn?.setAttribute("aria-expanded", "true");
-    showRandomSurprise();
+    showRandomSurprise(true);
   });
 }
 
@@ -397,7 +419,7 @@ if (closeSurpriseBtn && surpriseBox) {
 if (surprisePhoto) {
   surprisePhoto.addEventListener("click", () => {
     const src = surprisePhoto.getAttribute("src");
-    if (src) openPhotoModal(src.split("?")[0], "Carta Lendária");
+    if (src) openPhotoModal(src.split("?")[0], "Carta Lendária", surpriseMessage.textContent);
   });
 }
 
