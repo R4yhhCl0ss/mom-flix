@@ -1,96 +1,417 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOMOFLIX</title>
-  <meta name="theme-color" content="#03151b" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=39" />
-</head>
-<body>
-  <div class="page">
-    <header class="hero" role="button" tabindex="0" aria-label="Abrir capa do MOMOFLIX">
-      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=39" alt="Capa do MOMOFLIX" />
-      <div class="hero-overlay"></div>
-      <div class="hero-inner">
-        <div class="top-actions">
-          <button type="button" class="round-icon" aria-label="Buscar" onclick="document.getElementById('searchBox').focus()">⌕</button>
-        </div>
-        <div class="brand">
-          <h1>MOMO<span>FLIX</span> 🍿</h1>
-          <p class="tagline">De Rayssa para Felipe 💙💚</p>
-        </div>
-      </div>
-    </header>
+const CACHE_VERSION = "v=40";
 
-    <nav class="tabs" aria-label="Navegação">
-      <button type="button" class="tab active" data-tab="videos">▶ Vídeo</button>
-      <button type="button" class="tab" data-tab="recent">↻ Recente</button>
-      <button type="button" class="tab" data-tab="favorites">♡ Favoritos</button>
-      <button type="button" class="tab" data-tab="support">⚙ Suporte</button>
-    </nav>
+const FALLBACK_MEDIA = [
+  {
+    id: "v1",
+    kind: "EPISÓDIO",
+    title: "✨ Cada momento ao seu lado ✨",
+    type: "video",
+    src: "01.mp4",
+    thumb: "capa.jpg",
+    description: "Um episódio só nosso."
+  },
+  {
+    id: "v2",
+    kind: "EPISÓDIO",
+    title: "Em cada clique: você 💗",
+    type: "video",
+    src: "02.mp4",
+    thumb: "capa.jpg",
+    description: "Mais um capítulo favorito."
+  },
+  {
+    id: "v3",
+    kind: "EPISÓDIO",
+    title: "Um grande plot twist do meu coração. 🥹❤️",
+    type: "video",
+    src: "03.mp4",
+    thumb: "capa.jpg",
+    description: "A melhor surpresa."
+  }
+];
 
-    <input id="searchBox" class="search-box" type="search" placeholder="Buscar..." autocomplete="off" />
+const SURPRISE_FALLBACK = [
+  {
+    image: "Egg01.jpg",
+    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. 💙💚"
+  },
+  {
+    image: "Egg02.jpg",
+    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” 💙💚"
+  },
+  {
+    image: "Egg03.jpg",
+    text: "👑 Carta Lendária #3: Conexão Eterna ativada. 💙💚"
+  },
+  {
+    image: "Egg04.jpg",
+    text: "👑 Carta Lendária #4: “Pra sempre.” 💙💚"
+  },
+  {
+    image: "epEgg05.jpg",
+    text: "O meu lugar favorito é bem ao teu lado. 💙💚"
+  }
+];
 
-    <main id="contentSection">
-      <div class="section-heading">
-        <h2 id="listTitle">Episódios e fotos</h2>
-        <span id="itemCount" class="count">0 itens</span>
-      </div>
-      <div id="mediaList" class="media-list"></div>
-      <p id="emptyState" class="empty" hidden>Nada encontrado por aqui.</p>
-    </main>
+const STORAGE_KEYS = {
+  likes: "momoflix_likes_v1",
+  favorites: "momoflix_favorites_v1",
+  recent: "momoflix_recent_v1"
+};
 
-    <section id="supportSection" hidden>
-      <h2>Suporte 💚</h2>
-      <div class="support-card">
-        <div class="support-avatar-wrap">
-          <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=39" alt="Seu amô • Suporte" />
-        </div>
-        <span class="support-badge">SEU AMÔ • SUPORTE</span>
-        <p>Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p>
+let mediaItems = [];
+let surprises = [];
+let currentTab = "videos";
+let searchQuery = "";
+let surpriseBag = [];
+let lastSurpriseKey = "";
 
-        <div class="surprise-area">
-          <button id="surpriseBtn" type="button" class="folded-btn gold-egg-btn" aria-expanded="false">
-            ✨ Easter Egg Secreto
+const tabs = Array.from(document.querySelectorAll(".tab"));
+const searchBox = document.getElementById("searchBox");
+const listTitle = document.getElementById("listTitle");
+const itemCount = document.getElementById("itemCount");
+const mediaList = document.getElementById("mediaList");
+const emptyState = document.getElementById("emptyState");
+const contentSection = document.getElementById("contentSection");
+const supportSection = document.getElementById("supportSection");
+
+const hero = document.querySelector(".hero");
+const heroPhoto = document.getElementById("heroPhoto");
+const supportPhoto = document.getElementById("supportPhoto");
+
+const surpriseBtn = document.getElementById("surpriseBtn");
+const surpriseBox = document.getElementById("surpriseBox");
+const surprisePhoto = document.getElementById("surprisePhoto");
+const surpriseMessage = document.getElementById("surpriseMessage");
+const nextSurpriseBtn = document.getElementById("nextSurpriseBtn");
+const closeSurpriseBtn = document.getElementById("closeSurpriseBtn");
+
+const playerModal = document.getElementById("playerModal");
+const playerTitle = document.getElementById("playerTitle");
+const closePlayerBtn = document.getElementById("closePlayerBtn");
+const videoPlayer = document.getElementById("videoPlayer");
+const photoPlayer = document.getElementById("photoPlayer");
+
+function readStorageArray(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStorageArray(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+function withVersion(url) {
+  if (!url) return "";
+  return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
+}
+
+function openPhotoModal(src, title) {
+  videoPlayer.pause();
+  videoPlayer.removeAttribute("src");
+  videoPlayer.hidden = true;
+  photoPlayer.classList.remove("is-zoomed");
+  photoPlayer.src = withVersion(src);
+  photoPlayer.alt = title || "Imagem";
+  photoPlayer.hidden = false;
+  playerTitle.textContent = title || "Visualização";
+  playerModal.hidden = false;
+}
+
+function openVideoModal(item) {
+  photoPlayer.hidden = true;
+  photoPlayer.removeAttribute("src");
+  photoPlayer.classList.remove("is-zoomed");
+  videoPlayer.hidden = false;
+  videoPlayer.src = withVersion(item.src);
+  videoPlayer.play().catch(() => {});
+  playerTitle.textContent = item.title || "Episódio";
+  playerModal.hidden = false;
+
+  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== item.id);
+  recent.unshift(item.id);
+  writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
+}
+
+function closeModal() {
+  playerModal.hidden = true;
+  videoPlayer.pause();
+  videoPlayer.removeAttribute("src");
+  photoPlayer.removeAttribute("src");
+  photoPlayer.classList.remove("is-zoomed");
+}
+
+function toggleListItem(storageKey, id) {
+  const current = readStorageArray(storageKey);
+  const exists = current.includes(id);
+  const updated = exists ? current.filter((item) => item !== id) : [id, ...current];
+  writeStorageArray(storageKey, updated);
+  renderMediaList();
+}
+
+function getFilteredItems() {
+  const favorites = readStorageArray(STORAGE_KEYS.favorites);
+  const recent = readStorageArray(STORAGE_KEYS.recent);
+  let list = [...mediaItems];
+
+  if (currentTab === "favorites") {
+    list = list.filter((item) => favorites.includes(item.id));
+  } else if (currentTab === "recent") {
+    const orderMap = new Map(recent.map((id, idx) => [id, idx]));
+    list = list
+      .filter((item) => orderMap.has(item.id))
+      .sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id));
+  }
+
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(
+      (item) =>
+        (item.title || "").toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q) ||
+        (item.kind || "").toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function renderMediaList() {
+  const likes = readStorageArray(STORAGE_KEYS.likes);
+  const favorites = readStorageArray(STORAGE_KEYS.favorites);
+  const list = getFilteredItems();
+
+  const titles = {
+    videos: "Episódios e fotos",
+    recent: "Assistidos recentemente",
+    favorites: "Favoritos",
+    support: "Suporte"
+  };
+
+  listTitle.textContent = titles[currentTab] || "Episódios e fotos";
+  itemCount.textContent = `${list.length} ${list.length === 1 ? "item" : "itens"}`;
+  mediaList.innerHTML = "";
+
+  if (!list.length) {
+    emptyState.hidden = false;
+    return;
+  }
+  emptyState.hidden = true;
+
+  list.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "media-card";
+    const isLiked = likes.includes(item.id);
+    const isFav = favorites.includes(item.id);
+    const thumbSrc = withVersion(item.thumb || "capa.jpg");
+
+    card.innerHTML = `
+      <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}">
+      <div class="media-info">
+        <span class="kind">${item.kind || "EPISÓDIO"}</span>
+        <h3>${item.title || "Sem título"}</h3>
+        <div class="actions">
+          <button type="button" class="action like-btn ${isLiked ? "active" : ""}">
+            ${isLiked ? "👍 Curtido" : "👍 Curtir"}
           </button>
-          <div id="surpriseBox" class="surprise-box" hidden>
-            <img id="surprisePhoto" class="surprise-photo" alt="Carta Lendária" hidden />
-            <p id="surpriseMessage" class="surprise-message"></p>
-            <button id="nextSurpriseBtn" type="button" class="surprise-next">
-              Próximo easter egg ↻
-            </button>
-          </div>
+          <button type="button" class="action fav-btn ${isFav ? "active" : ""}">
+            ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
+          </button>
+          <button type="button" class="action open-btn">Abrir</button>
         </div>
-
-        <a class="whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
-          Conversar no WhatsApp
-        </a>
+        <div class="expanded-details">
+          <p>${item.description || "Momento especial do MOMÔFLIX."}</p>
+        </div>
       </div>
-    </section>
+      <button type="button" class="play" aria-label="Reproduzir">▶</button>
+    `;
 
-    <footer>
-      MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE
-    </footer>
-  </div>
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
+        ev.stopPropagation();
+        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title);
+        else openVideoModal(item);
+        return;
+      }
+      if (ev.target.closest(".like-btn")) {
+        ev.stopPropagation();
+        toggleListItem(STORAGE_KEYS.likes, item.id);
+        return;
+      }
+      if (ev.target.closest(".fav-btn")) {
+        ev.stopPropagation();
+        toggleListItem(STORAGE_KEYS.favorites, item.id);
+        return;
+      }
+      card.classList.toggle("is-expanded");
+    });
 
-  <div class="nav-arrows" aria-hidden="true">
-    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
-    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">↓</button>
-  </div>
+    mediaList.appendChild(card);
+  });
+}
 
-  <div id="playerModal" class="player-modal" hidden>
-    <div class="player-box" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
-      <div class="player-top">
-        <span id="playerTitle">Visualização</span>
-        <button id="closePlayerBtn" type="button" class="player-close" aria-label="Fechar">✕</button>
-      </div>
-      <video id="videoPlayer" controls playsinline hidden></video>
-      <img id="photoPlayer" alt="Imagem ampliada" hidden />
-    </div>
-  </div>
+function setActiveTab(tabName) {
+  currentTab = tabName;
+  tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+  const isSupport = tabName === "support";
+  contentSection.hidden = isSupport;
+  supportSection.hidden = !isSupport;
+  if (!isSupport) renderMediaList();
+}
 
-  <script src="script.js?v=39"></script>
-</body>
-</html>
+function getSurprisePool() {
+  return surprises.length ? surprises : SURPRISE_FALLBACK;
+}
+
+function refillSurpriseBag(length) {
+  surpriseBag = Array.from({ length }, (_, idx) => idx);
+  for (let i = surpriseBag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [surpriseBag[i], surpriseBag[j]] = [surpriseBag[j], surpriseBag[i]];
+  }
+}
+
+function pickRandomSurpriseItem() {
+  const pool = getSurprisePool();
+  if (!pool.length) return null;
+  if (pool.length === 1) return pool[0];
+  if (!surpriseBag.length) refillSurpriseBag(pool.length);
+
+  let idx = surpriseBag.pop();
+  const candidate = pool[idx];
+  const candidateKey = `${candidate.image || candidate.photo || ""}::${candidate.text || candidate.message || ""}`;
+
+  if (candidateKey === lastSurpriseKey && surpriseBag.length > 0) {
+    const altIdx = surpriseBag.pop();
+    surpriseBag.push(idx);
+    idx = altIdx;
+  }
+
+  const chosen = pool[idx];
+  lastSurpriseKey = `${chosen.image || chosen.photo || ""}::${chosen.text || chosen.message || ""}`;
+  return chosen;
+}
+
+function showRandomSurprise() {
+  const item = pickRandomSurpriseItem();
+  if (!item) return;
+
+  const imgSrc = item.image || item.photo || "";
+  const message = item.text || item.message || "";
+  surpriseMessage.textContent = message;
+
+  if (!imgSrc) {
+    surprisePhoto.hidden = true;
+    surprisePhoto.removeAttribute("src");
+    return;
+  }
+
+  surprisePhoto.onload = () => {
+    surprisePhoto.hidden = false;
+  };
+  surprisePhoto.onerror = () => {
+    surprisePhoto.hidden = true;
+    surpriseMessage.textContent = `${message}\n[Não achei a imagem: ${imgSrc}]`;
+  };
+  surprisePhoto.src = withVersion(imgSrc);
+}
+
+async function loadMediaJson() {
+  try {
+    const res = await fetch(withVersion("videos.json"), { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      mediaItems = data;
+      return;
+    }
+  } catch {}
+  mediaItems = FALLBACK_MEDIA;
+}
+
+async function loadSurprisesJson() {
+  for (const file of ["surprises.json", "Surprise.json"]) {
+    try {
+      const res = await fetch(withVersion(file), { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        surprises = data;
+        surpriseBag = [];
+        return;
+      }
+    } catch {}
+  }
+  surprises = SURPRISE_FALLBACK;
+  surpriseBag = [];
+}
+
+tabs.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
+searchBox.addEventListener("input", (e) => {
+  searchQuery = e.target.value || "";
+  renderMediaList();
+});
+
+if (hero) {
+  hero.addEventListener("click", (e) => {
+    if (e.target.closest(".round-icon")) return;
+    const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
+    openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX");
+  });
+}
+
+if (supportPhoto) {
+  supportPhoto.addEventListener("click", () => openPhotoModal("Suporte01.jpg", "Seu amô • Suporte"));
+}
+
+if (surpriseBtn && surpriseBox) {
+  surpriseBtn.addEventListener("click", () => {
+    const willOpen = surpriseBox.hidden;
+    surpriseBox.hidden = !willOpen;
+    surpriseBtn.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) showRandomSurprise();
+  });
+}
+
+if (nextSurpriseBtn) {
+  nextSurpriseBtn.addEventListener("click", () => {
+    surpriseBox.hidden = false;
+    surpriseBtn?.setAttribute("aria-expanded", "true");
+    showRandomSurprise();
+  });
+}
+
+if (closeSurpriseBtn && surpriseBox) {
+  closeSurpriseBtn.addEventListener("click", () => {
+    surpriseBox.hidden = true;
+    surpriseBtn?.setAttribute("aria-expanded", "false");
+  });
+}
+
+if (surprisePhoto) {
+  surprisePhoto.addEventListener("click", () => {
+    const src = surprisePhoto.getAttribute("src");
+    if (src) openPhotoModal(src.split("?")[0], "Carta Lendária");
+  });
+}
+
+if (closePlayerBtn) closePlayerBtn.addEventListener("click", closeModal);
+if (playerModal) {
+  playerModal.addEventListener("click", (e) => {
+    if (e.target === playerModal) closeModal();
+  });
+}
+if (photoPlayer) {
+  photoPlayer.addEventListener("click", () => photoPlayer.classList.toggle("is-zoomed"));
+}
+
+(async function init() {
+  await Promise.all([loadMediaJson(), loadSurprisesJson()]);
+  renderMediaList();
+})();
