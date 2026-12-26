@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=45";
+const CACHE_VERSION = "v=48";
 
 const FALLBACK_MEDIA = [
   {
@@ -174,7 +174,7 @@ function normalizeMediaItem(item, index = 0) {
     type: item.type || "video",
     kind: item.kind || "EPISÓDIO",
     title: item.title || item.título || "Sem título",
-    description: item.description || item.descrição || "Momento especial do Mamoflix.",
+    description: item.description || item.descrição || "Momento especial do Momoflix.",
     thumb: item.thumb || item.image || item.polegar || "capa.jpg",
     src: item.src || item.url || ""
   };
@@ -446,10 +446,9 @@ searchBox?.addEventListener("input", (e) => {
 });
 
 if (hero) {
-  hero.addEventListener("click", (e) => {
-    if (e.target.closest(".gold-egg-btn")) return;
+  hero.addEventListener("click", () => {
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
-    openPhotoModal(src.split("?")[0], "Capa do Mamoflix");
+    openPhotoModal(src.split("?")[0], "Capa do Momoflix");
   });
 }
 
