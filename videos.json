@@ -24,12 +24,19 @@
     "url": "03.mp4"
   },
   {
-    "id": "ep2",
+    "id": "ep4",
     "type": "video",
     "title": "💭Primeiro e último pensamento💭",
     "description": "Se eu amo? Você é literalmente o meu primeiro pensamento quando acordo e o último antes de dormir.",
     "image": "capa.jpg",
     "url": "04.mp4"
+},
+{
+  "id": "ep5",
+  "type": "video",
+  "title": "🤍Só tu🤍",
+  "description": "Depois que eu te encontrei, o resto perdeu a graça. Nosso filme favorito é a vida real.",
+  "image": "capa.jpg",
+  "url": "05m.mp"
 }
-
 ]
