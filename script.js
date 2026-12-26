@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=36";
+const CACHE_VERSION = "v=37";
 
 const FALLBACK_MEDIA = [
   { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
@@ -8,28 +8,29 @@ const FALLBACK_MEDIA = [
 
 const SURPRISE_FALLBACK = [
   {
-    image: "Egg01.jpg",
+    image: "egg01.jpg",
     text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. Obrigada por cada plano e por fazer tudo valer a pena ao teu lado. 💙💚"
   },
   {
-    image: "Egg02.jpg",
+    image: "egg02.jpg",
     text: "👑 Carta Lendária #2: “Você e eu... para sempre.” Onde quer que a vida leve a gente, o meu lugar favorito continua a ser ao teu lado. 💙💚"
   },
   {
-    image: "Egg03.jpg",
+    image: "egg03.jpg",
     text: "👑 Carta Lendária #3: Conexão Eterna ativada. No meio de qualquer tempestade, tu continuas a ser a paz do meu coração e o meu para sempre. 💙💚"
   },
   {
-    image: "Egg04.jpg",
+    image: "egg04.jpg",
     text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
   },
   {
-    image: "Egg05.jpg",
-    text: "O meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
+    image: "egg05.jpg",
+    text: "Bah, meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
   }
 ];
 
 const STORAGE_KEYS = {
+  likes: "momoflix_likes_v1",
   favorites: "momoflix_favorites_v1",
   recent: "momoflix_recent_v1"
 };
@@ -121,11 +122,11 @@ function closeModal() {
   photoPlayer.classList.remove("is-zoomed");
 }
 
-function toggleFavorite(id) {
-  const favorites = readStorageArray(STORAGE_KEYS.favorites);
-  const exists = favorites.includes(id);
-  const updated = exists ? favorites.filter((item) => item !== id) : [id, ...favorites];
-  writeStorageArray(STORAGE_KEYS.favorites, updated);
+function toggleListItem(storageKey, id) {
+  const current = readStorageArray(storageKey);
+  const exists = current.includes(id);
+  const updated = exists ? current.filter((item) => item !== id) : [id, ...current];
+  writeStorageArray(storageKey, updated);
   renderMediaList();
 }
 
@@ -153,8 +154,10 @@ function getFilteredItems() {
 }
 
 function renderMediaList() {
+  const likes = readStorageArray(STORAGE_KEYS.likes);
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const list = getFilteredItems();
+
   const titles = {
     videos: "Episódios e fotos",
     recent: "Assistidos recentemente",
@@ -175,6 +178,7 @@ function renderMediaList() {
   list.forEach((item) => {
     const card = document.createElement("article");
     card.className = "media-card";
+    const isLiked = likes.includes(item.id);
     const isFav = favorites.includes(item.id);
     const thumbSrc = withVersion(item.thumb || "capa.jpg");
 
@@ -184,8 +188,11 @@ function renderMediaList() {
         <span class="kind">${item.kind || "EPISÓDIO"}</span>
         <h3>${item.title || "Sem título"}</h3>
         <div class="actions">
+          <button type="button" class="action like-btn ${isLiked ? "active" : ""}">
+            ${isLiked ? "👍 Curtido" : "👍 Curtir"}
+          </button>
           <button type="button" class="action fav-btn ${isFav ? "active" : ""}">
-            ${isFav ? "♥ Curtido / Favorito" : "♡ Curtir / Favoritar"}
+            ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
           </button>
           <button type="button" class="action open-btn">Abrir</button>
         </div>
@@ -203,9 +210,14 @@ function renderMediaList() {
         else openVideoModal(item);
         return;
       }
+      if (ev.target.closest(".like-btn")) {
+        ev.stopPropagation();
+        toggleListItem(STORAGE_KEYS.likes, item.id);
+        return;
+      }
       if (ev.target.closest(".fav-btn")) {
         ev.stopPropagation();
-        toggleFavorite(item.id);
+        toggleListItem(STORAGE_KEYS.favorites, item.id);
         return;
       }
       card.classList.toggle("is-expanded");
