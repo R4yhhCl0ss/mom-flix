@@ -53,6 +53,7 @@ const supportSection = document.getElementById("supportSection");
 
 const hero = document.querySelector(".hero");
 const heroPhoto = document.getElementById("heroPhoto");
+const featuredCard = document.getElementById("featuredCard");
 const supportPhoto = document.getElementById("supportPhoto");
 
 const surpriseBtn = document.getElementById("surpriseBtn");
@@ -283,13 +284,12 @@ function showRandomSurprise() {
     return;
   }
 
-  surprisePhoto.hidden = false;
+  surprisePhoto.onload = () => {
+    surprisePhoto.hidden = false;
+  };
   surprisePhoto.onerror = () => {
     surprisePhoto.hidden = true;
     surpriseMessage.textContent = `${message}\n[Não achei a imagem: ${imgSrc}]`;
-  };
-  surprisePhoto.onload = () => {
-    surprisePhoto.hidden = false;
   };
   surprisePhoto.src = withVersion(imgSrc);
 }
@@ -334,7 +334,14 @@ if (hero) {
   hero.addEventListener("click", (e) => {
     if (e.target.closest(".round-icon")) return;
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
-    openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX");
+    openPhotoModal(src.split("?")[0], "Capa do MOMOFLIX");
+  });
+}
+
+if (featuredCard) {
+  featuredCard.addEventListener("click", (ev) => {
+    if (ev.target.closest(".round-icon")) return;
+    openPhotoModal("capa.jpg", "Capa do MOMOFLIX");
   });
 }
 
@@ -356,6 +363,13 @@ if (nextSurpriseBtn) {
     surpriseBox.hidden = false;
     surpriseBtn.setAttribute("aria-expanded", "true");
     showRandomSurprise();
+  });
+}
+
+if (surprisePhoto) {
+  surprisePhoto.addEventListener("click", () => {
+    const src = surprisePhoto.getAttribute("src");
+    if (src) openPhotoModal(src.split("?")[0], "Carta Lendária");
   });
 }
 
