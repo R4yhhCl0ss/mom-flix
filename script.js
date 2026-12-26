@@ -8,24 +8,24 @@ const FALLBACK_MEDIA = [
 
 const SURPRISE_FALLBACK = [
   {
-    image: "egg01.jpg",
+    image: "Egg01.jpg",
     text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. Obrigada por cada plano e por fazer tudo valer a pena ao teu lado. 💙💚"
   },
   {
-    image: "egg02.jpg",
+    image: "Egg02.jpg",
     text: "👑 Carta Lendária #2: “Você e eu... para sempre.” Onde quer que a vida leve a gente, o meu lugar favorito continua a ser ao teu lado. 💙💚"
   },
   {
-    image: "egg03.jpg",
+    image: "Egg03.jpg",
     text: "👑 Carta Lendária #3: Conexão Eterna ativada. No meio de qualquer tempestade, tu continuas a ser a paz do meu coração e o meu para sempre. 💙💚"
   },
   {
-    image: "egg04.jpg",
+    image: "Egg04.jpg",
     text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
   },
   {
-    image: "egg05.jpg",
-    text: "Bah, meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
+    image: "Egg05.jpg",
+    text: "O meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
   }
 ];
 
