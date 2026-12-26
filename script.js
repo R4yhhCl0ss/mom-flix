@@ -1,396 +1,412 @@
-(function () {
-  const FALLBACK_ITEMS = [
-    {
-      id: "ep1",
-      type: "video",
-      title: "✨Cada momento ao seu lado✨",
-      description: "Um compilado de momentos que guardo com todo o amor do mundo. De qualquer jeito, em qualquer lugar: é sempre você.",
-      image: "capa.jpg",
-      url: "01.mp4"
-    },
-    {
-      id: "ep2",
-      type: "video",
-      title: "Em cada clique: você📸❤️",
-      description: "Cada foto guarda um pedacinho da nossa história, do nosso jeito e da nossa conexão. Entre olhares, sorrisos e dias simples, você continua sendo o meu lugar favorito no mundo.",
-      image: "capa.jpg",
-      url: "02.mp4"
-    },
-    {
-      id: "ep3",
-      type: "video",
-      title: "Um grande plost twist do meu coração.🥹❤️",
-      description: "Às vezes achamos que sabemos o que queremos, até que chega alguém que muda tudo sem pedir licença. Onde estavas toda a minha vida? Hoje não imagino os meus dias sem ti.",
-      image: "capa.jpg",
-      url: "03.mp4"
-    }
-  ];
+const CACHE_VERSION = "v=34";
 
-  const FALLBACK_EGGS = [
-    {
-      image: "egg1.jpg",
-      text: "Easter egg #1: Achou mesmo que ia passar batido? Te amo demais, meu amor! 💚💙"
-    },
-    {
-      image: "egg2.jpg",
-      text: "Easter egg #2: Vale oficial de um dia de preguiça, comida boa e nós dois juntinhos. ✨"
-    },
-    {
-      image: "egg3.jpg",
-      text: "Easter egg #3: Você é o plot twist mais bonito que já aconteceu na minha vida. ❤️"
-    }
-  ];
+const FALLBACK_MEDIA = [
+  { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
+  { id: "v2", kind: "EPISÓDIO", title: "Em cada clique: você 💗", type: "video", src: "02.mp4", thumb: "capa.jpg", description: "Mais um capítulo favorito." },
+  { id: "v3", kind: "EPISÓDIO", title: "Um grande plot twist do meu coração. 🥹❤️", type: "video", src: "03.mp4", thumb: "capa.jpg", description: "A melhor surpresa." }
+];
 
-  const readSet = key => {
-    try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
-    catch { return new Set(); }
+const SURPRISE_FALLBACK = [
+  {
+    image: "egg01.jpg",
+    text: "👑 Carta Lendária desbloqueada! Entre todas as conquistas do jogo, tu continuas a ser a minha maior sorte. Obrigada por cada plano e por fazer tudo valer a pena ao teu lado. 💙💚"
+  },
+  {
+    image: "egg02.jpg",
+    text: "👑 Carta Lendária #2: “Você e eu... para sempre.” Onde quer que a vida leve a gente, o meu lugar favorito continua a ser ao teu lado. 💙💚"
+  },
+  {
+    image: "egg03.jpg",
+    text: "👑 Carta Lendária #3: Conexão Eterna ativada. No meio de qualquer tempestade, tu continuas a ser a paz do meu coração e o meu para sempre. 💙💚"
+  },
+  {
+    image: "egg04.jpg",
+    text: "👑 Carta Lendária #4: “Pra sempre.” Transformas os meus dias, acalmas o meu coração e fazes tudo ter mais sentido. Que seja sempre contigo. 💙💚"
+  },
+  {
+    image: "egg05.jpg",
+    text: "Bah, meu lugar favorito é bem ao teu lado. Obrigada por me acalmar e ser o meu pra sempre. 💙💚"
+  }
+];
+
+const STORAGE_KEYS = {
+  favorites: "momoflix_favorites_v1",
+  recent: "momoflix_recent_v1"
+};
+
+let mediaItems = [];
+let surprises = [];
+let currentTab = "videos";
+let searchQuery = "";
+
+let surpriseBag = [];
+let lastSurpriseKey = "";
+
+const tabs = Array.from(document.querySelectorAll(".tab"));
+const searchBox = document.getElementById("searchBox");
+const listTitle = document.getElementById("listTitle");
+const itemCount = document.getElementById("itemCount");
+const mediaList = document.getElementById("mediaList");
+const emptyState = document.getElementById("emptyState");
+const contentSection = document.getElementById("contentSection");
+const supportSection = document.getElementById("supportSection");
+
+const hero = document.querySelector(".hero");
+const heroPhoto = document.getElementById("heroPhoto");
+const supportPhoto = document.getElementById("supportPhoto");
+
+const surpriseBtn = document.getElementById("surpriseBtn");
+const surpriseBox = document.getElementById("surpriseBox");
+const surprisePhoto = document.getElementById("surprisePhoto");
+const surpriseMessage = document.getElementById("surpriseMessage");
+const nextSurpriseBtn = document.getElementById("nextSurpriseBtn");
+
+const playerModal = document.getElementById("playerModal");
+const playerTitle = document.getElementById("playerTitle");
+const closePlayerBtn = document.getElementById("closePlayerBtn");
+const videoPlayer = document.getElementById("videoPlayer");
+const photoPlayer = document.getElementById("photoPlayer");
+
+function readStorageArray(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStorageArray(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignora erros de quota em modo privado
+  }
+}
+
+function withVersion(url) {
+  if (!url) return "";
+  if (url.includes("?")) return `${url}&${CACHE_VERSION}`;
+  return `${url}?${CACHE_VERSION}`;
+}
+
+function openPhotoModal(src, title) {
+  videoPlayer.pause();
+  videoPlayer.removeAttribute("src");
+  videoPlayer.hidden = true;
+
+  photoPlayer.classList.remove("is-zoomed");
+  photoPlayer.src = withVersion(src);
+  photoPlayer.alt = title || "Imagem";
+  photoPlayer.hidden = false;
+
+  playerTitle.textContent = title || "Visualização";
+  playerModal.hidden = false;
+}
+
+function openVideoModal(item) {
+  photoPlayer.hidden = true;
+  photoPlayer.removeAttribute("src");
+  photoPlayer.classList.remove("is-zoomed");
+
+  videoPlayer.hidden = false;
+  videoPlayer.src = withVersion(item.src);
+  videoPlayer.play().catch(() => {});
+
+  playerTitle.textContent = item.title || "Episódio";
+  playerModal.hidden = false;
+
+  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== item.id);
+  recent.unshift(item.id);
+  writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
+}
+
+function closeModal() {
+  playerModal.hidden = true;
+  videoPlayer.pause();
+  videoPlayer.removeAttribute("src");
+  photoPlayer.removeAttribute("src");
+  photoPlayer.classList.remove("is-zoomed");
+}
+
+function toggleFavorite(id) {
+  const favorites = readStorageArray(STORAGE_KEYS.favorites);
+  const exists = favorites.includes(id);
+  const updated = exists ? favorites.filter((item) => item !== id) : [id, ...favorites];
+  writeStorageArray(STORAGE_KEYS.favorites, updated);
+  renderMediaList();
+}
+
+function getFilteredItems() {
+  const favorites = readStorageArray(STORAGE_KEYS.favorites);
+  const recent = readStorageArray(STORAGE_KEYS.recent);
+
+  let list = [...mediaItems];
+
+  if (currentTab === "favorites") {
+    list = list.filter((item) => favorites.includes(item.id));
+  } else if (currentTab === "recent") {
+    const orderMap = new Map(recent.map((id, idx) => [id, idx]));
+    list = list
+      .filter((item) => orderMap.has(item.id))
+      .sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id));
+  }
+
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(
+      (item) =>
+        (item.title || "").toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q) ||
+        (item.kind || "").toLowerCase().includes(q)
+    );
+  }
+
+  return list;
+}
+
+function renderMediaList() {
+  const favorites = readStorageArray(STORAGE_KEYS.favorites);
+  const list = getFilteredItems();
+
+  const titles = {
+    videos: "Episódios e fotos",
+    recent: "Assistidos recentemente",
+    favorites: "Favoritos",
+    support: "Suporte"
   };
 
-  const readArray = key => {
-    try {
-      const data = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(data) ? data : [];
-    } catch { return []; }
-  };
+  listTitle.textContent = titles[currentTab] || "Episódios e fotos";
+  itemCount.textContent = `${list.length} ${list.length === 1 ? "item" : "itens"}`;
 
-  let liked = readSet("momoflix_liked");
-  let favorites = readSet("momoflix_favorites");
-  let recent = readArray("momoflix_recent");
-  let currentTab = "videos";
-  let items = [...FALLBACK_ITEMS];
-  let easterEggs = [...FALLBACK_EGGS];
-  let eggIndex = 0;
-  let photoZoomed = false;
-
-  function save() {
-    try {
-      localStorage.setItem("momoflix_liked", JSON.stringify([...liked]));
-      localStorage.setItem("momoflix_favorites", JSON.stringify([...favorites]));
-      localStorage.setItem("momoflix_recent", JSON.stringify(recent));
-    } catch {}
+  mediaList.innerHTML = "";
+  if (!list.length) {
+    emptyState.hidden = false;
+    return;
   }
+  emptyState.hidden = true;
 
-  function toggleSet(set, id, event) {
-    if (event) event.stopPropagation();
-    if (set.has(id)) set.delete(id);
-    else set.add(id);
-    save();
-    render();
-  }
+  list.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "media-card";
 
-  function resetPhotoZoom() {
-    const photo = document.getElementById("photoPlayer");
-    photoZoomed = false;
-    if (photo) {
-      photo.classList.remove("is-zoomed");
-      photo.style.transform = "";
-    }
-  }
+    const isFav = favorites.includes(item.id);
+    const thumbSrc = withVersion(item.thumb || "capa.jpg");
 
-  function closePlayer() {
-    const modal = document.getElementById("playerModal");
-    const video = document.getElementById("videoPlayer");
-    const photo = document.getElementById("photoPlayer");
-    resetPhotoZoom();
-    if (video) {
-      video.pause();
-      video.loop = false;
-      video.removeAttribute("src");
-      video.load();
-      video.setAttribute("hidden", "");
-    }
-    if (photo) {
-      photo.style.display = "none";
-      photo.setAttribute("hidden", "");
-      photo.src = "";
-    }
-    if (modal) modal.setAttribute("hidden", "");
-  }
-
-  function openPhoto(src, label) {
-    const modal = document.getElementById("playerModal");
-    const video = document.getElementById("videoPlayer");
-    const photo = document.getElementById("photoPlayer");
-    const title = document.getElementById("playerTitle");
-
-    resetPhotoZoom();
-    if (title) title.textContent = label || "Foto";
-    if (video) {
-      video.pause();
-      video.loop = false;
-      video.removeAttribute("src");
-      video.load();
-      video.style.display = "none";
-      video.setAttribute("hidden", "");
-    }
-    if (photo && src) {
-      photo.removeAttribute("hidden");
-      photo.src = src;
-      photo.alt = label || "Foto";
-      photo.style.display = "block";
-    }
-    if (modal) modal.removeAttribute("hidden");
-  }
-
-  function playItem(item, event) {
-    if (event) event.stopPropagation();
-    const modal = document.getElementById("playerModal");
-    const video = document.getElementById("videoPlayer");
-    const photo = document.getElementById("photoPlayer");
-    const title = document.getElementById("playerTitle");
-
-    if (item.type === "photo") {
-      openPhoto(item.image, item.title || "Foto");
-      return;
-    }
-
-    if (!item.url) return;
-    recent = [item.id, ...recent.filter(x => x !== item.id)];
-    save();
-
-    resetPhotoZoom();
-    if (title) title.textContent = item.title || "Episódio";
-    if (photo) {
-      photo.style.display = "none";
-      photo.setAttribute("hidden", "");
-      photo.src = "";
-    }
-    if (video) {
-      video.removeAttribute("hidden");
-      video.style.display = "block";
-      video.loop = true;
-      video.src = item.url;
-      video.load();
-      video.play().catch(() => {});
-    }
-    if (modal) modal.removeAttribute("hidden");
-  }
-
-  function buildCard(item) {
-    const isLiked = liked.has(item.id);
-    const isFav = favorites.has(item.id);
-    const el = document.createElement("article");
-    el.className = "media-card collapsable";
-    el.dataset.id = item.id;
-
-    el.innerHTML = `
-      <img class="thumb" src="${item.image}" alt="${item.title}">
+    card.innerHTML = `
+      <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}">
       <div class="media-info">
-        <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
-        <h3>${item.title}</h3>
+        <span class="kind">${item.kind || "EPISÓDIO"}</span>
+        <h3>${item.title || "Sem título"}</h3>
         <div class="expanded-details">
-          <p>${item.description}</p>
+          <p>${item.description || "Momento especial do MOMÔFLIX."}</p>
           <div class="actions">
-            <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
-            <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+            <button type="button" class="action fav-btn ${isFav ? "active" : ""}">
+              ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
+            </button>
+            <button type="button" class="action open-btn">Abrir</button>
           </div>
         </div>
       </div>
-      <button type="button" class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
+      <button type="button" class="play" aria-label="Reproduzir">▶</button>
     `;
 
-    el.addEventListener("click", () => {
-      el.classList.toggle("is-expanded");
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
+        ev.stopPropagation();
+        if (item.type === "photo") {
+          openPhotoModal(item.src || item.thumb, item.title);
+        } else {
+          openVideoModal(item);
+        }
+        return;
+      }
+
+      if (ev.target.closest(".fav-btn")) {
+        ev.stopPropagation();
+        toggleFavorite(item.id);
+        return;
+      }
+
+      card.classList.toggle("is-expanded");
     });
 
-    el.querySelector('[data-action="like"]').addEventListener("click", e => toggleSet(liked, item.id, e));
-    el.querySelector('[data-action="favorite"]').addEventListener("click", e => toggleSet(favorites, item.id, e));
-    el.querySelector(".play").addEventListener("click", e => playItem(item, e));
-    el.querySelector(".thumb").addEventListener("click", e => playItem(item, e));
-    return el;
+    mediaList.appendChild(card);
+  });
+}
+
+function setActiveTab(tabName) {
+  currentTab = tabName;
+  tabs.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
+  });
+
+  const isSupport = tabName === "support";
+  contentSection.hidden = isSupport;
+  supportSection.hidden = !isSupport;
+
+  if (!isSupport) {
+    renderMediaList();
+  }
+}
+
+function getSurprisePool() {
+  return surprises.length ? surprises : SURPRISE_FALLBACK;
+}
+
+function refillSurpriseBag(length) {
+  surpriseBag = Array.from({ length }, (_, idx) => idx);
+  for (let i = surpriseBag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [surpriseBag[i], surpriseBag[j]] = [surpriseBag[j], surpriseBag[i]];
+  }
+}
+
+function pickRandomSurpriseItem() {
+  const pool = getSurprisePool();
+  if (!pool.length) return null;
+  if (pool.length === 1) return pool[0];
+
+  if (!surpriseBag.length) {
+    refillSurpriseBag(pool.length);
   }
 
-  function showEgg(index) {
-    const photo = document.getElementById("surprisePhoto");
-    const msg = document.getElementById("surpriseMessage");
-    if (!easterEggs.length) return;
-    const safeIndex = ((index % easterEggs.length) + easterEggs.length) % easterEggs.length;
-    const current = easterEggs[safeIndex];
-    if (!current) return;
+  let idx = surpriseBag.pop();
+  const candidate = pool[idx];
+  const candidateKey = `${candidate.image || candidate.photo || ""}::${candidate.text || candidate.message || ""}`;
 
-    if (photo) {
-      if (current.image) {
-        photo.style.display = "block";
-        photo.src = `${current.image}?v=31`;
-        photo.alt = current.text || "Easter egg";
-      } else {
-        photo.style.display = "none";
-      }
-    }
-    if (msg) {
-      msg.textContent = current.text || "";
-    }
+  if (candidateKey === lastSurpriseKey && surpriseBag.length > 0) {
+    const altIdx = surpriseBag.pop();
+    surpriseBag.push(idx);
+    idx = altIdx;
   }
 
-  function setupSurprise() {
-    const btn = document.getElementById("surpriseBtn");
-    const box = document.getElementById("surpriseBox");
-    const nextBtn = document.getElementById("nextSurpriseBtn");
+  const chosen = pool[idx];
+  lastSurpriseKey = `${chosen.image || chosen.photo || ""}::${chosen.text || chosen.message || ""}`;
+  return chosen;
+}
 
-    if (!btn || !box) return;
+function showRandomSurprise() {
+  const item = pickRandomSurpriseItem();
+  if (!item) return;
 
-    btn.addEventListener("click", () => {
-      const willOpen = box.hasAttribute("hidden");
-      if (willOpen) {
-        box.removeAttribute("hidden");
-        btn.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
-        showEgg(eggIndex);
-      } else {
-        box.setAttribute("hidden", "");
-        btn.classList.remove("is-open");
-        btn.setAttribute("aria-expanded", "false");
-      }
-    });
+  const imgSrc = item.image || item.photo || "";
+  const message = item.text || item.message || "";
 
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        eggIndex = (eggIndex + 1) % easterEggs.length;
-        showEgg(eggIndex);
-      });
-    }
+  surpriseMessage.textContent = message;
+
+  if (imgSrc) {
+    surprisePhoto.hidden = false;
+    surprisePhoto.onerror = () => {
+      surprisePhoto.hidden = true;
+    };
+    surprisePhoto.onload = () => {
+      surprisePhoto.hidden = false;
+    };
+    surprisePhoto.src = withVersion(imgSrc);
+  } else {
+    surprisePhoto.hidden = true;
+    surprisePhoto.removeAttribute("src");
   }
+}
 
-  function render() {
-    const mediaList = document.getElementById("mediaList");
-    const emptyState = document.getElementById("emptyState");
-    const itemCount = document.getElementById("itemCount");
-    const listTitle = document.getElementById("listTitle");
-    const contentSection = document.getElementById("contentSection");
-    const supportSection = document.getElementById("supportSection");
-    const searchBox = document.getElementById("searchBox");
-
-    if (!contentSection || !supportSection || !mediaList) return;
-
-    if (currentTab === "support") {
-      contentSection.classList.add("hidden");
-      supportSection.removeAttribute("hidden");
-      supportSection.style.display = "block";
+async function loadMediaJson() {
+  try {
+    const res = await fetch(withVersion("videos.json"), { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      mediaItems = data;
       return;
     }
+  } catch {
+    // Usa fallback
+  }
+  mediaItems = FALLBACK_MEDIA;
+}
 
-    supportSection.setAttribute("hidden", "");
-    supportSection.style.display = "none";
-    contentSection.classList.remove("hidden");
-
-    let shown = [...items];
-    if (currentTab === "favorites") {
-      shown = shown.filter(x => favorites.has(x.id));
-    } else if (currentTab === "recent") {
-      shown = [...items].slice(-3).reverse();
-    }
-
-    const query = searchBox ? searchBox.value.trim().toLowerCase() : "";
-    if (query) {
-      shown = shown.filter(x => ((x.title || "") + " " + (x.description || "")).toLowerCase().includes(query));
-    }
-
-    if (listTitle) {
-      listTitle.textContent =
-        currentTab === "favorites"
-          ? "Seus favoritos"
-          : currentTab === "recent"
-            ? "Adicionados recentemente"
-            : "Episódios e fotos";
-    }
-
-    if (itemCount) {
-      itemCount.textContent = `${shown.length} ${shown.length === 1 ? "item" : "itens"}`;
-    }
-
-    mediaList.innerHTML = "";
-    shown.forEach(item => mediaList.appendChild(buildCard(item)));
-
-    if (emptyState) {
-      emptyState.style.display = shown.length ? "none" : "block";
+async function loadSurprisesJson() {
+  const candidates = ["surprises.json", "Surprise.json"];
+  for (const file of candidates) {
+    try {
+      const res = await fetch(withVersion(file), { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        surprises = data;
+        surpriseBag = [];
+        return;
+      }
+    } catch {
+      // Tenta o próximo nome
     }
   }
+  surprises = SURPRISE_FALLBACK;
+  surpriseBag = [];
+}
 
-  function init() {
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
-        currentTab = btn.dataset.tab;
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
+// Eventos
+tabs.forEach((btn) => {
+  btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+});
 
-    const searchBox = document.getElementById("searchBox");
-    if (searchBox) searchBox.addEventListener("input", render);
+searchBox.addEventListener("input", (e) => {
+  searchQuery = e.target.value || "";
+  renderMediaList();
+});
 
-    const heroPhoto = document.getElementById("heroPhoto");
-    if (heroPhoto) {
-      heroPhoto.addEventListener("click", e => {
-        e.stopPropagation();
-        const src = heroPhoto.currentSrc || heroPhoto.getAttribute("src");
-        if (src) openPhoto(src, "MOMOFLIX");
-      });
+if (hero) {
+  hero.addEventListener("click", (e) => {
+    if (e.target.closest(".round-icon")) return;
+    const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
+    openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX");
+  });
+}
+
+if (supportPhoto) {
+  supportPhoto.addEventListener("click", () => {
+    openPhotoModal("Suporte01.jpg", "Seu amô • Suporte");
+  });
+}
+
+if (surpriseBtn && surpriseBox) {
+  surpriseBtn.addEventListener("click", () => {
+    const willOpen = surpriseBox.hidden;
+    surpriseBox.hidden = !willOpen;
+    surpriseBtn.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) {
+      showRandomSurprise();
     }
+  });
+}
 
-    const supportPhoto = document.getElementById("supportPhoto");
-    if (supportPhoto) {
-      supportPhoto.style.cursor = "pointer";
-      supportPhoto.addEventListener("click", e => {
-        e.stopPropagation();
-        const src = supportPhoto.currentSrc || supportPhoto.getAttribute("src") || "Suporte01.jpg?v=31";
-        openPhoto(src, supportPhoto.alt || "Foto de seu amô");
-      });
-    }
+if (nextSurpriseBtn) {
+  nextSurpriseBtn.addEventListener("click", () => {
+    surpriseBox.hidden = false;
+    surpriseBtn.setAttribute("aria-expanded", "true");
+    showRandomSurprise();
+  });
+}
 
-    const photoPlayer = document.getElementById("photoPlayer");
-    if (photoPlayer) {
-      photoPlayer.style.cursor = "zoom-in";
-      photoPlayer.addEventListener("click", e => {
-        e.stopPropagation();
-        photoZoomed = !photoZoomed;
-        photoPlayer.classList.toggle("is-zoomed", photoZoomed);
-        photoPlayer.style.cursor = photoZoomed ? "zoom-out" : "zoom-in";
-      });
-    }
+if (closePlayerBtn) {
+  closePlayerBtn.addEventListener("click", closeModal);
+}
 
-    const closeBtn = document.getElementById("closePlayerBtn");
-    const modal = document.getElementById("playerModal");
-    if (closeBtn) closeBtn.addEventListener("click", closePlayer);
-    if (modal) {
-      modal.addEventListener("click", e => {
-        if (e.target === modal) closePlayer();
-      });
-    }
+if (playerModal) {
+  playerModal.addEventListener("click", (e) => {
+    if (e.target === playerModal) closeModal();
+  });
+}
 
-    setupSurprise();
-    render();
+if (photoPlayer) {
+  photoPlayer.addEventListener("click", () => {
+    photoPlayer.classList.toggle("is-zoomed");
+  });
+}
 
-    fetch("videos.json?v=31", { cache: "no-store" })
-      .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          items = data;
-          render();
-        }
-      })
-      .catch(() => {
-        render();
-      });
-
-    fetch("surprises.json?v=31", { cache: "no-store" })
-      .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          easterEggs = data;
-          eggIndex = 0;
-          const box = document.getElementById("surpriseBox");
-          if (box && !box.hasAttribute("hidden")) {
-            showEgg(eggIndex);
-          }
-        }
-      })
-      .catch(() => {});
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+// Inicialização
+(async function init() {
+  await Promise.all([loadMediaJson(), loadSurprisesJson()]);
+  renderMediaList();
 })();
