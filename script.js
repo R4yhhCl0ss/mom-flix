@@ -89,7 +89,7 @@
     }
     if (photo) {
       photo.style.display = "none";
-      photo.src = "";
+      photo.removeAttribute("src");
     }
     if (modal) modal.setAttribute("hidden", "");
   }
@@ -135,7 +135,7 @@
     if (title) title.textContent = item.title || "Episódio";
     if (photo) {
       photo.style.display = "none";
-      photo.src = "";
+      photo.removeAttribute("src");
     }
     if (video) {
       video.style.display = "block";
@@ -155,10 +155,10 @@
     el.dataset.id = item.id;
 
     el.innerHTML = `
-      <img class="thumb" src="${item.image}" alt="${item.title}">
+      <img class="thumb" src="${item.image || "capa.jpg"}" alt="${item.title || ""}">
       <div class="media-info">
         <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
-        <h3>${item.title}</h3>
+        <h3>${item.title || ""}</h3>
         <div class="expanded-details">
           <p>${item.description || ""}</p>
           <div class="actions">
@@ -197,7 +197,7 @@
     if (photo) {
       if (current.image) {
         photo.style.display = "block";
-        photo.src = `${current.image}?v=24`;
+        photo.src = `${current.image}?v=25`;
         photo.alt = current.text || "Easter egg";
       } else {
         photo.style.display = "none";
@@ -251,13 +251,13 @@
     const tab = currentTab === "video" ? "videos" : currentTab;
 
     if (tab === "support") {
-      if (contentSection) contentSection.classList.add("hidden");
-      if (supportSection) supportSection.style.display = "block";
+      if (contentSection) contentSection.setAttribute("hidden", "");
+      if (supportSection) supportSection.removeAttribute("hidden");
       return;
     }
 
-    if (supportSection) supportSection.style.display = "none";
-    if (contentSection) contentSection.classList.remove("hidden");
+    if (supportSection) supportSection.setAttribute("hidden", "");
+    if (contentSection) contentSection.removeAttribute("hidden");
 
     const source = Array.isArray(items) && items.length ? items : FALLBACK_ITEMS;
     let shown = [...source];
@@ -265,8 +265,8 @@
     if (tab === "favorites") {
       shown = shown.filter(x => favorites.has(x.id));
     } else if (tab === "recent") {
-      const videosOnly = source.filter(x => x.type === "video" || (!x.type && x.url));
-      shown = (videosOnly.length ? videosOnly : source).slice(-3).reverse();
+      const onlyVideos = source.filter(x => x.type === "video" || (!x.type && x.url));
+      shown = (onlyVideos.length ? onlyVideos : source).slice(-3).reverse();
     }
 
     const query = searchBox ? searchBox.value.trim().toLowerCase() : "";
@@ -311,7 +311,7 @@
     const supportPhoto = document.getElementById("supportPhoto");
     if (supportPhoto) {
       supportPhoto.addEventListener("click", () => {
-        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=24", "Foto de seu amô");
+        openPhoto(supportPhoto.currentSrc || supportPhoto.src || "Suporte01.jpg?v=25", "Foto de seu amô");
       });
     }
 
@@ -327,7 +327,7 @@
     setupSurprise();
     render();
 
-    fetch("videos.json?v=24", { cache: "no-store" })
+    fetch("videos.json?v=" + Date.now(), { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -339,7 +339,7 @@
         render();
       });
 
-    fetch("surprises.json?v=24", { cache: "no-store" })
+    fetch("surprises.json?v=" + Date.now(), { cache: "no-store" })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
