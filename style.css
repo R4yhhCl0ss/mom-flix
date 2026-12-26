@@ -15,6 +15,13 @@ body {
   padding: 16px;
 }
 
+.topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
 .hero {
   position: relative;
   border-radius: 18px;
@@ -50,17 +57,6 @@ body {
 .top-actions {
   display: flex;
   justify-content: flex-end;
-}
-
-.round-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(3, 21, 27, 0.65);
-  color: #fff;
-  font-size: 18px;
-  cursor: pointer;
 }
 
 .brand h1 {
@@ -107,7 +103,6 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: #071e26;
   color: #fff;
-  margin-bottom: 16px;
 }
 
 .section-heading {
@@ -206,6 +201,12 @@ body {
   flex-shrink: 0;
 }
 
+.empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  color: #b7d7de;
+}
+
 .support-card {
   background: #07222b;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -234,11 +235,6 @@ body {
   font-weight: 700;
 }
 
-.surprise-area {
-  width: 100%;
-  margin: 16px 0;
-}
-
 .gold-egg-btn {
   background: linear-gradient(135deg, #f5d061, #c69224);
   color: #1c1202;
@@ -250,18 +246,18 @@ body {
 }
 
 .surprise-box {
-  width: 100% !important;
-  max-width: 540px !important;
-  margin: 16px auto 0 !important;
+  width: 100%;
+  max-width: 540px;
+  margin: 16px auto 0;
   padding: 0;
   background: transparent;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
 .surprise-box[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .surprise-frame {
@@ -274,9 +270,9 @@ body {
 }
 
 .surprise-photo {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
   max-height: 78vh;
   object-fit: contain;
   border-radius: 18px;
@@ -286,7 +282,7 @@ body {
 }
 
 .surprise-message {
-  margin: 0 !important;
+  margin: 0;
   width: 100%;
   padding: 12px 16px;
   border-radius: 14px;
@@ -331,41 +327,11 @@ body {
   cursor: pointer;
 }
 
-.whatsapp-btn {
-  display: inline-block;
-  margin-top: 10px;
-  background: #16a34a;
-  color: #fff;
-  text-decoration: none;
-  padding: 10px 18px;
-  border-radius: 12px;
-  font-weight: 700;
-}
-
 footer {
   text-align: center;
   margin: 24px 0 12px;
   font-size: 0.78rem;
   opacity: 0.75;
-}
-
-.nav-arrows {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.nav-arrow {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #082630;
-  color: #fff;
-  cursor: pointer;
 }
 
 .player-modal {
