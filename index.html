@@ -6,12 +6,12 @@
   <title>MOMOFLIX</title>
   <meta name="theme-color" content="#03151b" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=39" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body>
   <div class="page">
     <header class="hero" role="button" tabindex="0" aria-label="Abrir capa do MOMOFLIX">
-      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=39" alt="Capa do MOMOFLIX" />
+      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=40" alt="Capa do MOMOFLIX" />
       <div class="hero-overlay"></div>
       <div class="hero-inner">
         <div class="top-actions">
@@ -46,7 +46,7 @@
       <h2>Suporte 💚</h2>
       <div class="support-card">
         <div class="support-avatar-wrap">
-          <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=39" alt="Seu amô • Suporte" />
+          <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=40" alt="Seu amô • Suporte" />
         </div>
         <span class="support-badge">SEU AMÔ • SUPORTE</span>
         <p>Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p>
@@ -55,12 +55,20 @@
           <button id="surpriseBtn" type="button" class="folded-btn gold-egg-btn" aria-expanded="false">
             ✨ Easter Egg Secreto
           </button>
+
           <div id="surpriseBox" class="surprise-box" hidden>
-            <img id="surprisePhoto" class="surprise-photo" alt="Carta Lendária" hidden />
+            <div class="surprise-frame">
+              <img id="surprisePhoto" class="surprise-photo" alt="Carta Lendária" hidden />
+            </div>
             <p id="surpriseMessage" class="surprise-message"></p>
-            <button id="nextSurpriseBtn" type="button" class="surprise-next">
-              Próximo easter egg ↻
-            </button>
+            <div class="surprise-actions">
+              <button id="nextSurpriseBtn" type="button" class="surprise-next">
+                ✨ Outra Surpresa
+              </button>
+              <button id="closeSurpriseBtn" type="button" class="surprise-close">
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
 
@@ -91,6 +99,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=39"></script>
+  <script src="script.js?v=40"></script>
 </body>
 </html>
