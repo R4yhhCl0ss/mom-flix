@@ -46,6 +46,13 @@
   "description": "Minha melhor escolha, minha maior certeza e minha maior felicidade, tudo isso em uma só pessoa.",
   "image": "capa.jpg",
   "url": "06.mp4"
+},
+{
+  "id": "ep7",
+  "type": "video",
+  "title": "🤍A vida toda🤍",
+  "description": "Esta noite sonhei contigo — e quero que seja assim a vida toda, Felipe.",
+  "image": "capa.jpg",
+  "url": "07.mp4"
 }
-
 ]
