@@ -41,39 +41,189 @@
     }
   ];
 
-  const STORAGE_KEYS = {
-    liked: "momoflix_liked",
-    favorites: "momoflix_favorites",
-    recent: "momoflix_recent"
+  const readSet = key => {
+    try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
+    catch { return new Set(); }
   };
 
-  function readSet(key) {
+  const readArray = key => {
     try {
-      const raw = JSON.parse(localStorage.getItem(key) || "[]");
-      return new Set(Array.isArray(raw) ? raw : []);
-    } catch {
-      return new Set();
+      const data = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(data) ? data : [];
+    } catch { return []; }
+  };
+
+  let liked = readSet("momoflix_liked");
+  let favorites = readSet("momoflix_favorites");
+  let recent = readArray("momoflix_recent");
+  let currentTab = "videos";
+  let items = [...FALLBACK_ITEMS];
+  let easterEggs = [...FALLBACK_EGGS];
+  let eggIndex = 0;
+
+  function save() {
+    try {
+      localStorage.setItem("momoflix_liked", JSON.stringify([...liked]));
+      localStorage.setItem("momoflix_favorites", JSON.stringify([...favorites]));
+      localStorage.setItem("momoflix_recent", JSON.stringify(recent));
+    } catch {}
+  }
+
+  function toggleSet(set, id, event) {
+    if (event) event.stopPropagation();
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    save();
+    render();
+  }
+
+  function closePlayer() {
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    if (video) {
+      video.pause();
+      video.loop = false;
+      video.removeAttribute("src");
+      video.load();
+    }
+    if (photo) {
+      photo.style.display = "none";
+      photo.src = "";
+    }
+    if (modal) modal.setAttribute("hidden", "");
+  }
+
+  function openPhoto(src, label) {
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    const title = document.getElementById("playerTitle");
+
+    if (title) title.textContent = label || "Foto";
+    if (video) {
+      video.pause();
+      video.loop = false;
+      video.removeAttribute("src");
+      video.load();
+      video.style.display = "none";
+    }
+    if (photo && src) {
+      photo.src = src;
+      photo.alt = label || "Foto";
+      photo.style.display = "block";
+    }
+    if (modal) modal.removeAttribute("hidden");
+  }
+
+  function playItem(item, event) {
+    if (event) event.stopPropagation();
+    const modal = document.getElementById("playerModal");
+    const video = document.getElementById("videoPlayer");
+    const photo = document.getElementById("photoPlayer");
+    const title = document.getElementById("playerTitle");
+
+    if (item.type === "photo") {
+      openPhoto(item.image, item.title || "Foto");
+      return;
+    }
+
+    if (!item.url) return;
+    recent = [item.id, ...recent.filter(x => x !== item.id)];
+    save();
+
+    if (title) title.textContent = item.title || "Episódio";
+    if (photo) {
+      photo.style.display = "none";
+      photo.src = "";
+    }
+    if (video) {
+      video.style.display = "block";
+      video.loop = true;
+      video.src = item.url;
+      video.load();
+      video.play().catch(() => {});
+    }
+    if (modal) modal.removeAttribute("hidden");
+  }
+
+  function buildCard(item) {
+    const isLiked = liked.has(item.id);
+    const isFav = favorites.has(item.id);
+    const el = document.createElement("article");
+    el.className = "media-card collapsable";
+    el.dataset.id = item.id;
+
+    el.innerHTML = `
+      <img class="thumb" src="${item.image}" alt="${item.title}">
+      <div class="media-info">
+        <span class="kind">${item.type === "photo" ? "FOTO" : "EPISÓDIO"}</span>
+        <h3>${item.title}</h3>
+        <div class="expanded-details">
+          <p>${item.description}</p>
+          <div class="actions">
+            <button type="button" class="action ${isLiked ? "active" : ""}" data-action="like">${isLiked ? "♥ Curtido" : "♡ Curtir"}</button>
+            <button type="button" class="action ${isFav ? "active" : ""}" data-action="favorite">${isFav ? "▣ Favoritado" : "♧ Favoritar"}</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="play" aria-label="${item.type === "photo" ? "Abrir foto" : "Assistir"}">${item.type === "photo" ? "⌕" : "▶"}</button>
+    `;
+
+    el.addEventListener("click", () => {
+      el.classList.toggle("is-expanded");
+    });
+
+    el.querySelector('[data-action="like"]').addEventListener("click", e => toggleSet(liked, item.id, e));
+    el.querySelector('[data-action="favorite"]').addEventListener("click", e => toggleSet(favorites, item.id, e));
+    el.querySelector(".play").addEventListener("click", e => playItem(item, e));
+    el.querySelector(".thumb").addEventListener("click", e => playItem(item, e));
+    return el;
+  }
+
+  function showEgg(index) {
+    const photo = document.getElementById("surprisePhoto");
+    const msg = document.getElementById("surpriseMessage");
+    if (!easterEggs.length) return;
+    const safeIndex = ((index % easterEggs.length) + easterEggs.length) % easterEggs.length;
+    const current = easterEggs[safeIndex];
+    if (!current) return;
+
+    if (photo) {
+      if (current.image) {
+        photo.style.display = "block";
+        photo.src = `${current.image}?v=24`;
+        photo.alt = current.text || "Easter egg";
+      } else {
+        photo.style.display = "none";
+      }
+    }
+    if (msg) {
+      msg.textContent = current.text || "";
     }
   }
 
-  function readArray(key) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(raw) ? raw : [];
-    } catch {
-      return [];
-    }
-  }
+  function setupSurprise() {
+    const btn = document.getElementById("surpriseBtn");
+    const box = document.getElementById("surpriseBox");
+    const nextBtn = document.getElementById("nextSurpriseBtn");
 
-  function normalizeTab(tab) {
-    if (!tab) return "videos";
-    const t = String(tab).toLowerCase();
-    if (t === "video" || t === "videos") return "videos";
-    if (t === "recent" || t === "recentes") return "recent";
-    if (t === "favorites" || t === "favoritos") return "favorites";
-    if (t === "support" || t === "suporte") return "support";
-    return "videos";
-  }
+    if (!btn || !box) return;
 
-  function escapeAttr(val) {
-    return
+    btn.addEventListener("click", () => {
+      const willOpen = box.hasAttribute("hidden");
+      if (willOpen) {
+        box.removeAttribute("hidden");
+        btn.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        showEgg(eggIndex);
+      } else {
+        box.setAttribute("hidden", "");
+        btn.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        eggIndex = (eggIndex + 1) %
