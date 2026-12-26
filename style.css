@@ -60,6 +60,22 @@ body {
   cursor: pointer;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-photo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .brand h1 {
   margin: 4px 0;
   font-size: clamp(1.8rem, 5vw, 2.5rem);
