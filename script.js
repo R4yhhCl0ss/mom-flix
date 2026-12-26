@@ -190,7 +190,7 @@ function renderMediaList() {
         <h3>${item.title || "Sem título"}</h3>
         <div class="actions">
           <button type="button" class="action like-btn ${isLiked ? "active" : ""}">
-            ${isLiked ? "👍 Curtido" : "👍 Curtir"}
+            ${isLiked ? "Curtido" : "Curtir"}
           </button>
           <button type="button" class="action fav-btn ${isFav ? "active" : ""}">
             ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
