@@ -32,7 +32,6 @@ body {
 }
 
 .hero-overlay {
-  position: relative;
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88));
@@ -172,6 +171,11 @@ body {
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.85rem;
+}
+
+.action.like-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
 }
 
 .action.fav-btn.active {
