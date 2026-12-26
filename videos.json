@@ -62,5 +62,14 @@
   "description": "Entre tantas fotos e momentos, o teu sorriso continua a ser o meu lugar favorito. Te amo, meu amor.",
   "image": "capa.jpg",
   "url": "08.mp4"
+},
+{
+  "id": "ep9",
+  "type": "video",
+  "title": "📓Memórias inesquecíveis📓",
+  "description": "Nem sempre é perfeito, mas sempre é verdadeiro — e é isso que torna tudo tão especial.",
+  "image": "capa.jpg",
+  "url": "09.mp4"
 }
+
 ]
