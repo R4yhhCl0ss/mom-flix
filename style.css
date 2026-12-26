@@ -46,6 +46,7 @@ body {
   border: 1px solid var(--border);
   background:
     linear-gradient(180deg, rgba(3, 21, 27, 0.25) 0%, rgba(3, 21, 27, 0.92) 100%),
+    url("capa.jpg") center / cover no-repeat,
     linear-gradient(135deg, #0b495c 0%, #093545 55%, #07242e 100%);
   display: flex;
   align-items: flex-end;
