@@ -38,5 +38,14 @@
   "description": "Depois que eu te encontrei, o resto perdeu a graça. Nosso filme favorito é a vida real.",
   "image": "capa.jpg",
   "url": "05.mp4"
+},
+{
+  "id": "ep6",
+  "type": "video",
+  "title": "🥂Minha maior sorte🥂",
+  "description": "Minha melhor escolha, minha maior certeza e minha maior felicidade, tudo isso em uma só pessoa.",
+  "image": "capa.jpg",
+  "url": "06.mp4"
 }
+
 ]
