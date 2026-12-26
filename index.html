@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mamoflix</title>
-  <link rel="stylesheet" href="style.css?v=45" />
+  <title>Momoflix</title>
+  <link rel="stylesheet" href="style.css?v=48" />
 </head>
 <body>
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <h1>Mamo<span>flix</span></h1>
+        <h1>Momo<span>flix</span></h1>
         <p class="tagline">Nosso catálogo especial</p>
       </div>
       <input
@@ -23,30 +23,14 @@
     </header>
 
     <main>
-      <section class="hero" aria-label="Capa do Mamoflix">
-        <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=45" alt="Capa do Mamoflix" />
+      <section class="hero" aria-label="Capa do Momoflix">
+        <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=48" alt="Capa do Momoflix" />
         <div class="hero-overlay"></div>
         <div class="hero-inner">
-          <div class="top-actions">
-            <button id="surpriseBtn" type="button" class="gold-egg-btn" aria-expanded="false">
-              👑 Carta Lendária
-            </button>
-          </div>
           <div class="hero-title">
-            <h2>Mamoflix</h2>
-            <p class="hero-subtitle">de Raissa para Felipe 💙💚</p>
+            <h2>Momoflix</h2>
+            <p class="hero-subtitle">de Rayssa para Felipe 💙💚</p>
           </div>
-        </div>
-      </section>
-
-      <section id="surpriseBox" class="surprise-box" hidden>
-        <div class="surprise-frame">
-          <img id="surprisePhoto" class="surprise-photo" src="" alt="Carta Lendária" hidden />
-        </div>
-        <p id="surpriseMessage" class="surprise-message"></p>
-        <div class="surprise-actions">
-          <button id="nextSurpriseBtn" type="button" class="surprise-next">Próxima carta</button>
-          <button id="closeSurpriseBtn" type="button" class="surprise-close">Fechar</button>
         </div>
       </section>
 
@@ -71,14 +55,31 @@
       </section>
 
       <section id="supportSection" class="support-card" hidden>
-        <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=45" alt="Suporte Mamoflix" />
+        <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=48" alt="Suporte Momoflix" />
         <span class="support-badge">Online para você</span>
         <h2>Suporte</h2>
         <p>Qualquer dúvida ou pedido especial, fala com o teu amô.</p>
+
+        <div class="surprise-area">
+          <button id="surpriseBtn" type="button" class="gold-egg-btn" aria-expanded="false">
+            👑 Carta Lendária
+          </button>
+
+          <section id="surpriseBox" class="surprise-box" hidden>
+            <div class="surprise-frame">
+              <img id="surprisePhoto" class="surprise-photo" src="" alt="Carta Lendária" hidden />
+            </div>
+            <p id="surpriseMessage" class="surprise-message"></p>
+            <div class="surprise-actions">
+              <button id="nextSurpriseBtn" type="button" class="surprise-next">Próxima carta</button>
+              <button id="closeSurpriseBtn" type="button" class="surprise-close">Fechar</button>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
 
-    <footer>Mamoflix • de Raissa para Felipe 💙💚</footer>
+    <footer>Momoflix • de Rayssa para Felipe 💙💚</footer>
   </div>
 
   <div id="playerModal" class="player-modal" hidden>
@@ -93,6 +94,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=45"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>
