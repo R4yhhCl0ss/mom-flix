@@ -1,103 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#03151b">
-  <title>MOMOFLIX 🍿</title>
-  <link rel="icon" type="image/jpeg" href="capa.jpg?v=32">
-  <link rel="manifest" href="manifest.json?v=32">
-  <link rel="apple-touch-icon" href="capa.jpg?v=32">
-  <link rel="stylesheet" href="style.css?v=32">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOMOFLIX</title>
+  <meta name="theme-color" content="#03151b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css?v=35" />
 </head>
 <body>
-  <main class="page" id="top">
-    <header class="hero">
-      <img class="hero-photo" id="heroPhoto" src="capa.jpg?v=32" alt="Capa do Momôflix" title="Toque para ampliar">
-      <div class="hero-overlay" aria-hidden="true"></div>
-
+  <div class="page">
+    <header class="hero" role="button" tabindex="0" aria-label="Abrir capa do MOMOFLIX">
+      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=35" alt="Capa do MOMOFLIX" />
+      <div class="hero-overlay"></div>
       <div class="hero-inner">
         <div class="top-actions">
-          <button type="button" class="round-icon" aria-label="Buscar" title="Buscar" onclick="const el=document.getElementById('searchBox'); el.classList.remove('hidden'); el.focus();">⌕</button>
+          <button type="button" class="round-icon" aria-label="Buscar" onclick="document.getElementById('searchBox').focus()">⌕</button>
         </div>
         <div class="brand">
           <h1>MOMO<span>FLIX</span> 🍿</h1>
-          <p class="tagline">De Rayssa para Felipe<span class="hearts">💙💚</span></p>
+          <p class="tagline">De Rayssa para Felipe 💙💚</p>
         </div>
       </div>
     </header>
 
-    <nav class="tabs" aria-label="Navegação principal">
+    <nav class="tabs" aria-label="Navegação">
       <button type="button" class="tab active" data-tab="videos">▶ Vídeo</button>
-      <button type="button" class="tab" data-tab="recent">◷ Recente</button>
+      <button type="button" class="tab" data-tab="recent">↻ Recente</button>
       <button type="button" class="tab" data-tab="favorites">♡ Favoritos</button>
-      <button type="button" class="tab" data-tab="support">♧ Suporte</button>
+      <button type="button" class="tab" data-tab="support">⚙ Suporte</button>
     </nav>
 
-    <input id="searchBox" class="search-box" type="search" placeholder="Buscar..." aria-label="Buscar conteúdo">
+    <input id="searchBox" class="search-box" type="search" placeholder="Buscar..." autocomplete="off" />
 
-    <section id="contentSection">
+    <main id="contentSection">
       <div class="section-heading">
         <h2 id="listTitle">Episódios e fotos</h2>
-        <span class="count" id="itemCount"></span>
+        <span id="itemCount" class="count">0 itens</span>
       </div>
-      <div class="media-list" id="mediaList"></div>
-      <div class="empty" id="emptyState">Ainda não há itens nesta seção.</div>
-    </section>
+      <div id="mediaList" class="media-list"></div>
+      <p id="emptyState" class="empty" hidden>Nada encontrado por aqui.</p>
+    </main>
 
-    <section class="support" id="supportSection" hidden>
+    <section id="supportSection" hidden>
       <h2>Suporte 💚</h2>
       <div class="support-card">
         <div class="support-avatar-wrap">
-          <img class="support-photo" id="supportPhoto" src="Suporte01.jpg?v=32" alt="Foto de seu amô" title="Toque para ampliar">
+          <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=35" alt="Seu amô • Suporte" />
         </div>
-        <div class="support-content">
-          <span class="support-badge">SEU AMÔ • SUPORTE</span>
-          <p class="support-caption">Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p>
+        <span class="support-badge">SEU AMÔ • SUPORTE</span>
+        <p>Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p>
 
-          <div class="surprise-area">
-            <button type="button" class="folded-btn gold-egg-btn" id="surpriseBtn" aria-expanded="false" aria-controls="surpriseBox">
-              <span class="folded-btn-text">✨ Easter Egg Secreto</span>
-              <span class="folded-corner" aria-hidden="true"></span>
+        <div class="surprise-area">
+          <button id="surpriseBtn" type="button" class="folded-btn gold-egg-btn" aria-expanded="false">
+            ✨ Easter Egg Secreto
+          </button>
+          <div id="surpriseBox" class="surprise-box" hidden>
+            <img id="surprisePhoto" class="surprise-photo" alt="Carta Lendária" hidden />
+            <p id="surpriseMessage" class="surprise-message"></p>
+            <button id="nextSurpriseBtn" type="button" class="surprise-next">
+              Próximo easter egg ↻
             </button>
-
-            <div class="surprise-box" id="surpriseBox" hidden>
-              <img class="surprise-photo" id="surprisePhoto" src="" alt="Easter egg secreto">
-              <p class="surprise-message" id="surpriseMessage"></p>
-              <button type="button" class="surprise-next" id="nextSurpriseBtn">Próximo easter egg ↻</button>
-            </div>
           </div>
-
-          <a
-            class="whatsapp-btn"
-            href="https://wa.me/5551996381984?text=Ol%C3%A1%2C%20tenho%20algo%20para%20dizer%20sobre%20o%20Apk%20Mom%C3%B4flix!%20podemos%20conversar%3F"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Conversar no WhatsApp
-          </a>
         </div>
+
+        <a class="whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          Conversar no WhatsApp
+        </a>
       </div>
     </section>
 
-    <div class="nav-arrows">
-      <button type="button" class="nav-arrow" aria-label="Voltar ao início" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-      <button type="button" class="nav-arrow down" aria-label="Descer para o próximo conteúdo" onclick="window.scrollBy({top:window.innerHeight*.75,behavior:'smooth'})">↓</button>
-    </div>
-    <footer>MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE</footer>
-  </main>
+    <footer>
+      MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE
+    </footer>
+  </div>
 
-  <div class="player-modal" id="playerModal" hidden>
-    <div class="player-box">
+  <div class="nav-arrows" aria-hidden="true">
+    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
+    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">↓</button>
+  </div>
+
+  <div id="playerModal" class="player-modal" hidden>
+    <div class="player-box" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
       <div class="player-top">
-        <span id="playerTitle"></span>
-        <button type="button" class="player-close" id="closePlayerBtn" aria-label="Fechar">✕</button>
+        <span id="playerTitle">Visualização</span>
+        <button id="closePlayerBtn" type="button" class="player-close" aria-label="Fechar">✕</button>
       </div>
-      <video id="videoPlayer" controls loop playsinline preload="metadata"></video>
-      <img id="photoPlayer" alt="" hidden>
+      <video id="videoPlayer" controls playsinline hidden></video>
+      <img id="photoPlayer" alt="Imagem ampliada" hidden />
     </div>
   </div>
 
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=35"></script>
 </body>
 </html>
