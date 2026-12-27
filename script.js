@@ -12,7 +12,7 @@ const VIDEOS = [
 const EASTER_EGGS = [
     { img: "SuporteOficial.jpg", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
     { img: "capa.jpg", texto: "Nosso cantinho favorito continua crescendo. Te amo demais, Felipe! ♾️" },
-    { img: "Egg1.png", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" }
+    { img: "Egg01.jpg", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" }
 ];
 
 let favoritos = JSON.parse(localStorage.getItem("momoflix_favoritos") || "[]");
