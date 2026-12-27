@@ -1,18 +1,25 @@
 // Data de início do relacionamento: 22/09/2025 (AAAA, MÊS-1, DIA)
 const DATA_INICIO = new Date(2025, 8, 22, 0, 0, 0);
 
-// Lista de vídeos (troque pelos seus arquivos reais ou carregue do videos.json)
-const VIDEOS = [
-    { id: "v1", titulo: "Capítulo 01", descricao: "Nosso começo", arquivo: "01.mp4", recente: true },
-    { id: "v2", titulo: "Capítulo 02", descricao: "Momentos especiais", arquivo: "02.mp4", recente: true },
-    { id: "v3", titulo: "Capítulo 03", descricao: "Sempre juntos", arquivo: "03.mp4", recente: false }
-];
+// Lista padrão de vídeos (01.mp4 a 17.mp4); tenta carregar videos.json se existir
+let VIDEOS = Array.from({ length: 17 }, (_, i) => {
+    const num = String(i + 1).padStart(2, "0");
+    return {
+        id: `v${num}`,
+        titulo: `Capítulo ${num}`,
+        descricao: i < 2 ? "Últimos adicionados" : "Momentos especiais",
+        arquivo: `${num}.mp4`,
+        recente: i >= 14
+    };
+});
 
-// Surpresas do Easter Egg
-const EASTER_EGGS = [
-    { img: "SuporteOficial.jpg", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
-    { img: "capa.jpg", texto: "Nosso cantinho favorito continua crescendo. Te amo demais, Felipe! ♾️" },
-    { img: "Egg01.jpg", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" }
+// Surpresas do Easter Egg (fallback com os arquivos do repo; tenta carregar surprises.json se existir)
+let EASTER_EGGS = [
+    { img: "Egg01.jpg", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
+    { img: "Egg02.jpg", texto: "Nosso cantinho favorito continua crescendo. Te amo demais, Felipe! ♾️" },
+    { img: "Egg03.jpg", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" },
+    { img: "Egg04.jpg", texto: "Um lembrete rápido: você é o meu lugar favorito no mundo. 💚" },
+    { img: "Egg05.jpg", texto: "Qualquer hora é boa pra gente rever nossas histórias. 💙" }
 ];
 
 let favoritos = JSON.parse(localStorage.getItem("momoflix_favoritos") || "[]");
@@ -29,18 +36,23 @@ function mudarAba(nomeAba, botao) {
     if (nomeAba === "favoritos") renderizarFavoritos();
 }
 
-function criarCardVideo(video) {
-    const isFav = favoritos.includes(video.id);
+function criarCardVideo(video, idx = 0) {
+    const id = video.id || `v${idx + 1}`;
+    const arquivo = video.arquivo || video.url || video.src || `${String(idx + 1).padStart(2, "0")}.mp4`;
+    const titulo = video.titulo || video.title || `Capítulo ${String(idx + 1).padStart(2, "0")}`;
+    const descricao = video.descricao || video.description || "Momentos especiais";
+    const isFav = favoritos.includes(id);
+
     const card = document.createElement("div");
     card.className = "video-card";
     card.innerHTML = `
-        <video src="${video.arquivo}" controls preload="metadata"></video>
+        <video src="${arquivo}" controls preload="metadata"></video>
         <div class="video-info">
             <div>
-                <h3>${video.titulo}</h3>
-                <p>${video.descricao}</p>
+                <h3>${titulo}</h3>
+                <p>${descricao}</p>
             </div>
-            <button class="btn-fav ${isFav ? "ativo" : ""}" onclick="toggleFavorito('${video.id}')">
+            <button class="btn-fav ${isFav ? "ativo" : ""}" onclick="toggleFavorito('${id}')">
                 ${isFav ? "❤️" : "🤍"}
             </button>
         </div>
@@ -55,29 +67,30 @@ function renderizarVideos(lista = VIDEOS) {
         container.innerHTML = `<p class="vazio-msg">Nenhum momento encontrado.</p>`;
         return;
     }
-    lista.forEach(v => container.appendChild(criarCardVideo(v)));
+    lista.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
 }
 
 function renderizarRecentes() {
     const container = document.getElementById("recent-container");
     const recentes = VIDEOS.filter(v => v.recente);
+    const lista = recentes.length ? recentes : VIDEOS.slice(-3).reverse();
     container.innerHTML = "";
-    if (!recentes.length) {
+    if (!lista.length) {
         container.innerHTML = `<p class="vazio-msg">Nenhum vídeo recente ainda.</p>`;
         return;
     }
-    recentes.forEach(v => container.appendChild(criarCardVideo(v)));
+    lista.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
 }
 
 function renderizarFavoritos() {
     const container = document.getElementById("favoritos-container");
-    const favs = VIDEOS.filter(v => favoritos.includes(v.id));
+    const favs = VIDEOS.filter((v, i) => favoritos.includes(v.id || `v${i + 1}`));
     container.innerHTML = "";
     if (!favs.length) {
         container.innerHTML = `<p class="vazio-msg">Você ainda não favoritou nenhum vídeo.</p>`;
         return;
     }
-    favs.forEach(v => container.appendChild(criarCardVideo(v)));
+    favs.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
 }
 
 function toggleFavorito(id) {
@@ -98,8 +111,8 @@ function filtrarVideos(valorForcado) {
     const input = document.getElementById("inputBusca");
     const termo = (valorForcado ?? input?.value ?? "").toLowerCase().trim();
     const filtrados = VIDEOS.filter(v =>
-        v.titulo.toLowerCase().includes(termo) ||
-        v.descricao.toLowerCase().includes(termo)
+        (v.titulo || "").toLowerCase().includes(termo) ||
+        (v.descricao || "").toLowerCase().includes(termo)
     );
     renderizarVideos(filtrados);
 }
@@ -171,8 +184,8 @@ function sortearEasterEgg() {
     const item = EASTER_EGGS[Math.floor(Math.random() * EASTER_EGGS.length)];
     const img = document.getElementById("imgEasterEgg");
     const texto = document.getElementById("textoEasterEgg");
-    if (img) img.src = item.img;
-    if (texto) texto.textContent = item.texto;
+    if (img) img.src = item.img || item.imagem || "Egg01.jpg";
+    if (texto) texto.textContent = item.texto || item.mensagem || "Surpresa!";
 }
 
 function abrirEasterEgg() {
@@ -190,6 +203,30 @@ function fecharEasterEggFora(event) {
     if (event.target.id === "modalEasterEgg") fecharEasterEgg();
 }
 
+async function carregarJSONsOpcionais() {
+    try {
+        const resVideos = await fetch("videos.json", { cache: "no-store" });
+        if (resVideos.ok) {
+            const dados = await resVideos.json();
+            if (Array.isArray(dados) && dados.length) {
+                VIDEOS = dados;
+                renderizarVideos();
+            }
+        }
+    } catch (_) {}
+
+    try {
+        const resEgg = await fetch("surprises.json", { cache: "no-store" });
+        if (resEgg.ok) {
+            const dados = await resEgg.json();
+            if (Array.isArray(dados) && dados.length) {
+                EASTER_EGGS = dados;
+            }
+        }
+    } catch (_) {}
+}
+
 renderizarVideos();
 atualizarCronometro();
 setInterval(atualizarCronometro, 60000);
+carregarJSONsOpcionais();
