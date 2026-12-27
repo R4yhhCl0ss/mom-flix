@@ -1,69 +1,162 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Momoflix</title>
-  <link rel="stylesheet" href="style.css?v=49" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MOMOFLIX ❤️</title>
+
+    <!-- ÍCONE DO APLICATIVO (IPHONE E ANDROID) -->
+    <link rel="icon" type="image/png" href="icone.png">
+    <link rel="apple-touch-icon" href="icone.png">
+
+    <!-- ONESIGNAL WEB PUSH SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({
+          appId: "abd27791-f9de-4423-81bd-44782bcda478",
+        });
+      });
+    </script>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="page">
-    <header class="topbar">
-      <div class="brand">
-        <h1>Momo<span>flix</span></h1>
-        <p class="tagline">de Rayssa para Felipe 💙💚</p>
-      </div>
-      <input
-        id="searchBox"
-        class="search-box"
-        type="search"
-        placeholder="Buscar episódios, fotos..."
-        aria-label="Buscar episódios e fotos"
-      />
+
+    <!-- CABEÇALHO RETÂNGULO GIGANTE COM CAPA.JPG -->
+    <header class="topo-capa" style="background-image: url('capa.jpg');">
+        <div class="topo-capa-overlay">
+            <h1 class="momoflix-titulo">MOMOFLIX</h1>
+            <p class="momoflix-subtitulo">De Rayssa para Felipe 💙💚</p>
+        </div>
     </header>
 
-    <main>
-      <section class="hero" aria-label="Capa do Momoflix">
-        <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=49" alt="Capa do Momoflix" />
-        <div class="hero-overlay"></div>
-      </section>
+    <!-- SISTEMA DE ABAS -->
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="mudarAba('videos', this)">
+            <span class="tab-icon">🎬</span>
+            VÍDEOS
+            <span class="tab-sub">Todos os momentos</span>
+        </button>
+        <button class="tab-btn" onclick="mudarAba('recentes', this)">
+            <span class="tab-icon">🕒</span>
+            RECENTES
+            <span class="tab-sub">Últimos adicionados</span>
+        </button>
+        <button class="tab-btn" onclick="mudarAba('favoritos', this)">
+            <span class="tab-icon">❤️</span>
+            FAVORITOS
+            <span class="tab-sub">Seus preferidos</span>
+        </button>
+        <button class="tab-btn" onclick="mudarAba('suporte', this)">
+            <span class="tab-icon">🎧</span>
+            SUPORTE
+            <span class="tab-sub">Fale com a Rayssa</span>
+        </button>
+    </div>
 
-      <nav class="tabs" aria-label="Seções">
-        <button type="button" class="tab active" data-tab="videos">Episódios e fotos</button>
-        <button type="button" class="tab" data-tab="recent">Recentes</button>
-        <button type="button" class="tab" data-tab="favorites">Favoritos</button>
-        <button type="button" class="tab" data-tab="support">Suporte</button>
-      </nav>
+    <!-- ABA 1: VÍDEOS -->
+    <div id="aba-videos" class="tab-content active">
 
-      <section id="contentSection">
-        <div class="section-heading">
-          <h2 id="listTitle">Episódios e fotos</h2>
-          <span id="itemCount">0 itens</span>
-        </div>
-
-        <div id="mediaList" class="media-list"></div>
-
-        <div id="emptyState" class="empty-state" hidden>
-          Nenhum item encontrado por aqui.
-        </div>
-      </section>
-
-      <section id="supportSection" class="support-card" hidden>
-        <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=49" alt="Suporte Momoflix" />
-        <span class="support-badge">Online para você</span>
-        <h2>Suporte</h2>
-        <p>Qualquer dúvida ou pedido especial, fala com o teu amô.</p>
-
-        <div class="surprise-area">
-          <button id="surpriseBtn" type="button" class="gold-egg-btn" aria-expanded="false">
-            👑 Carta Lendária
-          </button>
-
-          <section id="surpriseBox" class="surprise-box" hidden>
-            <div class="surprise-frame">
-              <img id="surprisePhoto" class="surprise-photo" src="" alt="Carta Lendária" hidden />
+        <!-- BARRA DE PESQUISA -->
+        <div class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="inputBusca" placeholder="Pesquisar capítulos ou momentos..." onkeyup="filtrarVideos()" onkeydown="verificarEnter(event)">
             </div>
-            <p id="surpriseMessage" class="surprise-message"></p>
-            <div class="surprise-actions">
-              <button id="nextSurpriseBtn" type="button" class="surprise-next">Próxima carta</button>
-              <button id="closeSurpriseBtn" type="
+        </div>
+
+        <!-- ⏳ CRONÔMETRO DE NAMORO -->
+        <section class="cronometro-section">
+            <div class="cronometro-card">
+                <h2>⏳ Tempo de Rayssa &amp; Felipe ♾️</h2>
+                <div id="contador-tempo" class="contador-grid"></div>
+            </div>
+        </section>
+
+        <!-- CARDS DE INTERAÇÃO (WHATSAPP) -->
+        <div class="top-action-bar">
+            <p class="action-title">💙💚 Deixe sua mensagem direto por aqui:</p>
+            <div class="action-cards-grid">
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20sugerir%20uma%20melhoria%20em%20%3A%20" target="_blank" class="action-card pink-border">
+                    <span class="card-icon">💡</span>
+                    <div class="card-text">
+                        <h3>Sugestão</h3>
+                        <p>Ajude a melhorar</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20reclamar%20sobre%20%3A%20" target="_blank" class="action-card green-border">
+                    <span class="card-icon">⚠️</span>
+                    <div class="card-text">
+                        <h3>Reclamação</h3>
+                        <p>Algo não está certo?</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20elogiar%20sobre%20%3A%20" target="_blank" class="action-card pink-border">
+                    <span class="card-icon">❤️</span>
+                    <div class="card-text">
+                        <h3>Elogio</h3>
+                        <p>Isso me motiva</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20passando%20para%20deixar%20um%20feedback!" target="_blank" class="action-card green-border">
+                    <span class="card-icon">💬</span>
+                    <div class="card-text">
+                        <h3>Feedback</h3>
+                        <p>Conte sua experiência</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- TOPO 2 (IMAGEM SINAIS) -->
+        <div class="separador-mundos">
+            <img src="sinais.png" alt="Símbolos dos Mundos" class="topo-banner-sinais">
+        </div>
+
+        <!-- FEED DE VÍDEOS -->
+        <div id="feed-container"></div>
+    </div>
+
+    <!-- ABA 2: RECENTES -->
+    <div id="aba-recentes" class="tab-content">
+        <div id="recent-container"></div>
+    </div>
+
+    <!-- ABA 3: FAVORITOS -->
+    <div id="aba-favoritos" class="tab-content">
+        <div id="favoritos-container"></div>
+    </div>
+
+    <!-- ABA 4: SUPORTE -->
+    <div id="aba-suporte" class="tab-content">
+        <section class="dev-section">
+            <img src="dev.png" alt="Rayssa" class="dev-avatar" onclick="abrirFotoGrande(this.src)">
+            <p>Oi, meu amor, aqui é a Rayssa, espero que esteja gostando do MOMOFLIX. Fico muito feliz de saber que você está curtindo, eu te amo 💙💚<br><br>Se bater saudade, se quiser mandar ideias de vídeo, conversar ou só desabafar, pode me chamar — eu tô sempre bem pertinho de você. 😘</p>
+            <div class="whatsapp-buttons">
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX!" target="_blank" class="btn-zap btn-dourado">💬 Falar com a Rayssa ❤️</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- BOTÕES FLUTUANTES (SUBIR E DESCER) -->
+    <div class="botoes-flutuantes">
+        <button id="btnTopo" onclick="voltarAoTopo()">⬆</button>
+        <button id="btnFim" onclick="irAoFim()">⬇</button>
+    </div>
+
+    <!-- MODAL DE FOTO -->
+    <div id="modalFoto" class="image-modal" onclick="fecharFotoGrande()">
+        <img id="imgModal" src="" alt="Imagem ampliada">
+        <button class="close-modal">Fechar</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
