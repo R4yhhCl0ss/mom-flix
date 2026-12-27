@@ -10,7 +10,7 @@ const VIDEOS = [
 
 // Surpresas do Easter Egg
 const EASTER_EGGS = [
-    { img: "dev.png", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
+    { img: "SuporteOficial.png", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
     { img: "capa.jpg", texto: "Nosso cantinho favorito continua crescendo. Te amo demais, Felipe! ♾️" },
     { img: "sinais.png", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" }
 ];
