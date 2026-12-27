@@ -110,5 +110,21 @@
   "description": "Entre abraços que acalmam, sorrisos fáceis e a promessa de ficar, cada momento contigo continua a ser o meu lugar favorito.",
   "image": "capa.jpg",
   "url": "14.mp4"
+},
+{
+  "id": "ep15",
+  "type": "video",
+  "title": "Com todas as letras ❤️",
+  "description": "De todos os jeitos e em todos os momentos, amar-te continua a ser o capítulo mais bonito da nossa história.",
+  "image": "capa.jpg",
+  "url": "15.mp4"
+},
+{
+  "id": "ep16",
+  "type": "video",
+  "title": "O teu nome é amor 🤍",
+  "description": "Entre o caos e a calma, o amor não precisa de definições longas: basta ser escolha, cuidado e o teu nome.",
+  "image": "capa.jpg",
+  "url": "16.mp4"
 }
 ]
