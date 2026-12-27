@@ -20,6 +20,26 @@ body {
   flex-direction: column;
   gap: 10px;
   margin-bottom: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #07222b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.brand h1 span {
+  color: #29b6f6;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: #cde8ee;
+  font-size: 0.98rem;
+  font-weight: 500;
 }
 
 .hero {
@@ -41,45 +61,7 @@ body {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88));
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 1;
-  padding: 18px;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.hero-title h2 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.1;
-  color: #ffffff;
-}
-
-.hero-subtitle {
-  margin: 6px 0 0;
-  font-size: 0.98rem;
-  color: #d9f3f8;
-  font-weight: 500;
-}
-
-.brand h1 {
-  margin: 0;
-  font-size: 2rem;
-}
-
-.brand h1 span {
-  color: #29b6f6;
-}
-
-.tagline {
-  margin: 4px 0 0;
-  color: #cde8ee;
+  background: linear-gradient(180deg, rgba(3, 21, 27, 0.08), rgba(3, 21, 27, 0.45));
 }
 
 .tabs {
@@ -373,6 +355,7 @@ footer {
   background: #071f27;
   border-radius: 16px;
   padding: 14px;
+  overflow: hidden;
 }
 
 .player-top {
@@ -396,6 +379,7 @@ footer {
   max-height: 75vh;
   object-fit: contain;
   border-radius: 10px;
+  transition: transform 0.2s ease;
 }
 
 .player-box img.is-zoomed {
