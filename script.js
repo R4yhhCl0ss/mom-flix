@@ -1,11 +1,18 @@
-// Ajuste a data de início do relacionamento (AAAA, MÊS-1, DIA)
-const DATA_INICIO = new Date(2025, 0, 1, 0, 0, 0);
+// Data de início do relacionamento: 22/09/2025 (AAAA, MÊS-1, DIA)
+const DATA_INICIO = new Date(2025, 8, 22, 0, 0, 0);
 
 // Lista de vídeos (troque pelos seus arquivos reais ou carregue do videos.json)
 const VIDEOS = [
     { id: "v1", titulo: "Capítulo 01", descricao: "Nosso começo", arquivo: "01.mp4", recente: true },
     { id: "v2", titulo: "Capítulo 02", descricao: "Momentos especiais", arquivo: "02.mp4", recente: true },
     { id: "v3", titulo: "Capítulo 03", descricao: "Sempre juntos", arquivo: "03.mp4", recente: false }
+];
+
+// Surpresas do Easter Egg
+const EASTER_EGGS = [
+    { img: "dev.png", texto: "Aviso oficial da Rayssa: você tem direito a um abraço bem apertado hoje. 💙💚" },
+    { img: "capa.jpg", texto: "Nosso cantinho favorito continua crescendo. Te amo demais, Felipe! ♾️" },
+    { img: "sinais.png", texto: "Se bater saudade de novo, o MOMOFLIX tá sempre aqui — e eu também. 😘" }
 ];
 
 let favoritos = JSON.parse(localStorage.getItem("momoflix_favoritos") || "[]");
@@ -101,23 +108,41 @@ function verificarEnter(event) {
     if (event.key === "Enter") filtrarVideos();
 }
 
+function calcularAnosMesesDias(inicio, fim) {
+    if (fim <= inicio) return { anos: 0, meses: 0, dias: 0 };
+
+    let anos = fim.getFullYear() - inicio.getFullYear();
+    let meses = fim.getMonth() - inicio.getMonth();
+    let dias = fim.getDate() - inicio.getDate();
+
+    if (dias < 0) {
+        const ultimoDiaMesAnterior = new Date(fim.getFullYear(), fim.getMonth(), 0).getDate();
+        dias += ultimoDiaMesAnterior;
+        meses -= 1;
+    }
+
+    if (meses < 0) {
+        meses += 12;
+        anos -= 1;
+    }
+
+    return {
+        anos: Math.max(0, anos),
+        meses: Math.max(0, meses),
+        dias: Math.max(0, dias)
+    };
+}
+
 function atualizarCronometro() {
     const el = document.getElementById("contador-tempo");
     if (!el) return;
 
-    const agora = new Date();
-    const diff = Math.max(0, agora - DATA_INICIO);
-
-    const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutos = Math.floor((diff / (1000 * 60)) % 60);
-    const segundos = Math.floor((diff / 1000) % 60);
+    const { anos, meses, dias } = calcularAnosMesesDias(DATA_INICIO, new Date());
 
     el.innerHTML = `
-        <div class="tempo-box"><strong>${dias}</strong><span>Dias</span></div>
-        <div class="tempo-box"><strong>${horas}</strong><span>Horas</span></div>
-        <div class="tempo-box"><strong>${minutos}</strong><span>Min</span></div>
-        <div class="tempo-box"><strong>${segundos}</strong><span>Seg</span></div>
+        <div class="tempo-box"><strong>${anos}</strong><span>${anos === 1 ? "Ano" : "Anos"}</span></div>
+        <div class="tempo-box"><strong>${meses}</strong><span>${meses === 1 ? "Mês" : "Meses"}</span></div>
+        <div class="tempo-box"><strong>${dias}</strong><span>${dias === 1 ? "Dia" : "Dias"}</span></div>
     `;
 }
 
@@ -142,6 +167,29 @@ function fecharFotoGrande() {
     if (modal) modal.classList.remove("aberto");
 }
 
+function sortearEasterEgg() {
+    const item = EASTER_EGGS[Math.floor(Math.random() * EASTER_EGGS.length)];
+    const img = document.getElementById("imgEasterEgg");
+    const texto = document.getElementById("textoEasterEgg");
+    if (img) img.src = item.img;
+    if (texto) texto.textContent = item.texto;
+}
+
+function abrirEasterEgg() {
+    sortearEasterEgg();
+    const modal = document.getElementById("modalEasterEgg");
+    if (modal) modal.classList.add("aberto");
+}
+
+function fecharEasterEgg() {
+    const modal = document.getElementById("modalEasterEgg");
+    if (modal) modal.classList.remove("aberto");
+}
+
+function fecharEasterEggFora(event) {
+    if (event.target.id === "modalEasterEgg") fecharEasterEgg();
+}
+
 renderizarVideos();
 atualizarCronometro();
-setInterval(atualizarCronometro, 1000);
+setInterval(atualizarCronometro, 60000);
