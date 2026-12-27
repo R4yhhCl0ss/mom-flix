@@ -52,4 +52,84 @@
         <button class="tab-btn" onclick="mudarAba('suporte', this)">
             <span class="tab-icon">🎧</span>
             SUPORTE
-            <span class="tab-sub">
+            <span class="tab-sub">Fale com a Rayssa</span>
+        </button>
+    </div>
+
+    <!-- ABA 1: VÍDEOS -->
+    <div id="aba-videos" class="tab-content active">
+
+        <!-- BARRA DE PESQUISA -->
+        <div class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="inputBusca" placeholder="Pesquisar capítulos ou momentos..." onkeyup="filtrarVideos()" onkeydown="verificarEnter(event)">
+            </div>
+        </div>
+
+        <!-- ⏳ TEMPO DE NAMORO -->
+        <section class="cronometro-section">
+            <div class="cronometro-card">
+                <h2>⏳ Tempo de Rayssa &amp; Felipe ♾️</h2>
+                <div id="contador-tempo" class="contador-grid"></div>
+            </div>
+        </section>
+
+        <!-- TOPO 2 (IMAGEM SINAIS) -->
+        <div class="separador-mundos">
+            <img src="sinais.png" alt="Símbolos dos Mundos" class="topo-banner-sinais">
+        </div>
+
+        <!-- FEED DE VÍDEOS -->
+        <div id="feed-container"></div>
+    </div>
+
+    <!-- ABA 2: RECENTES -->
+    <div id="aba-recentes" class="tab-content">
+        <div id="recent-container"></div>
+    </div>
+
+    <!-- ABA 3: FAVORITOS -->
+    <div id="aba-favoritos" class="tab-content">
+        <div id="favoritos-container"></div>
+    </div>
+
+    <!-- ABA 4: SUPORTE -->
+    <div id="aba-suporte" class="tab-content">
+        <section class="dev-section">
+            <img src="SuporteOficial.png" alt="Rayssa" class="dev-avatar" onclick="abrirFotoGrande(this.src)">
+            <p>Oi, meu amor, aqui é a Rayssa, espero que esteja gostando do MOMOFLIX. Fico muito feliz de saber que você está curtindo, eu te amo 💙💚<br><br>Se bater saudade, se quiser mandar ideias de vídeo, conversar ou só desabafar, pode me chamar — eu tô sempre bem pertinho de você. 😘</p>
+            <div class="whatsapp-buttons">
+                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX!" target="_blank" class="btn-zap btn-dourado">💬 Falar com a Rayssa ❤️</a>
+            </div>
+            <div class="easter-egg-trigger" onclick="abrirEasterEgg()">SERÁ QUE SE TOCAR AQUI ACONTECE ALGO? 🫪🤔</div>
+        </section>
+    </div>
+
+    <!-- BOTÕES FLUTUANTES (SUBIR E DESCER) -->
+    <div class="botoes-flutuantes">
+        <button id="btnTopo" onclick="voltarAoTopo()">⬆</button>
+        <button id="btnFim" onclick="irAoFim()">⬇</button>
+    </div>
+
+    <!-- MODAL DE FOTO -->
+    <div id="modalFoto" class="image-modal" onclick="fecharFotoGrande()">
+        <img id="imgModal" src="" alt="Imagem ampliada">
+        <button class="close-modal">Fechar</button>
+    </div>
+
+    <!-- MODAL EASTER EGG -->
+    <div id="modalEasterEgg" class="easter-egg-modal" onclick="fecharEasterEggFora(event)">
+        <div class="easter-egg-content" onclick="event.stopPropagation()">
+            <img id="imgEasterEgg" src="" alt="Surpresa Secreta" onclick="abrirFotoGrande(this.src)" style="cursor: pointer;" title="Clique para ampliar">
+            <div id="textoEasterEgg" class="easter-egg-text">Carregando surpresa...</div>
+            <div class="easter-egg-buttons">
+                <button class="btn-easter btn-dourado" onclick="sortearEasterEgg()">✨ Outra Surpresa</button>
+                <button class="btn-easter btn-fechar" onclick="fecharEasterEgg()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
