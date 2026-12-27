@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MOMOFLIX </title>
+    <title>MOMOFLIX ❤️</title>
 
     <!-- ÍCONE DO APLICATIVO (IPHONE E ANDROID) -->
     <link rel="icon" type="image/png" href="icone.png">
@@ -68,52 +67,13 @@
             </div>
         </div>
 
-        <!-- ⏳ CRONÔMETRO DE NAMORO -->
+        <!-- ⏳ TEMPO DE NAMORO -->
         <section class="cronometro-section">
             <div class="cronometro-card">
                 <h2>⏳ Tempo de Rayssa &amp; Felipe ♾️</h2>
                 <div id="contador-tempo" class="contador-grid"></div>
             </div>
         </section>
-
-        <!-- CARDS DE INTERAÇÃO (WHATSAPP) -->
-        <div class="top-action-bar">
-            <p class="action-title">💙💚 Deixe sua mensagem direto por aqui:</p>
-            <div class="action-cards-grid">
-                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20sugerir%20uma%20melhoria%20em%20%3A%20" target="_blank" class="action-card pink-border">
-                    <span class="card-icon">💡</span>
-                    <div class="card-text">
-                        <h3>Sugestão</h3>
-                        <p>Ajude a melhorar</p>
-                    </div>
-                    <span class="arrow">›</span>
-                </a>
-                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20reclamar%20sobre%20%3A%20" target="_blank" class="action-card green-border">
-                    <span class="card-icon">⚠️</span>
-                    <div class="card-text">
-                        <h3>Reclamação</h3>
-                        <p>Algo não está certo?</p>
-                    </div>
-                    <span class="arrow">›</span>
-                </a>
-                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20e%20gostaria%20de%20elogiar%20sobre%20%3A%20" target="_blank" class="action-card pink-border">
-                    <span class="card-icon">❤️</span>
-                    <div class="card-text">
-                        <h3>Elogio</h3>
-                        <p>Isso me motiva</p>
-                    </div>
-                    <span class="arrow">›</span>
-                </a>
-                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX%20passando%20para%20deixar%20um%20feedback!" target="_blank" class="action-card green-border">
-                    <span class="card-icon">💬</span>
-                    <div class="card-text">
-                        <h3>Feedback</h3>
-                        <p>Conte sua experiência</p>
-                    </div>
-                    <span class="arrow">›</span>
-                </a>
-            </div>
-        </div>
 
         <!-- TOPO 2 (IMAGEM SINAIS) -->
         <div class="separador-mundos">
@@ -142,6 +102,7 @@
             <div class="whatsapp-buttons">
                 <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX!" target="_blank" class="btn-zap btn-dourado">💬 Falar com a Rayssa ❤️</a>
             </div>
+            <div class="easter-egg-trigger" onclick="abrirEasterEgg()">SERÁ QUE SE TOCAR AQUI ACONTECE ALGO? 🫪🤔</div>
         </section>
     </div>
 
@@ -155,6 +116,18 @@
     <div id="modalFoto" class="image-modal" onclick="fecharFotoGrande()">
         <img id="imgModal" src="" alt="Imagem ampliada">
         <button class="close-modal">Fechar</button>
+    </div>
+
+    <!-- MODAL EASTER EGG -->
+    <div id="modalEasterEgg" class="easter-egg-modal" onclick="fecharEasterEggFora(event)">
+        <div class="easter-egg-content" onclick="event.stopPropagation()">
+            <img id="imgEasterEgg" src="" alt="Surpresa Secreta" onclick="abrirFotoGrande(this.src)" style="cursor: pointer;" title="Clique para ampliar">
+            <div id="textoEasterEgg" class="easter-egg-text">Carregando surpresa...</div>
+            <div class="easter-egg-buttons">
+                <button class="btn-easter btn-dourado" onclick="sortearEasterEgg()">✨ Outra Surpresa</button>
+                <button class="btn-easter btn-fechar" onclick="fecharEasterEgg()">Fechar</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
