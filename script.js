@@ -23,8 +23,54 @@ let EASTER_EGGS = [
 ];
 
 let favoritos = JSON.parse(localStorage.getItem("momoflix_favoritos") || "[]");
+let videoAtivo = null;
+let bloqueioEventoVideo = false;
+
+function pausarTodosExceto(videoAtual) {
+    bloqueioEventoVideo = true;
+    document.querySelectorAll("video").forEach(v => {
+        if (v !== videoAtual && !v.paused) {
+            v.pause();
+        }
+    });
+    bloqueioEventoVideo = false;
+}
+
+function configurarVideos() {
+    document.querySelectorAll("video").forEach(video => {
+        video.loop = true;
+        video.setAttribute("loop", "");
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+
+        if (video.dataset.momoPlayerReady === "1") return;
+        video.dataset.momoPlayerReady = "1";
+
+        video.addEventListener("play", () => {
+            if (bloqueioEventoVideo) return;
+            pausarTodosExceto(video);
+            videoAtivo = video;
+        });
+
+        video.addEventListener("pause", () => {
+            if (bloqueioEventoVideo) return;
+            if (videoAtivo === video && video.paused) {
+                videoAtivo = null;
+            }
+        });
+
+        // Garantia extra de looping infinito em WebViews/tablets
+        video.addEventListener("ended", () => {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+        });
+    });
+}
 
 function mudarAba(nomeAba, botao) {
+    pausarTodosExceto(null);
+    videoAtivo = null;
+
     document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
     document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
 
@@ -46,7 +92,7 @@ function criarCardVideo(video, idx = 0) {
     const card = document.createElement("div");
     card.className = "video-card";
     card.innerHTML = `
-        <video src="${arquivo}" controls preload="metadata"></video>
+        <video src="${arquivo}" controls preload="metadata" loop playsinline></video>
         <div class="video-info">
             <div>
                 <h3>${titulo}</h3>
@@ -68,6 +114,7 @@ function renderizarVideos(lista = VIDEOS) {
         return;
     }
     lista.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
+    configurarVideos();
 }
 
 function renderizarRecentes() {
@@ -80,6 +127,7 @@ function renderizarRecentes() {
         return;
     }
     lista.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
+    configurarVideos();
 }
 
 function renderizarFavoritos() {
@@ -91,6 +139,7 @@ function renderizarFavoritos() {
         return;
     }
     favs.forEach((v, i) => container.appendChild(criarCardVideo(v, i)));
+    configurarVideos();
 }
 
 function toggleFavorito(id) {
