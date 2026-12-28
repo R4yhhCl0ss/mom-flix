@@ -145,11 +145,19 @@
   "url": "18.mp4"
 },
 {
-    "id": "ep19",
+   "id": "ep19",
     "type": "video",
     "title": "✨O amor que eu escolhi✨",
-    "description": "Um print de casal salvo com carinho embalado por uma narração intensa sobre entrega, abrigo e paz — do jeitinho que eu sinto quando o assunto é você.",
+    "description": "Ouve isso e lembra que, quando o assunto é fogo, paz e tudo o que eu mais quero na vida, a minha resposta vai ser sempre você.",
     "image": "capa.jpg",
     "url": "19.mp4"
+},
+{
+    "id": "ep20",
+    "type": "video",
+    "title": "✨Vire a tela, plsss✨",
+    "description": "Aperta o play, e veja o recadinho que deixei para você. Lembre-se: sempre estarei aqui por você.",
+    "image": "capa.jpg",
+    "url": "20.mp4"
 }
 ]
