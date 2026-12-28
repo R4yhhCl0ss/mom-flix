@@ -6,12 +6,12 @@
   <title>MOMOFLIX</title> <!-- Título na aba do navegador -->
   <meta name="theme-color" content="#03151b" /> <!-- Cor da barra superior do PWA -->
   <link rel="manifest" href="manifest.webmanifest" /> <!-- Manifesto de instalação do PWA -->
-  <link rel="stylesheet" href="style.css?v=436" /> <!-- Carrega o CSS na versão v=436 -->
+  <link rel="stylesheet" href="style.css?v=440" /> <!-- Carrega o CSS na versão v=440 -->
 </head>
 <body> <!-- Conteúdo visível -->
   <div class="page"> <!-- Contêiner central da página -->
     <header class="hero" role="button" tabindex="0" aria-label="Abrir capa do MOMOFLIX"> <!-- Banner de capa clicável -->
-      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=436" alt="Capa do MOMOFLIX" /> <!-- Foto de fundo da capa -->
+      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=440" alt="Capa do MOMOFLIX" /> <!-- Foto de fundo da capa -->
       <div class="hero-overlay"></div> <!-- Camada escura para contraste do texto -->
       <div class="hero-inner"> <!-- Conteúdo sobre a capa -->
         <div class="top-actions"> <!-- Ações no canto superior direito -->
@@ -46,7 +46,7 @@
       <h2>Suporte 💚</h2> <!-- Título do suporte -->
       <div class="support-card"> <!-- Cartão do suporte -->
         <div class="support-avatar-wrap"> <!-- Centralizador do avatar -->
-          <img id="supportPhoto" class="support-photo" src="SuporteOficial.jpg?v=436" alt="Seu amô • Suporte" /> <!-- Foto oficial do suporte -->
+          <img id="supportPhoto" class="support-photo" src="SuporteOficial.jpg?v=440" alt="Seu amô • Suporte" /> <!-- Foto oficial do suporte -->
         </div>
         <span class="support-badge">SEU AMÔ • SUPORTE</span> <!-- Selo -->
         <p>Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p> <!-- Mensagem -->
@@ -68,20 +68,20 @@
           </div>
         </div>
 
-        <a class="whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Conversar no WhatsApp</a> <!-- Link WhatsApp -->
+        <a class="whatsapp-btn" href="https://wa.me/5551996381984" target="_blank" rel="noopener noreferrer">Conversar no WhatsApp</a> <!-- Link WhatsApp -->
       </div>
     </section>
 
     <footer>MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE</footer> <!-- Rodapé -->
   </div>
 
-  <div class="nav-arrows" aria-hidden="true"> <!-- Setas fixas de rolagem -->
-    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button> <!-- Topo -->
-    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">↓</button> <!-- Base -->
+  <div class="nav-arrows" aria-label="Rolagem da página"> <!-- Setas fixas de rolagem -->
+    <button type="button" class="nav-arrow" data-scroll="up" aria-label="Ir para o topo">↑</button> <!-- Topo -->
+    <button type="button" class="nav-arrow" data-scroll="down" aria-label="Ir para o fim">↓</button> <!-- Base -->
   </div>
 
   <div id="playerModal" class="player-modal" hidden> <!-- Fundo escuro do modal -->
-    <div class="player-box" role="dialog" aria-modal="true" aria-labelledby="playerTitle"> <!-- Caixa do modal (sem is-poster-modal fixo) -->
+    <div class="player-box" role="dialog" aria-modal="true" aria-labelledby="playerTitle"> <!-- Caixa do modal -->
       <div class="player-top"> <!-- Cabeçalho do modal -->
         <span id="playerTitle">Visualização</span> <!-- Título do modal -->
         <button id="closePlayerBtn" type="button" class="player-close" aria-label="Fechar">✕</button> <!-- Botão fechar -->
@@ -96,6 +96,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=436"></script> <!-- Carrega o JS na versão v=436 -->
+  <script src="script.js?v=440"></script> <!-- Carrega o JS na versão v=440 -->
 </body>
 </html>
