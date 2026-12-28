@@ -1,14 +1,14 @@
 /* ============================================================================
-   MOMÔFLIX — script.js (v=437)
+   MOMÔFLIX — script.js (v=438)
    Guia rápido pra manter o PWA sem dor de cabeça:
    - Episódios e fotos vêm de: videos.json
    - Cartas secretas (Easter Egg) vêm de: surprises.json
    - Foto oficial do avatar no Suporte: SuporteOficial.jpg
    - Se mexer em arquivo no GitHub Pages e o celular mostrar versão velha,
-     suba o número do CACHE_VERSION (ex.: "v=438").
+     suba o número do CACHE_VERSION (ex.: "v=439").
    ============================================================================ */
 
-const CACHE_VERSION = "v=437"; // DICA: Suba esse número quando atualizar arquivos no GitHub.
+const CACHE_VERSION = "v=438"; // DICA: Suba esse número quando atualizar arquivos no GitHub.
 const SUPPORT_PHOTO_SRC = "SuporteOficial.jpg"; // DICA: Nome exato da foto do avatar no Suporte.
 
 // DICA: Só entra em cena se o videos.json falhar ou estiver vazio.
@@ -24,7 +24,7 @@ const SURPRISE_FALLBACK = [
   { image: "Egg02.jpg", text: "👑 Carta Lendária #2: “Você e eu... para sempre.” 💙💚" },
   { image: "Egg03.jpg", text: "👑 Carta Lendária #3: Conexão Eterna ativada. 💙💚" },
   { image: "Egg04.jpg", text: "👑 Carta Lendária #4: “Pra sempre.” 💙💚" },
-  { image: "epEgg05.jpg", text: "O meu lugar favorito é bem ao teu lado. 💙💚" }
+  { image: "Egg05.jpg", text: "O meu lugar favorito é bem ao teu lado. 💙💚" }
 ];
 
 const STORAGE_KEYS = {
@@ -63,128 +63,6 @@ const surprisePhoto = document.getElementById("surprisePhoto");
 const surpriseMessage = document.getElementById("surpriseMessage");
 const nextSurpriseBtn = document.getElementById("nextSurpriseBtn");
 const closeSurpriseBtn = document.getElementById("closeSurpriseBtn");
-
-// Seção criada no fim da página para abrir imagens grandes rolando para baixo (sem modal em cima).
-let bottomShowcase = document.getElementById("bottomShowcase");
-let bottomShowcaseTitle = null;
-let bottomShowcasePhoto = null;
-let bottomShowcaseCaption = null;
-let bottomShowcaseEggActions = null;
-let bottomShowcaseNextBtn = null;
-let bottomShowcaseCloseBtn = null;
-
-function ensureBottomShowcase() {
-  if (bottomShowcase) return;
-  const page = document.querySelector(".page") || document.body;
-  const footer = document.querySelector("footer");
-
-  bottomShowcase = document.createElement("section");
-  bottomShowcase.id = "bottomShowcase";
-  bottomShowcase.className = "bottom-showcase";
-  bottomShowcase.hidden = true;
-  bottomShowcase.style.cssText = [
-    "margin-top: 20px",
-    "padding: 16px",
-    "border-radius: 18px",
-    "background: #07222b",
-    "border: 1px solid rgba(52, 211, 153, 0.35)",
-    "text-align: center"
-  ].join(";");
-
-  bottomShowcase.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
-      <h3 id="bottomShowcaseTitle" style="margin:0;font-size:1rem;color:#e9f6f8;">Visualização</h3>
-      <button id="bottomShowcaseCloseBtn" type="button" class="surprise-close" style="width:auto;padding:8px 14px;">Fechar</button>
-    </div>
-    <img id="bottomShowcasePhoto" alt="Imagem ampliada" style="display:block;width:100%;max-height:78vh;object-fit:contain;border-radius:14px;background:#03151b;margin:0 auto;" />
-    <p id="bottomShowcaseCaption" class="modal-caption" style="margin-top:12px;" hidden></p>
-    <div id="bottomShowcaseEggActions" class="modal-egg-actions" style="margin-top:12px;" hidden>
-      <button id="bottomShowcaseNextBtn" type="button" class="surprise-next">✨ Outra Surpresa</button>
-      <button id="bottomShowcaseEggCloseBtn" type="button" class="surprise-close">Fechar</button>
-    </div>
-  `;
-
-  if (footer && footer.parentNode === page) {
-    page.insertBefore(bottomShowcase, footer);
-  } else {
-    page.appendChild(bottomShowcase);
-  }
-
-  bottomShowcaseTitle = document.getElementById("bottomShowcaseTitle");
-  bottomShowcasePhoto = document.getElementById("bottomShowcasePhoto");
-  bottomShowcaseCaption = document.getElementById("bottomShowcaseCaption");
-  bottomShowcaseEggActions = document.getElementById("bottomShowcaseEggActions");
-  bottomShowcaseNextBtn = document.getElementById("bottomShowcaseNextBtn");
-  bottomShowcaseCloseBtn = document.getElementById("bottomShowcaseCloseBtn");
-  const eggCloseBtn = document.getElementById("bottomShowcaseEggCloseBtn");
-
-  bottomShowcaseCloseBtn?.addEventListener("click", closeBottomShowcase);
-  eggCloseBtn?.addEventListener("click", closeBottomShowcase);
-  bottomShowcaseNextBtn?.addEventListener("click", () => {
-    if (currentTab === "support") triggerEasterEgg();
-  });
-}
-
-function closeBottomShowcase() {
-  if (!bottomShowcase) return;
-  const wasEgg = Boolean(bottomShowcase.dataset.isEgg === "true");
-  bottomShowcase.hidden = true;
-  bottomShowcase.dataset.isEgg = "false";
-
-  if (wasEgg && currentTab === "support" && activeEggState?.src && surpriseBox && surprisePhoto) {
-    surpriseBox.hidden = false;
-    surpriseBtn?.setAttribute("aria-expanded", "true");
-    if (surpriseMessage) {
-      surpriseMessage.textContent = "";
-      surpriseMessage.hidden = true;
-    }
-    loadImageWithFallback(
-      surprisePhoto,
-      activeEggState.src,
-      () => { surprisePhoto.hidden = false; },
-      () => { surprisePhoto.hidden = true; }
-    );
-  }
-}
-
-function openAtBottom(src, title, caption = "", isEasterEgg = false) {
-  ensureBottomShowcase();
-  if (!bottomShowcase || !bottomShowcasePhoto) return;
-
-  bottomShowcase.dataset.isEgg = isEasterEgg ? "true" : "false";
-  if (bottomShowcaseTitle) bottomShowcaseTitle.textContent = title || "Visualização";
-
-  if (bottomShowcaseCaption) {
-    bottomShowcaseCaption.textContent = caption || "";
-    bottomShowcaseCaption.hidden = !caption;
-  }
-
-  if (bottomShowcaseEggActions) {
-    bottomShowcaseEggActions.hidden = !isEasterEgg;
-    bottomShowcaseEggActions.style.display = isEasterEgg ? "grid" : "none";
-  }
-
-  bottomShowcase.hidden = false;
-
-  if (!src) {
-    bottomShowcasePhoto.hidden = true;
-  } else {
-    loadImageWithFallback(
-      bottomShowcasePhoto,
-      src,
-      () => { bottomShowcasePhoto.hidden = false; },
-      () => {
-        bottomShowcasePhoto.hidden = true;
-        if (bottomShowcaseCaption) {
-          bottomShowcaseCaption.textContent = `${caption || title || "Imagem"}\n[Não achei a imagem: ${src}]`;
-          bottomShowcaseCaption.hidden = false;
-        }
-      }
-    );
-  }
-
-  bottomShowcase.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 function readStorageArray(key) {
   try {
@@ -254,6 +132,28 @@ function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
   tryNext();
 }
 
+// DICA: Dá zoom na própria imagem onde ela está (sem rolar até embaixo). Clicar de novo tira o zoom.
+function toggleImageZoom(imgEl, scale = 1.65) {
+  if (!imgEl) return;
+  const zoomed = imgEl.dataset.zoomed === "true";
+  if (zoomed) {
+    imgEl.dataset.zoomed = "false";
+    imgEl.classList.remove("is-zoomed");
+    imgEl.style.transform = "";
+    imgEl.style.transformOrigin = "";
+    imgEl.style.zIndex = "";
+    imgEl.style.position = "";
+  } else {
+    imgEl.dataset.zoomed = "true";
+    imgEl.classList.add("is-zoomed");
+    imgEl.style.position = "relative";
+    imgEl.style.zIndex = "20";
+    imgEl.style.transition = "transform 0.2s ease";
+    imgEl.style.transformOrigin = "center center";
+    imgEl.style.transform = `scale(${scale})`;
+  }
+}
+
 function stopActiveVideo(resetTime = true) {
   if (!activeInlineVideo) return;
   try {
@@ -267,7 +167,7 @@ function toggleInlineVideo(card, item, safeId) {
   let playerWrap = card.querySelector(".inline-player-wrap");
   const existingVideo = card.querySelector("video.inline-video");
 
-  // Se o mesmo vídeo já está aberto, alterna pausar/tocar sem perder o loop.
+  // Se o mesmo vídeo já está aberto, alterna pausar/tocar mantendo o loop.
   if (existingVideo && playerWrap && !playerWrap.hidden) {
     if (existingVideo.paused) {
       stopActiveVideo(true);
@@ -313,6 +213,35 @@ function toggleInlineVideo(card, item, safeId) {
   card.classList.add("is-expanded");
   activeInlineVideo = videoEl;
   videoEl.play().catch(() => {});
+
+  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== safeId);
+  recent.unshift(safeId);
+  writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
+}
+
+function toggleInlinePhoto(card, item, safeId) {
+  let photoWrap = card.querySelector(".inline-photo-wrap");
+
+  if (!photoWrap) {
+    photoWrap = document.createElement("div");
+    photoWrap.className = "inline-photo-wrap";
+    photoWrap.style.cssText = "width:100%;margin-top:10px;text-align:center;";
+    photoWrap.innerHTML = `
+      <img class="inline-photo" alt="${item.title || "Foto"}" style="display:block;width:100%;max-height:70vh;object-fit:contain;margin:0 auto;border-radius:14px;background:#03151b;cursor:zoom-in;" />
+      <p class="inline-caption" style="margin:10px 0 0;color:#cde8ee;font-size:0.95rem;text-align:center;">${item.description || "Momento especial do MOMÔFLIX."}</p>
+    `;
+    const imgEl = photoWrap.querySelector("img.inline-photo");
+    loadImageWithFallback(imgEl, item.src || item.thumb, () => {}, () => {});
+    imgEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleImageZoom(imgEl, 1.65);
+    });
+    card.appendChild(photoWrap);
+    card.classList.add("is-expanded");
+  } else {
+    const imgEl = photoWrap.querySelector("img.inline-photo");
+    toggleImageZoom(imgEl, 1.65);
+  }
 
   const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== safeId);
   recent.unshift(safeId);
@@ -394,7 +323,7 @@ function renderMediaList() {
     const thumbSrc = withVersion(item.thumb || "capa.jpg");
 
     card.innerHTML = `
-      <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}">
+      <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}" style="cursor:zoom-in;">
       <div class="media-info">
         <span class="kind">${item.kind || "EPISÓDIO"}</span>
         <h3>${item.title || "Sem título"}</h3>
@@ -408,12 +337,18 @@ function renderMediaList() {
       <button type="button" class="play" aria-label="Reproduzir">▶</button>
     `;
 
+    const thumbImg = card.querySelector("img.thumb");
+    thumbImg?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleImageZoom(thumbImg, 2.2);
+    });
+
     card.addEventListener("click", (ev) => {
-      if (ev.target.closest(".inline-player-wrap")) return;
+      if (ev.target.closest(".inline-player-wrap") || ev.target.closest(".inline-photo-wrap")) return;
       if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
         ev.stopPropagation();
         if (item.type === "photo") {
-          openAtBottom(item.src || item.thumb, item.title, item.description || "", false);
+          toggleInlinePhoto(card, item, safeId);
         } else {
           toggleInlineVideo(card, item, safeId);
         }
@@ -484,22 +419,27 @@ function triggerEasterEgg() {
     surpriseBox.hidden = false;
     surpriseBtn?.setAttribute("aria-expanded", "true");
   }
+
+  if (surprisePhoto) {
+    surprisePhoto.dataset.zoomed = "false";
+    surprisePhoto.style.transform = "";
+    if (imgSrc) {
+      loadImageWithFallback(
+        surprisePhoto,
+        imgSrc,
+        () => { surprisePhoto.hidden = false; },
+        () => { surprisePhoto.hidden = true; }
+      );
+    } else {
+      surprisePhoto.hidden = true;
+      surprisePhoto.removeAttribute("src");
+    }
+  }
+
   if (surpriseMessage) {
-    surpriseMessage.textContent = "";
-    surpriseMessage.hidden = true;
+    surpriseMessage.textContent = message;
+    surpriseMessage.hidden = !message;
   }
-
-  if (imgSrc && surprisePhoto) {
-    loadImageWithFallback(
-      surprisePhoto,
-      imgSrc,
-      () => { surprisePhoto.hidden = false; },
-      () => { surprisePhoto.hidden = true; }
-    );
-  }
-
-  // Abre grande lá embaixo, rolando a tela até lá, com a escrita embaixo.
-  openAtBottom(imgSrc, "Carta Lendária", message, true);
 }
 
 function extractArrayFromJson(data) {
@@ -563,24 +503,28 @@ searchBox.addEventListener("input", (e) => {
   renderMediaList();
 });
 
-if (hero) {
-  hero.addEventListener("click", (e) => {
-    if (e.target.closest(".round-icon")) return;
-    const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
-    openAtBottom(src.split("?")[0], "Capa do MOMÔFLIX", "", false);
+// Capa: clicar dá zoom na própria foto (sem rolar).
+if (hero && heroPhoto) {
+  heroPhoto.style.cursor = "zoom-in";
+  heroPhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleImageZoom(heroPhoto, 1.35);
   });
 }
 
+// Avatar do Suporte: clicar dá zoom na própria foto (sem rolar).
 if (supportPhoto) {
   supportPhoto.src = withVersion(SUPPORT_PHOTO_SRC);
   supportPhoto.dataset.resolvedSrc = SUPPORT_PHOTO_SRC;
   supportPhoto.hidden = false;
-  supportPhoto.addEventListener("click", () => {
-    const resolved = supportPhoto.dataset.resolvedSrc || SUPPORT_PHOTO_SRC;
-    openAtBottom(resolved, "Seu amô • Suporte", "", false);
+  supportPhoto.style.cursor = "zoom-in";
+  supportPhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleImageZoom(supportPhoto, 1.75);
   });
 }
 
+// Botões do Easter Egg (só funcionam no Suporte).
 if (surpriseBtn) surpriseBtn.addEventListener("click", triggerEasterEgg);
 if (nextSurpriseBtn) nextSurpriseBtn.addEventListener("click", triggerEasterEgg);
 
@@ -588,13 +532,23 @@ if (closeSurpriseBtn && surpriseBox) {
   closeSurpriseBtn.addEventListener("click", () => {
     surpriseBox.hidden = true;
     surpriseBtn?.setAttribute("aria-expanded", "false");
+    if (surpriseMessage) {
+      surpriseMessage.textContent = "";
+      surpriseMessage.hidden = true;
+    }
+    if (surprisePhoto) {
+      surprisePhoto.dataset.zoomed = "false";
+      surprisePhoto.style.transform = "";
+    }
   });
 }
 
+// Foto do Easter Egg: clicar dá zoom nela mesma (sem rolar).
 if (surprisePhoto) {
-  surprisePhoto.addEventListener("click", () => {
-    if (currentTab !== "support" || !activeEggState) return;
-    openAtBottom(activeEggState.src, activeEggState.title, activeEggState.caption, true);
+  surprisePhoto.addEventListener("click", (e) => {
+    if (currentTab !== "support") return;
+    e.stopPropagation();
+    toggleImageZoom(surprisePhoto, 1.65);
   });
 }
 
