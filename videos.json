@@ -134,5 +134,14 @@
   "description": "Entre capturas espontâneas, sorrisos a preto e branco e um «te amo» simples, o meu lugar favorito continua a ser onde estiveres.",
   "image": "capa.jpg",
   "url": "17.mp4"
+},
+
+  {
+  "id": "ep18",
+  "type": "video",
+  "title": "✨Nosso cantinho de paz✨",
+  "description": "Um registro bem pertinho de você que resume o carinho, o cuidado e a calmaria que eu sinto quando estamos juntos.",
+  "image": "capa.jpg",
+  "url": "18.mp4"
 }
 ]
