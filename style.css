@@ -1,469 +1,469 @@
-* {
-  box-sizing: border-box;
-}
+* { /* Seletor universal: aplica a regra a todos os elementos da página */
+  box-sizing: border-box; /* Faz padding e borda entrarem na largura/altura total calculada */
+} /* Fecha a regra universal */
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  background: #03151b;
-  color: #e9f6f8;
-}
+body { /* Corpo da página: define o visual base de todo o app */
+  margin: 0; /* Remove a margem padrão do navegador */
+  font-family: system-ui, -apple-system, sans-serif; /* Usa a fonte nativa do sistema operacional */
+  background: #03151b; /* Fundo azul-petróleo bem escuro */
+  color: #e9f6f8; /* Cor padrão dos textos (branco azulado) */
+} /* Fecha body */
 
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 16px;
-}
+.page { /* Contêiner principal da interface */
+  max-width: 960px; /* Limita a largura máxima em telas grandes */
+  margin: 0 auto; /* Centraliza o contêiner horizontalmente */
+  padding: 16px; /* Cria respiro interno nas laterais e bordas */
+} /* Fecha .page */
 
-.hero {
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  min-height: 220px;
-  cursor: pointer;
-}
+.hero { /* Banner de capa no topo */
+  position: relative; /* Serve de referência para elementos posicionados por cima/dentro */
+  border-radius: 18px; /* Arredonda os cantos do banner */
+  overflow: hidden; /* Recorta o que ultrapassar os cantos arredondados */
+  min-height: 220px; /* Garante altura mínima visível */
+  cursor: pointer; /* Mostra cursor de clique */
+} /* Fecha .hero */
 
-.hero-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.hero-photo { /* Foto de fundo da capa */
+  position: absolute; /* Posiciona a imagem solta dentro de .hero */
+  inset: 0; /* Estica para topo, direita, baixo e esquerda (0px) */
+  width: 100%; /* Ocupa 100% da largura */
+  height: 100%; /* Ocupa 100% da altura */
+  object-fit: cover; /* Preenche o espaço sem achatar, cortando excessos */
+} /* Fecha .hero-photo */
 
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88));
-}
+.hero-overlay { /* Camada escura sobre a foto da capa */
+  position: absolute; /* Fica sobreposta ao banner */
+  inset: 0; /* Cobre toda a área da capa */
+  background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88)); /* Degradê para dar contraste ao texto */
+} /* Fecha .hero-overlay */
 
-.hero-inner {
-  position: relative;
-  z-index: 1;
-  padding: 18px;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
+.hero-inner { /* Conteúdo textual e botões da capa */
+  position: relative; /* Mantém acima do fundo e do overlay */
+  z-index: 1; /* Garante prioridade de empilhamento visual */
+  padding: 18px; /* Espaçamento interno */
+  min-height: 220px; /* Mantém a mesma altura mínima da capa */
+  display: flex; /* Ativa layout flexível */
+  flex-direction: column; /* Organiza os filhos em coluna */
+  justify-content: space-between; /* Separa o topo (lupa) da base (título) */
+} /* Fecha .hero-inner */
 
-.top-actions {
-  display: flex;
-  justify-content: flex-end;
-}
+.top-actions { /* Barra de ações no canto superior da capa */
+  display: flex; /* Ativa layout flexível */
+  justify-content: flex-end; /* Alinha o botão à direita */
+} /* Fecha .top-actions */
 
-.round-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(3, 21, 27, 0.65);
-  color: #fff;
-  font-size: 18px;
-  cursor: pointer;
-}
+.round-icon { /* Botão circular da lupa */
+  width: 40px; /* Largura do botão */
+  height: 40px; /* Altura do botão */
+  border-radius: 999px; /* Transforma em círculo */
+  border: 1px solid rgba(255, 255, 255, 0.25); /* Borda branca translúcida */
+  background: rgba(3, 21, 27, 0.65); /* Fundo escuro semitransparente */
+  color: #fff; /* Cor do ícone */
+  font-size: 18px; /* Tamanho do ícone */
+  cursor: pointer; /* Indica interatividade */
+} /* Fecha .round-icon */
 
-.brand h1 {
-  margin: 0;
-  font-size: 2rem;
-}
+.brand h1 { /* Título principal MOMOFLIX */
+  margin: 0; /* Remove margens padrão */
+  font-size: 2rem; /* Tamanho grande de destaque */
+} /* Fecha .brand h1 */
 
-.brand h1 span {
-  color: #29b6f6;
-}
+.brand h1 span { /* Trecho destacado do título */
+  color: #29b6f6; /* Azul claro para contraste */
+} /* Fecha .brand h1 span */
 
-.tagline {
-  margin: 4px 0 0;
-  color: #cde8ee;
-}
+.tagline { /* Subtítulo da dedicatória */
+  margin: 4px 0 0; /* Pequeno espaço acima do texto */
+  color: #cde8ee; /* Azul claro suave */
+} /* Fecha .tagline */
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 14px 0;
-}
+.tabs { /* Barra de navegação por abas */
+  display: flex; /* Coloca as abas em linha */
+  gap: 8px; /* Espaçamento entre abas */
+  overflow-x: auto; /* Permite rolagem horizontal em telas estreitas */
+  margin: 14px 0; /* Margem superior e inferior */
+} /* Fecha .tabs */
 
-.tab {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #08232c;
-  color: #d8eff4;
-  padding: 10px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
+.tab { /* Botão de aba padrão */
+  border: 1px solid rgba(255, 255, 255, 0.14); /* Borda discreta */
+  background: #08232c; /* Fundo azul escuro */
+  color: #d8eff4; /* Texto claro */
+  padding: 10px 14px; /* Área de clique confortável */
+  border-radius: 999px; /* Formato pílula */
+  cursor: pointer; /* Cursor de clique */
+  white-space: nowrap; /* Evita quebra de linha dentro da aba */
+} /* Fecha .tab */
 
-.tab.active {
-  background: #1ea7e1;
-  color: #03151b;
-  font-weight: 700;
-}
+.tab.active { /* Estado ativo da aba selecionada */
+  background: #1ea7e1; /* Azul vibrante */
+  color: #03151b; /* Texto escuro para alto contraste */
+  font-weight: 700; /* Negrito */
+} /* Fecha .tab.active */
 
-.search-box {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #071e26;
-  color: #fff;
-  margin-bottom: 16px;
-}
+.search-box { /* Campo de busca */
+  width: 100%; /* Ocupa toda a largura disponível */
+  padding: 12px 14px; /* Espaçamento interno */
+  border-radius: 12px; /* Cantos arredondados */
+  border: 1px solid rgba(255, 255, 255, 0.16); /* Borda sutil */
+  background: #071e26; /* Fundo escuro */
+  color: #fff; /* Texto digitado em branco */
+  margin-bottom: 16px; /* Espaço antes da lista */
+} /* Fecha .search-box */
 
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
+.section-heading { /* Cabeçalho da lista de episódios/fotos */
+  display: flex; /* Alinha elementos em linha */
+  justify-content: space-between; /* Título à esquerda e contador à direita */
+  align-items: center; /* Centraliza verticalmente */
+  margin-bottom: 12px; /* Espaço abaixo do cabeçalho */
+} /* Fecha .section-heading */
 
-.media-list {
-  display: grid;
-  gap: 12px;
-}
+.media-list { /* Grade de cards de mídia */
+  display: grid; /* Ativa layout em grade */
+  gap: 12px; /* Espaço entre os cards */
+} /* Fecha .media-list */
 
-.media-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #07222b;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 10px;
-  cursor: pointer;
-}
+.media-card { /* Cartão individual de episódio ou foto */
+  display: flex; /* Organiza miniatura, texto e botão em linha */
+  align-items: center; /* Centraliza verticalmente */
+  gap: 12px; /* Espaço entre colunas do card */
+  background: #07222b; /* Fundo escuro */
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Borda sutil */
+  border-radius: 14px; /* Cantos arredondados */
+  padding: 10px; /* Preenchimento interno */
+  cursor: pointer; /* Indica que o card responde ao clique */
+} /* Fecha .media-card */
 
-.thumb {
-  width: 88px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 10px;
-  flex-shrink: 0;
-}
+.thumb { /* Miniatura do card */
+  width: 88px; /* Largura fixa */
+  height: 64px; /* Altura fixa */
+  object-fit: cover; /* Preenche o quadro sem distorcer */
+  border-radius: 10px; /* Cantos arredondados */
+  flex-shrink: 0; /* Impede que a miniatura seja espremida */
+} /* Fecha .thumb */
 
-.media-info {
-  flex: 1;
-  min-width: 0;
-}
+.media-info { /* Coluna de informações do card */
+  flex: 1; /* Ocupa o espaço restante entre thumb e play */
+  min-width: 0; /* Permite truncamento/quebra segura em telas pequenas */
+} /* Fecha .media-info */
 
-.kind {
-  font-size: 0.72rem;
-  color: #5cd6c0;
-  font-weight: 700;
-}
+.kind { /* Etiqueta do tipo de item */
+  font-size: 0.72rem; /* Tamanho compacto */
+  color: #5cd6c0; /* Verde-água */
+  font-weight: 700; /* Negrito */
+} /* Fecha .kind */
 
-.media-info h3 {
-  margin: 2px 0 6px;
-  font-size: 1rem;
-}
+.media-info h3 { /* Título do episódio/foto */
+  margin: 2px 0 6px; /* Espaçamento vertical */
+  font-size: 1rem; /* Tamanho legível */
+} /* Fecha .media-info h3 */
 
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.actions { /* Faixa de botões secundários do card */
+  display: flex; /* Botões em linha */
+  gap: 8px; /* Espaço entre botões */
+  flex-wrap: wrap; /* Permite quebrar linha se faltar espaço */
+} /* Fecha .actions */
 
-.action {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #0b303c;
-  color: #fff;
-  padding: 6px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
+.action { /* Botão de ação do card */
+  border: 1px solid rgba(255, 255, 255, 0.18); /* Borda clara */
+  background: #0b303c; /* Fundo azul escuro */
+  color: #fff; /* Texto branco */
+  padding: 6px 10px; /* Tamanho interno */
+  border-radius: 8px; /* Cantos suaves */
+  cursor: pointer; /* Cursor de clique */
+  font-size: 0.85rem; /* Tamanho reduzido */
+} /* Fecha .action */
 
-.action.like-btn.active {
-  background: #0284c7;
-  border-color: #38bdf8;
-}
+.action.like-btn.active { /* Estado ativo do botão Curtir */
+  background: #0284c7; /* Azul médio */
+  border-color: #38bdf8; /* Borda azul clara */
+} /* Fecha .action.like-btn.active */
 
-.action.fav-btn.active {
-  background: #0f766e;
-  border-color: #34d399;
-}
+.action.fav-btn.active { /* Estado ativo do botão Favoritar */
+  background: #0f766e; /* Verde-azulado */
+  border-color: #34d399; /* Borda verde clara */
+} /* Fecha .action.fav-btn.active */
 
-.expanded-details {
-  display: none;
-  margin-top: 8px;
-  color: #c5e2e8;
-  font-size: 0.9rem;
-}
+.expanded-details { /* Área de detalhes recolhida por padrão */
+  display: none; /* Oculta a descrição inicialmente */
+  margin-top: 8px; /* Espaço acima do texto */
+  color: #c5e2e8; /* Cor clara suave */
+  font-size: 0.9rem; /* Tamanho da descrição */
+} /* Fecha .expanded-details */
 
-.media-card.is-expanded .expanded-details {
-  display: block;
-}
+.media-card.is-expanded .expanded-details { /* Detalhes quando o card é expandido */
+  display: block; /* Exibe a descrição */
+} /* Fecha .media-card.is-expanded .expanded-details */
 
-.play {
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  border: none;
-  background: #22c55e;
-  color: #03151b;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
+.play { /* Botão principal de reproduzir */
+  width: 42px; /* Largura */
+  height: 42px; /* Altura */
+  border-radius: 999px; /* Formato circular */
+  border: none; /* Sem borda */
+  background: #22c55e; /* Verde destaque */
+  color: #03151b; /* Ícone escuro */
+  font-weight: 700; /* Negrito */
+  cursor: pointer; /* Cursor de clique */
+  flex-shrink: 0; /* Mantém tamanho fixo */
+} /* Fecha .play */
 
-.support-card {
-  background: #07222b;
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  border-radius: 18px;
-  padding: 20px;
-  text-align: center;
-}
+.support-card { /* Cartão da aba Suporte */
+  background: #07222b; /* Fundo escuro */
+  border: 1px solid rgba(52, 211, 153, 0.25); /* Borda verde translúcida */
+  border-radius: 18px; /* Cantos arredondados */
+  padding: 20px; /* Espaço interno */
+  text-align: center; /* Centraliza o conteúdo */
+} /* Fecha .support-card */
 
-.support-avatar-wrap {
-  display: flex;
-  justify-content: center;
-}
+.support-avatar-wrap { /* Contêiner do avatar de suporte */
+  display: flex; /* Layout flexível */
+  justify-content: center; /* Centraliza horizontalmente */
+} /* Fecha .support-avatar-wrap */
 
-.support-photo {
-  display: block;
-  width: 124px;
-  height: 124px;
-  border-radius: 999px;
-  object-fit: cover;
-  border: 3px solid #22c55e;
-  box-shadow: 0 0 22px rgba(14, 165, 233, 0.35);
-  background: #082d38;
-  cursor: pointer;
-}
+.support-photo { /* Foto circular do suporte */
+  display: block; /* Evita comportamento inline indesejado */
+  width: 124px; /* Largura */
+  height: 124px; /* Altura */
+  border-radius: 999px; /* Recorte redondo */
+  object-fit: cover; /* Preenche o círculo sem distorcer */
+  border: 3px solid #22c55e; /* Borda verde */
+  box-shadow: 0 0 22px rgba(14, 165, 233, 0.35); /* Brilho azul e verde */
+  background: #082d38; /* Fundo de reserva enquanto carrega */
+  cursor: pointer; /* Permite ampliar ao clicar */
+} /* Fecha .support-photo */
 
-.support-badge {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(34, 197, 94, 0.16);
-  color: #86efac;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
+.support-badge { /* Selo de identificação do suporte */
+  display: inline-block; /* Mantém na linha com padding/margem */
+  margin-top: 10px; /* Espaço acima do selo */
+  padding: 4px 10px; /* Preenchimento interno */
+  border-radius: 999px; /* Formato pílula */
+  background: rgba(34, 197, 94, 0.16); /* Fundo verde suave */
+  color: #86efac; /* Texto verde claro */
+  font-size: 0.78rem; /* Tamanho pequeno */
+  font-weight: 700; /* Negrito */
+} /* Fecha .support-badge */
 
-.surprise-area {
-  width: 100%;
-  margin: 16px 0;
-}
+.surprise-area { /* Bloco que envolve o botão e a caixa do Easter Egg */
+  width: 100%; /* Largura total */
+  margin: 16px 0; /* Margem vertical */
+} /* Fecha .surprise-area */
 
-.gold-egg-btn {
-  background: linear-gradient(135deg, #f5d061, #c69224);
-  color: #1c1202;
-  border: 1px solid rgba(253, 230, 138, 0.65);
-  box-shadow: 0 0 18px rgba(245, 208, 97, 0.28);
-  border-radius: 12px;
-  padding: 12px 18px;
-  font-weight: 800;
-  cursor: pointer;
-}
+.gold-egg-btn { /* Botão dourado do Easter Egg */
+  background: linear-gradient(135deg, #f5d061, #c69224); /* Degradê dourado */
+  color: #1c1202; /* Texto escuro para contraste */
+  border: 1px solid rgba(253, 230, 138, 0.65); /* Borda dourada clara */
+  box-shadow: 0 0 18px rgba(245, 208, 97, 0.28); /* Brilho dourado */
+  border-radius: 12px; /* Cantos arredondados */
+  padding: 12px 18px; /* Espaço interno */
+  font-weight: 800; /* Peso extra negrito */
+  cursor: pointer; /* Cursor de clique */
+} /* Fecha .gold-egg-btn */
 
-.surprise-box {
-  width: 100% !important;
-  max-width: 560px !important;
-  margin: 16px auto 0 !important;
-  padding: 0;
-  background: transparent;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px;
-}
+.surprise-box { /* Caixa da surpresa dentro do suporte */
+  width: 100% !important; /* Sobrepõe regras antigas com largura total */
+  max-width: 560px !important; /* Limita largura máxima */
+  margin: 16px auto 0 !important; /* Centraliza horizontalmente */
+  padding: 0; /* Sem preenchimento externo */
+  background: transparent; /* Fundo transparente */
+  display: flex !important; /* Layout em coluna */
+  flex-direction: column !important; /* Empilha moldura, texto e ações */
+  gap: 12px; /* Espaço entre os blocos */
+} /* Fecha .surprise-box */
 
-.surprise-box[hidden] {
-  display: none !important;
-}
+.surprise-box[hidden] { /* Regra para quando a caixa está oculta */
+  display: none !important; /* Garante que não ocupe espaço na tela */
+} /* Fecha .surprise-box[hidden] */
 
-.surprise-frame {
-  width: 100%;
-  border-radius: 22px;
-  padding: 4px;
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
-  box-shadow: 0 0 24px rgba(14, 165, 233, 0.28);
-  overflow: hidden;
-}
+.surprise-frame { /* Moldura externa da carta */
+  width: 100%; /* Largura total */
+  border-radius: 22px; /* Cantos arredondados */
+  padding: 4px; /* Espessura da moldura */
+  background: linear-gradient(135deg, #22c55e, #0ea5e9); /* Degradê verde e azul */
+  box-shadow: 0 0 24px rgba(14, 165, 233, 0.28); /* Sombra azulada */
+  overflow: hidden; /* Corta excessos nas bordas */
+} /* Fecha .surprise-frame */
 
-.surprise-photo {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 18px;
-  display: block;
-  background: #041a22;
-  cursor: zoom-in;
-}
+.surprise-photo { /* Imagem da carta sorteada */
+  width: 100% !important; /* Largura total */
+  max-width: 100% !important; /* Não passa da moldura */
+  height: auto !important; /* Mantém proporção original */
+  max-height: 78vh; /* Evita estourar a altura da tela */
+  object-fit: contain; /* Exibe a foto inteira sem cortar */
+  border-radius: 18px; /* Cantos arredondados */
+  display: block; /* Remove espaço vazio abaixo da imagem */
+  background: #041a22; /* Fundo escuro nas sobras */
+  cursor: zoom-in; /* Indica que pode ampliar */
+} /* Fecha .surprise-photo */
 
-.surprise-message {
-  margin: 0 !important;
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: #082834;
-  border: 1px solid rgba(52, 211, 153, 0.42);
-  color: #dcfce7;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  white-space: pre-line;
-  text-align: center;
-}
+.surprise-message { /* Legenda da carta na caixa */
+  margin: 0 !important; /* Remove margens extras */
+  width: 100%; /* Largura total */
+  padding: 12px 16px; /* Espaço interno */
+  border-radius: 14px; /* Cantos arredondados */
+  background: #082834; /* Fundo azul escuro */
+  border: 1px solid rgba(52, 211, 153, 0.42); /* Borda verde suave */
+  color: #dcfce7; /* Texto verde claro */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Fonte monoespaçada */
+  font-size: 0.92rem; /* Tamanho da legenda */
+  line-height: 1.45; /* Altura de linha para leitura */
+  white-space: pre-line; /* Preserva quebras de linha do texto */
+  text-align: center; /* Centraliza a legenda */
+} /* Fecha .surprise-message */
 
 .surprise-actions,
-.modal-egg-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-}
+.modal-egg-actions { /* Contêiner dos botões de ação da surpresa */
+  display: grid; /* Grade */
+  grid-template-columns: 1fr 1fr; /* Duas colunas de igual largura */
+  gap: 12px; /* Espaço entre os botões */
+  width: 100%; /* Largura total */
+} /* Fecha .surprise-actions, .modal-egg-actions */
 
-.modal-egg-actions {
-  margin-top: 12px;
-}
+.modal-egg-actions { /* Ajuste específico dos botões dentro do modal */
+  margin-top: 12px; /* Separa os botões da legenda */
+} /* Fecha .modal-egg-actions */
 
-.surprise-next {
-  width: 100%;
-  background: #07222b;
-  color: #7dd3fc;
-  border: 1.5px solid rgba(14, 165, 233, 0.6);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
+.surprise-next { /* Botão "Outra Surpresa" */
+  width: 100%; /* Preenche a coluna */
+  background: #07222b; /* Fundo escuro */
+  color: #7dd3fc; /* Texto azul claro */
+  border: 1.5px solid rgba(14, 165, 233, 0.6); /* Borda azul */
+  border-radius: 14px; /* Cantos arredondados */
+  padding: 12px 14px; /* Espaço interno */
+  font-weight: 700; /* Negrito */
+  font-size: 0.95rem; /* Tamanho do texto */
+  cursor: pointer; /* Cursor de clique */
+} /* Fecha .surprise-next */
 
-.surprise-close {
-  width: 100%;
-  background: linear-gradient(135deg, #16a34a, #0284c7);
-  color: #03151b;
-  border: none;
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-weight: 800;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
+.surprise-close { /* Botão "Fechar" da surpresa */
+  width: 100%; /* Preenche a coluna */
+  background: linear-gradient(135deg, #16a34a, #0284c7); /* Degradê verde e azul */
+  color: #03151b; /* Texto escuro */
+  border: none; /* Sem borda */
+  border-radius: 14px; /* Cantos arredondados */
+  padding: 12px 14px; /* Espaço interno */
+  font-weight: 800; /* Extra negrito */
+  font-size: 0.95rem; /* Tamanho do texto */
+  cursor: pointer; /* Cursor de clique */
+} /* Fecha .surprise-close */
 
-.whatsapp-btn {
-  display: inline-block;
-  margin-top: 10px;
-  background: #16a34a;
-  color: #fff;
-  text-decoration: none;
-  padding: 10px 18px;
-  border-radius: 12px;
-  font-weight: 700;
-}
+.whatsapp-btn { /* Botão de contato no WhatsApp */
+  display: inline-block; /* Ajusta ao conteúdo com margens */
+  margin-top: 10px; /* Espaço acima */
+  background: #16a34a; /* Verde */
+  color: #fff; /* Texto branco */
+  text-decoration: none; /* Remove sublinhado de link */
+  padding: 10px 18px; /* Espaço interno */
+  border-radius: 12px; /* Cantos arredondados */
+  font-weight: 700; /* Negrito */
+} /* Fecha .whatsapp-btn */
 
-footer {
-  text-align: center;
-  margin: 24px 0 12px;
-  font-size: 0.78rem;
-  opacity: 0.75;
-}
+footer { /* Rodapé da página */
+  text-align: center; /* Centraliza o texto */
+  margin: 24px 0 12px; /* Espaçamento vertical */
+  font-size: 0.78rem; /* Texto discreto */
+  opacity: 0.75; /* Reduz levemente a intensidade */
+} /* Fecha footer */
 
-.nav-arrows {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.nav-arrows { /* Grupo de botões flutuantes de rolagem */
+  position: fixed; /* Fixa na tela mesmo ao rolar */
+  right: 14px; /* Distância da borda direita */
+  bottom: 14px; /* Distância da borda inferior */
+  display: flex; /* Layout flexível */
+  flex-direction: column; /* Empilha as setas */
+  gap: 8px; /* Espaço entre setas */
+} /* Fecha .nav-arrows */
 
-.nav-arrow {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #082630;
-  color: #fff;
-  cursor: pointer;
-}
+.nav-arrow { /* Botão individual de seta */
+  width: 38px; /* Largura */
+  height: 38px; /* Altura */
+  border-radius: 999px; /* Formato circular */
+  border: 1px solid rgba(255, 255, 255, 0.2); /* Borda sutil */
+  background: #082630; /* Fundo escuro */
+  color: #fff; /* Cor da seta */
+  cursor: pointer; /* Cursor de clique */
+} /* Fecha .nav-arrow */
 
-.player-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  z-index: 50;
-  overflow-y: auto;
-}
+.player-modal { /* Sobreposição escura da janela modal */
+  position: fixed; /* Cobre a viewport inteira */
+  inset: 0; /* Encosta nas quatro bordas */
+  background: rgba(0, 0, 0, 0.9); /* Fundo preto forte */
+  display: flex; /* Centraliza o conteúdo */
+  align-items: center; /* Centro vertical */
+  justify-content: center; /* Centro horizontal */
+  padding: 12px; /* Margem de segurança nas bordas */
+  z-index: 50; /* Fica acima dos demais elementos */
+  overflow-y: auto; /* Permite rolagem se a janela for curta */
+} /* Fecha .player-modal */
 
-.player-modal[hidden] {
-  display: none;
-}
+.player-modal[hidden] { /* Modal oculto */
+  display: none; /* Remove da renderização */
+} /* Fecha .player-modal[hidden] */
 
-.player-box {
-  width: 100%;
-  max-width: 720px;
-  background: #071f27;
-  border-radius: 18px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-}
+.player-box { /* Caixa padrão do modal */
+  width: 100%; /* Largura total disponível */
+  max-width: 720px; /* Limite máximo */
+  background: #071f27; /* Fundo azul escuro */
+  border-radius: 18px; /* Cantos arredondados */
+  padding: 14px; /* Espaço interno */
+  display: flex; /* Layout flexível */
+  flex-direction: column; /* Empilha topo, mídia e legenda */
+} /* Fecha .player-box */
 
-.player-box.is-poster-modal {
-  width: min(96vw, 680px);
-  max-height: 95dvh;
-  background: #051c24;
-  border: 2px solid rgba(52, 211, 153, 0.65);
-  box-shadow: 0 0 36px rgba(14, 165, 233, 0.3);
-  overflow-y: auto;
-}
+.player-box.is-poster-modal { /* Variação grande do modal para cartas/pôsteres */
+  width: min(96vw, 680px); /* Usa até 96% da largura ou 680px */
+  max-height: 95dvh; /* Limita altura à janela dinâmica */
+  background: #051c24; /* Fundo escuro */
+  border: 2px solid rgba(52, 211, 153, 0.65); /* Borda verde */
+  box-shadow: 0 0 36px rgba(14, 165, 233, 0.3); /* Brilho azul */
+  overflow-y: auto; /* Habilita rolagem interna se necessário */
+} /* Fecha .player-box.is-poster-modal */
 
-.player-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  font-weight: 700;
-}
+.player-top { /* Cabeçalho superior do modal */
+  display: flex; /* Alinha título e fechar em linha */
+  justify-content: space-between; /* Joga cada um para um canto */
+  align-items: center; /* Centraliza verticalmente */
+  margin-bottom: 10px; /* Espaço abaixo do cabeçalho */
+  font-weight: 700; /* Negrito */
+} /* Fecha .player-top */
 
-.player-close {
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 22px;
-  cursor: pointer;
-}
+.player-close { /* Botão "✕" do modal */
+  background: transparent; /* Sem fundo */
+  border: none; /* Sem borda */
+  color: #fff; /* Cor branca */
+  font-size: 22px; /* Tamanho do ícone */
+  cursor: pointer; /* Cursor de clique */
+} /* Fecha .player-close */
 
-.player-box video {
-  width: 100%;
-  max-height: 75vh;
-  border-radius: 12px;
-}
+.player-box video { /* Player de vídeo dentro do modal */
+  width: 100%; /* Largura total */
+  max-height: 75vh; /* Limite vertical */
+  border-radius: 12px; /* Cantos arredondados */
+} /* Fecha .player-box video */
 
-.player-box img {
-  width: 100%;
-  max-height: 74dvh;
-  min-height: 42dvh;
-  object-fit: contain;
-  border-radius: 14px;
-  background: #03151b;
-  transition: transform 0.2s ease;
-}
+.player-box img { /* Imagem ampliada dentro do modal */
+  width: 100%; /* Largura total */
+  max-height: 74dvh; /* Altura máxima proporcional à tela */
+  min-height: 42dvh; /* Altura mínima para manter presença visual */
+  object-fit: contain; /* Mostra a foto inteira sem cortar */
+  border-radius: 14px; /* Cantos arredondados */
+  background: #03151b; /* Fundo escuro nas laterais/bordas */
+  transition: transform 0.2s ease; /* Suaviza o efeito de zoom */
+} /* Fecha .player-box img */
 
-.player-box img.is-zoomed {
-  transform: scale(1.35);
-  cursor: zoom-out;
-}
+.player-box img.is-zoomed { /* Estado ampliado da imagem no modal */
+  transform: scale(1.35); /* Aplica zoom de 135% */
+  cursor: zoom-out; /* Indica clique para voltar ao normal */
+} /* Fecha .player-box img.is-zoomed */
 
-.modal-caption {
-  margin: 12px 0 0;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: #082834;
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  color: #dcfce7;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.94rem;
-  line-height: 1.45;
-  text-align: center;
-  white-space: pre-line;
-}
+.modal-caption { /* Legenda exibida abaixo da foto no modal */
+  margin: 12px 0 0; /* Espaço acima da legenda */
+  padding: 12px 16px; /* Espaço interno */
+  border-radius: 14px; /* Cantos arredondados */
+  background: #082834; /* Fundo azul escuro */
+  border: 1px solid rgba(52, 211, 153, 0.45); /* Borda verde suave */
+  color: #dcfce7; /* Texto verde claro */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Fonte monoespaçada */
+  font-size: 0.94rem; /* Tamanho da legenda */
+  line-height: 1.45; /* Espaçamento entre linhas */
+  text-align: center; /* Centraliza o texto */
+  white-space: pre-line; /* Mantém quebras de linha */
+} /* Fecha .modal-caption */
