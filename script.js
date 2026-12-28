@@ -1,12 +1,12 @@
 /* ============================================================================
-   MOMÔFLIX — script.js (v=439)
+   MOMÔFLIX — script.js (v=440)
    - Episódios e fotos: videos.json (aceita "url" ou "src", "image" ou "thumb")
    - Cartas secretas (Easter Egg): surprises.json
    - Foto do avatar no Suporte: SuporteOficial.jpg
    - WhatsApp: +5551996381984
    ============================================================================ */
 
-const CACHE_VERSION = "v=439";
+const CACHE_VERSION = "v=440";
 const SUPPORT_PHOTO_SRC = "SuporteOficial.jpg";
 const WHATSAPP_NUMBER = "5551996381984";
 
@@ -65,16 +65,26 @@ let eggViewerTitle = null;
 let eggViewerPhoto = null;
 let eggViewerCaption = null;
 
+function closeEggViewer() {
+  if (!eggViewer) return;
+  eggViewer.hidden = true;
+  eggViewer.style.display = "none";
+  if (eggViewerPhoto) {
+    eggViewerPhoto.pause?.();
+    eggViewerPhoto.removeAttribute("src");
+  }
+}
+
 function ensureEggViewer() {
   if (eggViewer) return;
   eggViewer = document.createElement("div");
   eggViewer.id = "eggViewer";
   eggViewer.hidden = true;
   eggViewer.style.cssText =
-    "position:fixed;inset:0;z-index:999;background:rgba(2,12,16,0.92);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;";
+    "position:fixed;inset:0;z-index:9999;background:rgba(2,12,16,0.94);display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto;";
 
   eggViewer.innerHTML = `
-    <div style="width:min(96vw,720px);max-height:94dvh;overflow-y:auto;background:#051c24;border:2px solid rgba(52,211,153,0.65);border-radius:18px;padding:16px;box-shadow:0 0 36px rgba(14,165,233,0.3);text-align:center;">
+    <div class="egg-viewer-card" style="width:min(96vw,720px);max-height:94dvh;overflow-y:auto;background:#051c24;border:2px solid rgba(52,211,153,0.65);border-radius:18px;padding:16px;box-shadow:0 0 36px rgba(14,165,233,0.3);text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
         <strong id="eggViewerTitle" style="color:#e9f6f8;font-size:1rem;">Carta Lendária</strong>
         <button id="eggViewerX" type="button" class="player-close" aria-label="Fechar">✕</button>
@@ -94,11 +104,18 @@ function ensureEggViewer() {
   eggViewerCaption = document.getElementById("eggViewerCaption");
 
   eggViewer.addEventListener("click", (e) => {
-    if (e.target === eggViewer) closeEggViewerKeepPhoto();
+    if (e.target === eggViewer) closeEggViewer();
   });
-  document.getElementById("eggViewerX")?.addEventListener("click", closeEggViewerKeepPhoto);
-  document.getElementById("eggViewerClose")?.addEventListener("click", closeEggViewerKeepPhoto);
-  document.getElementById("eggViewerNext")?.addEventListener("click", () => {
+  document.getElementById("eggViewerX")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeEggViewer();
+  });
+  document.getElementById("eggViewerClose")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeEggViewer();
+  });
+  document.getElementById("eggViewerNext")?.addEventListener("click", (e) => {
+    e.stopPropagation();
     if (currentTab === "support") triggerEasterEgg();
   });
 }
@@ -114,6 +131,8 @@ function openEggViewer(src, title, caption) {
   }
 
   eggViewer.hidden = false;
+  eggViewer.style.display = "flex";
+
   if (src) {
     loadImageWithFallback(
       eggViewerPhoto,
@@ -125,42 +144,6 @@ function openEggViewer(src, title, caption) {
     eggViewerPhoto.hidden = true;
     eggViewerPhoto.removeAttribute("src");
   }
-}
-
-// Fecha o painel grande e deixa a imagem atrás no Suporte (sem texto).
-function closeEggViewerKeepPhoto() {
-  if (eggViewer) eggViewer.hidden = true;
-  if (currentTab === "support" && activeEggState?.src && surpriseBox && surprisePhoto) {
-    surpriseBox.hidden = false;
-    surpriseBtn?.setAttribute("aria-expanded", "true");
-    if (surpriseMessage) {
-      surpriseMessage.textContent = "";
-      surpriseMessage.hidden = true;
-    }
-    loadImageWithFallback(
-      surprisePhoto,
-      activeEggState.src,
-      () => { surprisePhoto.hidden = false; },
-      () => { surprisePhoto.hidden = true; }
-    );
-  }
-}
-
-function ensureSupportBoxCloseButton() {
-  if (!surpriseBox || surpriseBox.querySelector(".egg-box-dismiss")) return;
-  const dismissBtn = document.createElement("button");
-  dismissBtn.type = "button";
-  dismissBtn.className = "egg-box-dismiss";
-  dismissBtn.textContent = "✕ Esconder carta";
-  dismissBtn.style.cssText =
-    "align-self:flex-end;background:#082834;color:#dcfce7;border:1px solid rgba(52,211,153,0.45);border-radius:10px;padding:6px 10px;font-size:0.82rem;cursor:pointer;";
-  dismissBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    surpriseBox.hidden = true;
-    surpriseBtn?.setAttribute("aria-expanded", "false");
-    activeEggState = null;
-  });
-  surpriseBox.prepend(dismissBtn);
 }
 
 function readStorageArray(key) {
@@ -239,7 +222,6 @@ function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
   tryNext();
 }
 
-// Cresce a foto de verdade (sem zoom/scale); clicar de novo volta ao tamanho normal.
 function toggleGrowImage(imgEl, mode = "photo") {
   if (!imgEl) return;
   const grown = imgEl.dataset.grown === "true";
@@ -562,7 +544,6 @@ function triggerEasterEgg() {
   const message = item.text || item.message || "";
   activeEggState = { src: imgSrc, title: "Carta Lendária", caption: message };
 
-  ensureSupportBoxCloseButton();
   if (surpriseBox) {
     surpriseBox.hidden = false;
     surpriseBtn?.setAttribute("aria-expanded", "true");
@@ -574,6 +555,10 @@ function triggerEasterEgg() {
       () => { surprisePhoto.hidden = false; },
       () => { surprisePhoto.hidden = true; }
     );
+  }
+  if (surpriseMessage) {
+    surpriseMessage.textContent = message;
+    surpriseMessage.hidden = !message;
   }
   openEggViewer(imgSrc, "Carta Lendária", message);
 }
@@ -624,30 +609,34 @@ async function loadSurprisesJson() {
   surpriseBag = [];
 }
 
-function scrollToTopNow() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  document.documentElement.scrollTop = 0;
-  document.body.scrollTop = 0;
-}
+// Delegação para setas ↑ e ↓ funcionarem mesmo se o DOM mudar ou tiver onclick antigo.
+document.addEventListener("click", (e) => {
+  const arrow = e.target.closest(".nav-arrow");
+  if (!arrow) return;
+  e.preventDefault();
+  e.stopPropagation();
 
-function scrollToBottomNow() {
-  const bottom = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-  window.scrollTo({ top: bottom, behavior: "smooth" });
-  document.documentElement.scrollTop = bottom;
-  document.body.scrollTop = bottom;
-}
+  const allArrows = Array.from(document.querySelectorAll(".nav-arrow"));
+  const idx = allArrows.indexOf(arrow);
+  const txt = (arrow.textContent || "").trim();
+  const isUp = txt.includes("↑") || txt.includes("▲") || idx === 0;
 
-// Liga qualquer seta ↑ / ↓ na página (inclusive removendo onclick antigo que possa travar).
-document.querySelectorAll(".nav-arrow").forEach((btn, i) => {
-  btn.removeAttribute("onclick");
-  const txt = (btn.textContent || "").trim();
-  const goesUp = txt.includes("↑") || txt.includes("▲") || i === 0;
-  btn.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (goesUp) scrollToTopNow();
-    else scrollToBottomNow();
-  });
+  if (isUp) {
+    const topTarget = document.querySelector(".page") || document.body;
+    topTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  } else {
+    const footer = document.querySelector("footer");
+    if (footer) {
+      footer.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+    const bottom = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.scrollTo(0, bottom);
+    document.documentElement.scrollTop = bottom;
+    document.body.scrollTop = bottom;
+  }
 });
 
 if (whatsappBtn) {
@@ -689,7 +678,7 @@ if (closeSurpriseBtn && surpriseBox) {
   closeSurpriseBtn.addEventListener("click", () => {
     surpriseBox.hidden = true;
     surpriseBtn?.setAttribute("aria-expanded", "false");
-    activeEggState = null;
+    closeEggViewer();
   });
 }
 
@@ -708,7 +697,6 @@ if (surprisePhoto) {
 }
 
 (async function init() {
-  ensureSupportBoxCloseButton();
   await Promise.all([loadMediaJson(), loadSurprisesJson()]);
   renderMediaList();
 })();
