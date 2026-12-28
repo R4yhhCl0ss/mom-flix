@@ -179,8 +179,8 @@ body {
 }
 
 .action.fav-btn.active {
-  background: #d81b60;
-  border-color: #ff6090;
+  background: #0f766e;
+  border-color: #34d399;
 }
 
 .expanded-details {
@@ -208,18 +208,26 @@ body {
 
 .support-card {
   background: #07222b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.22);
   border-radius: 18px;
   padding: 20px;
   text-align: center;
 }
 
+.support-avatar-wrap {
+  display: flex;
+  justify-content: center;
+}
+
 .support-photo {
-  width: 112px;
-  height: 112px;
+  display: block;
+  width: 118px;
+  height: 118px;
   border-radius: 999px;
   object-fit: cover;
   border: 3px solid #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.28);
+  background: #082d38;
   cursor: pointer;
 }
 
@@ -240,18 +248,19 @@ body {
 }
 
 .gold-egg-btn {
-  background: linear-gradient(135deg, #f5d061, #c69224);
-  color: #1c1202;
+  background: linear-gradient(135deg, #22c55e, #0284c7);
+  color: #03151b;
   border: none;
   border-radius: 12px;
   padding: 12px 18px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
+/* Easter Egg: azul e verde, carta grande em cima e legenda embaixo */
 .surprise-box {
   width: 100% !important;
-  max-width: 540px !important;
+  max-width: 560px !important;
   margin: 16px auto 0 !important;
   padding: 0;
   background: transparent;
@@ -268,8 +277,8 @@ body {
   width: 100%;
   border-radius: 22px;
   padding: 4px;
-  background: linear-gradient(180deg, #ff5ca8, #ff2b8a);
-  box-shadow: 0 0 24px rgba(255, 59, 148, 0.35);
+  background: linear-gradient(135deg, #22c55e, #0ea5e9);
+  box-shadow: 0 0 24px rgba(14, 165, 233, 0.28);
   overflow: hidden;
 }
 
@@ -281,7 +290,7 @@ body {
   object-fit: contain;
   border-radius: 18px;
   display: block;
-  background: #140812;
+  background: #041a22;
   cursor: zoom-in;
 }
 
@@ -290,9 +299,9 @@ body {
   width: 100%;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #230c1a;
-  border: 1px solid rgba(255, 92, 168, 0.45);
-  color: #ffe6f2;
+  background: #082834;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #dcfce7;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.92rem;
   line-height: 1.45;
@@ -314,9 +323,9 @@ body {
 
 .surprise-next {
   width: 100%;
-  background: #1a0b15;
-  color: #ffd6ea;
-  border: 1.5px solid rgba(255, 92, 168, 0.55);
+  background: #07222b;
+  color: #86efac;
+  border: 1.5px solid rgba(34, 197, 94, 0.55);
   border-radius: 14px;
   padding: 12px 14px;
   font-weight: 700;
@@ -326,12 +335,12 @@ body {
 
 .surprise-close {
   width: 100%;
-  background: #ff2f8e;
-  color: #fff;
+  background: linear-gradient(135deg, #16a34a, #0284c7);
+  color: #03151b;
   border: none;
   border-radius: 14px;
   padding: 12px 14px;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.95rem;
   cursor: pointer;
 }
@@ -402,9 +411,9 @@ footer {
 .player-box.is-poster-modal {
   width: min(96vw, 680px);
   max-height: 95dvh;
-  background: #120710;
-  border: 2px solid rgba(255, 92, 168, 0.65);
-  box-shadow: 0 0 36px rgba(255, 43, 138, 0.35);
+  background: #051c24;
+  border: 2px solid rgba(52, 211, 153, 0.65);
+  box-shadow: 0 0 36px rgba(14, 165, 233, 0.3);
   overflow-y: auto;
 }
 
@@ -433,10 +442,10 @@ footer {
 .player-box img {
   width: 100%;
   max-height: 74dvh;
-  min-height: 46dvh;
+  min-height: 42dvh;
   object-fit: contain;
   border-radius: 14px;
-  background: #090408;
+  background: #03151b;
   transition: transform 0.2s ease;
 }
 
@@ -449,9 +458,9 @@ footer {
   margin: 12px 0 0;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #230c1a;
-  border: 1px solid rgba(255, 92, 168, 0.45);
-  color: #ffe6f2;
+  background: #082834;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #dcfce7;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.94rem;
   line-height: 1.45;
