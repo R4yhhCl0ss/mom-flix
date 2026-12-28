@@ -609,22 +609,24 @@ async function loadSurprisesJson() {
   surpriseBag = [];
 }
 
-// Delegação para setas ↑ e ↓ funcionarem mesmo se o DOM mudar ou tiver onclick antigo.
+// Delegação única para setas ↑ e ↓ funcionarem sem conflito com os cards.
 document.addEventListener("click", (e) => {
-  const arrow = e.target.closest(".nav-arrow");
+  const arrow = e.target.closest(".nav-arrow, [data-scroll]");
   if (!arrow) return;
+
   e.preventDefault();
   e.stopPropagation();
 
-  const allArrows = Array.from(document.querySelectorAll(".nav-arrow"));
+  const allArrows = Array.from(document.querySelectorAll(".nav-arrow, [data-scroll]"));
   const idx = allArrows.indexOf(arrow);
-  const txt = (arrow.textContent || "").trim();
-  const isUp = txt.includes("↑") || txt.includes("▲") || idx === 0;
+  const dir = arrow.dataset.scroll;
+  const txt = (arrow.textContent || arrow.getAttribute("aria-label") || "").toLowerCase();
+  const isUp = dir === "up" || txt.includes("↑") || txt.includes("▲") || txt.includes("topo") || (idx === 0 && !txt.includes("↓") && !txt.includes("▼"));
 
   if (isUp) {
     const topTarget = document.querySelector(".page") || document.body;
     topTarget.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   } else {
@@ -633,7 +635,7 @@ document.addEventListener("click", (e) => {
       footer.scrollIntoView({ behavior: "smooth", block: "end" });
     }
     const bottom = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-    window.scrollTo(0, bottom);
+    window.scrollTo({ top: bottom, behavior: "smooth" });
     document.documentElement.scrollTop = bottom;
     document.body.scrollTop = bottom;
   }
