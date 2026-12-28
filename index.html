@@ -1,131 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MOMOFLIX </title>
-
-    <!-- ÍCONE DO APLICATIVO (IPHONE E ANDROID) -->
-    <link rel="icon" type="image/jpeg" href="IconePWA.jpg">
-    <link rel="apple-touch-icon" href="IconePWA.jpg">
-    <link rel="manifest" href="manifest.json">
-
-    <!-- ONESIGNAL WEB PUSH SDK -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script>
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.init({
-          appId: "abd27791-f9de-4423-81bd-44782bcda478",
-        });
-      });
-    </script>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOMOFLIX</title>
+  <meta name="theme-color" content="#03151b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css?v=42" />
 </head>
 <body>
-
-    <!-- CABEÇALHO RETÂNGULO GIGANTE COM CAPA.JPG -->
-    <header class="topo-capa" style="background-image: url('capa.jpg');">
-        <div class="topo-capa-overlay">
-            <h1 class="momoflix-titulo">MOMOFLIX</h1>
-            <p class="momoflix-subtitulo">De Rayssa para Felipe 💙💚</p>
+  <div class="page">
+    <header class="hero" role="button" tabindex="0" aria-label="Abrir capa do MOMOFLIX">
+      <img id="heroPhoto" class="hero-photo" src="capa.jpg?v=42" alt="Capa do MOMOFLIX" />
+      <div class="hero-overlay"></div>
+      <div class="hero-inner">
+        <div class="top-actions">
+          <button type="button" class="round-icon" aria-label="Buscar" onclick="document.getElementById('searchBox').focus()">⌕</button>
         </div>
+        <div class="brand">
+          <h1>MOMO<span>FLIX</span> 🍿</h1>
+          <p class="tagline">De Rayssa para Felipe 💙💚</p>
+        </div>
+      </div>
     </header>
 
-    <!-- SISTEMA DE ABAS -->
-    <div class="tabs-container">
-        <button class="tab-btn active" onclick="mudarAba('videos', this)">
-            <span class="tab-icon">🎬</span>
-            VÍDEOS
-            <span class="tab-sub">Todos os momentos</span>
-        </button>
-        <button class="tab-btn" onclick="mudarAba('recentes', this)">
-            <span class="tab-icon">🕒</span>
-            RECENTES
-            <span class="tab-sub">Últimos adicionados</span>
-        </button>
-        <button class="tab-btn" onclick="mudarAba('favoritos', this)">
-            <span class="tab-icon">❤️</span>
-            FAVORITOS
-            <span class="tab-sub">Seus preferidos</span>
-        </button>
-        <button class="tab-btn" onclick="mudarAba('suporte', this)">
-            <span class="tab-icon">🎧</span>
-            SUPORTE
-            <span class="tab-sub">Fale com a Rayssa</span>
-        </button>
-    </div>
+    <nav class="tabs" aria-label="Navegação">
+      <button type="button" class="tab active" data-tab="videos">▶ Vídeo</button>
+      <button type="button" class="tab" data-tab="recent">↻ Recente</button>
+      <button type="button" class="tab" data-tab="favorites">♡ Favoritos</button>
+      <button type="button" class="tab" data-tab="support">⚙ Suporte</button>
+    </nav>
 
-    <!-- ABA 1: VÍDEOS -->
-    <div id="aba-videos" class="tab-content active">
+    <input id="searchBox" class="search-box" type="search" placeholder="Buscar..." autocomplete="off" />
 
-        <!-- BARRA DE PESQUISA -->
-        <div class="search-container">
-            <div class="search-wrapper">
-                <span class="search-icon">🔍</span>
-                <input type="text" id="inputBusca" placeholder="Pesquisar capítulos ou momentos..." onkeyup="filtrarVideos()" onkeydown="verificarEnter(event)">
+    <main id="contentSection">
+      <div class="section-heading">
+        <h2 id="listTitle">Episódios e fotos</h2>
+        <span id="itemCount" class="count">0 itens</span>
+      </div>
+      <div id="mediaList" class="media-list"></div>
+      <p id="emptyState" class="empty" hidden>Nada encontrado por aqui.</p>
+    </main>
+
+    <section id="supportSection" hidden>
+      <h2>Suporte 💚</h2>
+      <div class="support-card">
+        <div class="support-avatar-wrap">
+          <img id="supportPhoto" class="support-photo" src="Suporte01.jpg?v=42" alt="Seu amô • Suporte" />
+        </div>
+        <span class="support-badge">SEU AMÔ • SUPORTE</span>
+        <p>Se bater saudade, dúvida ou vontade de pedir mais um episódio nosso, é só me chamar aqui. Tô sempre por perto pra você! 💙💚</p>
+
+        <div class="surprise-area">
+          <button id="surpriseBtn" type="button" class="folded-btn gold-egg-btn" aria-expanded="false">
+            ✨ Easter Egg Secreto
+          </button>
+
+          <div id="surpriseBox" class="surprise-box" hidden>
+            <div class="surprise-frame">
+              <img id="surprisePhoto" class="surprise-photo" alt="Carta Lendária" hidden />
             </div>
+            <p id="surpriseMessage" class="surprise-message"></p>
+            <div class="surprise-actions">
+              <button id="nextSurpriseBtn" type="button" class="surprise-next">
+                ✨ Outra Surpresa
+              </button>
+              <button id="closeSurpriseBtn" type="button" class="surprise-close">
+                Fechar
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- ⏳ TEMPO DE NAMORO -->
-        <section class="cronometro-section">
-            <div class="cronometro-card">
-                <h2>⏳ Tempo de Rayssa &amp; Felipe ♾️</h2>
-                <div id="contador-tempo" class="contador-grid"></div>
-            </div>
-        </section>
+        <a class="whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          Conversar no WhatsApp
+        </a>
+      </div>
+    </section>
 
-        <!-- FEED DE VÍDEOS -->
-        <div id="feed-container"></div>
+    <footer>
+      MOMOFLIX • ASSISTA • DESCUBRA • SE EMOCIONE
+    </footer>
+  </div>
+
+  <div class="nav-arrows" aria-hidden="true">
+    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
+    <button type="button" class="nav-arrow" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">↓</button>
+  </div>
+
+  <div id="playerModal" class="player-modal" hidden>
+    <div class="player-box is-poster-modal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+      <div class="player-top">
+        <span id="playerTitle">Visualização</span>
+        <button id="closePlayerBtn" type="button" class="player-close" aria-label="Fechar">✕</button>
+      </div>
+      <video id="videoPlayer" controls playsinline hidden></video>
+      <img id="photoPlayer" alt="Imagem ampliada" hidden />
+      <p id="modalCaption" class="modal-caption" hidden></p>
+      <div id="modalEggActions" class="modal-egg-actions" hidden>
+        <button id="modalNextEggBtn" type="button" class="surprise-next">✨ Outra Surpresa</button>
+        <button id="modalCloseEggBtn" type="button" class="surprise-close">Fechar</button>
+      </div>
     </div>
+  </div>
 
-    <!-- ABA 2: RECENTES -->
-    <div id="aba-recentes" class="tab-content">
-        <div id="recent-container"></div>
-    </div>
-
-    <!-- ABA 3: FAVORITOS -->
-    <div id="aba-favoritos" class="tab-content">
-        <div id="favoritos-container"></div>
-    </div>
-
-    <!-- ABA 4: SUPORTE -->
-    <div id="aba-suporte" class="tab-content">
-        <section class="dev-section">
-            <img src="SuporteOficial.jpg" alt="Rayssa" class="dev-avatar" onclick="abrirFotoGrande(this.src)">
-            <p>Oi, meu amor, aqui é a Rayssa, espero que esteja gostando do MOMOFLIX. Fico muito feliz de saber que você está curtindo, eu te amo 💙💚<br><br>Se bater saudade, se quiser mandar ideias de vídeo, conversar ou só desabafar, pode me chamar — eu tô sempre bem pertinho de você. 😘</p>
-            <div class="whatsapp-buttons">
-                <a href="https://wa.me/5551996381984?text=Oiii%20meu%20amor,%20vim%20do%20MOMOFLIX!" target="_blank" class="btn-zap btn-dourado">💬 Falar com a Rayssa ❤️</a>
-            </div>
-            <div class="easter-egg-trigger" onclick="abrirEasterEgg()">SERÁ QUE SE TOCAR AQUI ACONTECE ALGO? 🫪🤔</div>
-        </section>
-    </div>
-
-    <!-- BOTÕES FLUTUANTES (SUBIR E DESCER) -->
-    <div class="botoes-flutuantes">
-        <button id="btnTopo" onclick="voltarAoTopo()">⬆</button>
-        <button id="btnFim" onclick="irAoFim()">⬇</button>
-    </div>
-
-    <!-- MODAL DE FOTO -->
-    <div id="modalFoto" class="image-modal" onclick="fecharFotoGrande()">
-        <img id="imgModal" src="" alt="Imagem ampliada">
-        <button class="close-modal">Fechar</button>
-    </div>
-
-    <!-- MODAL EASTER EGG -->
-    <div id="modalEasterEgg" class="easter-egg-modal" onclick="fecharEasterEggFora(event)">
-        <div class="easter-egg-content" onclick="event.stopPropagation()">
-            <img id="imgEasterEgg" src="" alt="Surpresa Secreta" onclick="abrirFotoGrande(this.src)" style="cursor: pointer;" title="Clique para ampliar">
-            <div id="textoEasterEgg" class="easter-egg-text">Carregando surpresa...</div>
-            <div class="easter-egg-buttons">
-                <button class="btn-easter btn-dourado" onclick="sortearEasterEgg()">✨ Outra Surpresa</button>
-                <button class="btn-easter btn-fechar" onclick="fecharEasterEgg()">Fechar</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+  <script src="script.js?v=42"></script>
 </body>
 </html>
