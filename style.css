@@ -1,66 +1,66 @@
-* { /* Seletor universal: aplica a regra a todos os elementos da página */
-  box-sizing: border-box; /* Faz padding e borda entrarem na largura/altura total calculada */
+* { /* Aplica esta regra a todos os elementos da página */
+  box-sizing: border-box; /* Faz borda e preenchimento interno entrarem no tamanho total da caixa */
 } /* Fecha a regra universal */
 
-body { /* Corpo da página: define o visual base de todo o app */
+body { /* Estilo base de toda a página */
   margin: 0; /* Remove a margem padrão do navegador */
-  font-family: system-ui, -apple-system, sans-serif; /* Usa a fonte nativa do sistema operacional */
+  font-family: system-ui, -apple-system, sans-serif; /* Usa a fonte padrão do sistema */
   background: #03151b; /* Fundo azul-petróleo bem escuro */
   color: #e9f6f8; /* Cor padrão dos textos (branco azulado) */
 } /* Fecha body */
 
-.page { /* Contêiner principal da interface */
+.page { /* Contêiner principal que centraliza o app */
   max-width: 960px; /* Limita a largura máxima em telas grandes */
-  margin: 0 auto; /* Centraliza o contêiner horizontalmente */
-  padding: 16px; /* Cria respiro interno nas laterais e bordas */
+  margin: 0 auto; /* Centraliza horizontalmente na tela */
+  padding: 16px; /* Dá respiro interno nas laterais */
 } /* Fecha .page */
 
 .hero { /* Banner de capa no topo */
-  position: relative; /* Serve de referência para elementos posicionados por cima/dentro */
-  border-radius: 18px; /* Arredonda os cantos do banner */
-  overflow: hidden; /* Recorta o que ultrapassar os cantos arredondados */
+  position: relative; /* Serve de referência para elementos posicionados por cima */
+  border-radius: 18px; /* Arredonda os cantos da capa */
+  overflow: hidden; /* Corta o que passar dos cantos arredondados */
   min-height: 220px; /* Garante altura mínima visível */
-  cursor: pointer; /* Mostra cursor de clique */
+  cursor: pointer; /* Mostra mãozinha ao clicar */
 } /* Fecha .hero */
 
 .hero-photo { /* Foto de fundo da capa */
   position: absolute; /* Posiciona a imagem solta dentro de .hero */
-  inset: 0; /* Estica para topo, direita, baixo e esquerda (0px) */
+  inset: 0; /* Estica para topo, direita, baixo e esquerda */
   width: 100%; /* Ocupa 100% da largura */
   height: 100%; /* Ocupa 100% da altura */
-  object-fit: cover; /* Preenche o espaço sem achatar, cortando excessos */
+  object-fit: cover; /* Preenche sem achatar, cortando excessos */
 } /* Fecha .hero-photo */
 
-.hero-overlay { /* Camada escura sobre a foto da capa */
-  position: absolute; /* Fica sobreposta ao banner */
-  inset: 0; /* Cobre toda a área da capa */
-  background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88)); /* Degradê para dar contraste ao texto */
+.hero-overlay { /* Camada escura por cima da foto da capa */
+  position: absolute; /* Fica sobreposta à imagem */
+  inset: 0; /* Cobre o banner inteiro */
+  background: linear-gradient(180deg, rgba(3, 21, 27, 0.25), rgba(3, 21, 27, 0.88)); /* Degradê para facilitar a leitura */
 } /* Fecha .hero-overlay */
 
-.hero-inner { /* Conteúdo textual e botões da capa */
-  position: relative; /* Mantém acima do fundo e do overlay */
-  z-index: 1; /* Garante prioridade de empilhamento visual */
+.hero-inner { /* Conteúdo textual e lupa sobre a capa */
+  position: relative; /* Mantém acima do fundo e do degradê */
+  z-index: 1; /* Garante prioridade visual */
   padding: 18px; /* Espaçamento interno */
-  min-height: 220px; /* Mantém a mesma altura mínima da capa */
+  min-height: 220px; /* Mantém a mesma altura mínima */
   display: flex; /* Ativa layout flexível */
-  flex-direction: column; /* Organiza os filhos em coluna */
-  justify-content: space-between; /* Separa o topo (lupa) da base (título) */
+  flex-direction: column; /* Empilha elementos de cima para baixo */
+  justify-content: space-between; /* Joga a lupa para cima e o título para baixo */
 } /* Fecha .hero-inner */
 
-.top-actions { /* Barra de ações no canto superior da capa */
-  display: flex; /* Ativa layout flexível */
+.top-actions { /* Área do botão de busca na capa */
+  display: flex; /* Layout flexível */
   justify-content: flex-end; /* Alinha o botão à direita */
 } /* Fecha .top-actions */
 
 .round-icon { /* Botão circular da lupa */
-  width: 40px; /* Largura do botão */
-  height: 40px; /* Altura do botão */
-  border-radius: 999px; /* Transforma em círculo */
-  border: 1px solid rgba(255, 255, 255, 0.25); /* Borda branca translúcida */
+  width: 40px; /* Largura */
+  height: 40px; /* Altura */
+  border-radius: 999px; /* Deixa circular */
+  border: 1px solid rgba(255, 255, 255, 0.25); /* Borda clara suave */
   background: rgba(3, 21, 27, 0.65); /* Fundo escuro semitransparente */
   color: #fff; /* Cor do ícone */
   font-size: 18px; /* Tamanho do ícone */
-  cursor: pointer; /* Indica interatividade */
+  cursor: pointer; /* Cursor de clique */
 } /* Fecha .round-icon */
 
 .brand h1 { /* Título principal MOMOFLIX */
@@ -68,256 +68,256 @@ body { /* Corpo da página: define o visual base de todo o app */
   font-size: 2rem; /* Tamanho grande de destaque */
 } /* Fecha .brand h1 */
 
-.brand h1 span { /* Trecho destacado do título */
-  color: #29b6f6; /* Azul claro para contraste */
+.brand h1 span { /* Parte "FLIX" do título */
+  color: #29b6f6; /* Azul claro */
 } /* Fecha .brand h1 span */
 
 .tagline { /* Subtítulo da dedicatória */
   margin: 4px 0 0; /* Pequeno espaço acima do texto */
-  color: #cde8ee; /* Azul claro suave */
+  color: #cde8ee; /* Azul-acinzentado claro */
 } /* Fecha .tagline */
 
-.tabs { /* Barra de navegação por abas */
-  display: flex; /* Coloca as abas em linha */
-  gap: 8px; /* Espaçamento entre abas */
-  overflow-x: auto; /* Permite rolagem horizontal em telas estreitas */
-  margin: 14px 0; /* Margem superior e inferior */
+.tabs { /* Barra de abas */
+  display: flex; /* Coloca as abas lado a lado */
+  gap: 8px; /* Espaço entre as abas */
+  overflow-x: auto; /* Permite rolar para o lado no celular */
+  margin: 14px 0; /* Espaço em cima e embaixo */
 } /* Fecha .tabs */
 
 .tab { /* Botão de aba padrão */
   border: 1px solid rgba(255, 255, 255, 0.14); /* Borda discreta */
   background: #08232c; /* Fundo azul escuro */
   color: #d8eff4; /* Texto claro */
-  padding: 10px 14px; /* Área de clique confortável */
+  padding: 10px 14px; /* Área de clique */
   border-radius: 999px; /* Formato pílula */
   cursor: pointer; /* Cursor de clique */
-  white-space: nowrap; /* Evita quebra de linha dentro da aba */
+  white-space: nowrap; /* Evita quebrar o texto da aba em 2 linhas */
 } /* Fecha .tab */
 
-.tab.active { /* Estado ativo da aba selecionada */
-  background: #1ea7e1; /* Azul vibrante */
-  color: #03151b; /* Texto escuro para alto contraste */
+.tab.active { /* Aba selecionada */
+  background: #1ea7e1; /* Azul destaque */
+  color: #03151b; /* Texto escuro para contraste */
   font-weight: 700; /* Negrito */
 } /* Fecha .tab.active */
 
 .search-box { /* Campo de busca */
-  width: 100%; /* Ocupa toda a largura disponível */
-  padding: 12px 14px; /* Espaçamento interno */
+  width: 100%; /* Ocupa toda a largura */
+  padding: 12px 14px; /* Espaço interno */
   border-radius: 12px; /* Cantos arredondados */
   border: 1px solid rgba(255, 255, 255, 0.16); /* Borda sutil */
   background: #071e26; /* Fundo escuro */
-  color: #fff; /* Texto digitado em branco */
+  color: #fff; /* Texto branco */
   margin-bottom: 16px; /* Espaço antes da lista */
 } /* Fecha .search-box */
 
-.section-heading { /* Cabeçalho da lista de episódios/fotos */
-  display: flex; /* Alinha elementos em linha */
+.section-heading { /* Cabeçalho da lista */
+  display: flex; /* Lado a lado */
   justify-content: space-between; /* Título à esquerda e contador à direita */
   align-items: center; /* Centraliza verticalmente */
-  margin-bottom: 12px; /* Espaço abaixo do cabeçalho */
+  margin-bottom: 12px; /* Espaço abaixo */
 } /* Fecha .section-heading */
 
-.media-list { /* Grade de cards de mídia */
-  display: grid; /* Ativa layout em grade */
+.media-list { /* Lista de episódios e fotos */
+  display: grid; /* Layout em grade */
   gap: 12px; /* Espaço entre os cards */
 } /* Fecha .media-list */
 
-.media-card { /* Cartão individual de episódio ou foto */
-  display: flex; /* Organiza miniatura, texto e botão em linha */
+.media-card { /* Cartão de cada episódio/foto */
+  display: flex; /* Organiza miniatura, texto e play em linha */
   align-items: center; /* Centraliza verticalmente */
-  gap: 12px; /* Espaço entre colunas do card */
+  gap: 12px; /* Espaço entre colunas */
   background: #07222b; /* Fundo escuro */
   border: 1px solid rgba(255, 255, 255, 0.1); /* Borda sutil */
   border-radius: 14px; /* Cantos arredondados */
-  padding: 10px; /* Preenchimento interno */
-  cursor: pointer; /* Indica que o card responde ao clique */
+  padding: 10px; /* Espaço interno */
+  cursor: pointer; /* Cursor de clique */
 } /* Fecha .media-card */
 
 .thumb { /* Miniatura do card */
   width: 88px; /* Largura fixa */
   height: 64px; /* Altura fixa */
-  object-fit: cover; /* Preenche o quadro sem distorcer */
+  object-fit: cover; /* Preenche sem distorcer */
   border-radius: 10px; /* Cantos arredondados */
-  flex-shrink: 0; /* Impede que a miniatura seja espremida */
+  flex-shrink: 0; /* Impede esmagar em telas estreitas */
 } /* Fecha .thumb */
 
 .media-info { /* Coluna de informações do card */
-  flex: 1; /* Ocupa o espaço restante entre thumb e play */
-  min-width: 0; /* Permite truncamento/quebra segura em telas pequenas */
+  flex: 1; /* Ocupa o espaço restante */
+  min-width: 0; /* Evita estouro de texto em telas pequenas */
 } /* Fecha .media-info */
 
-.kind { /* Etiqueta do tipo de item */
-  font-size: 0.72rem; /* Tamanho compacto */
+.kind { /* Etiqueta EPISÓDIO */
+  font-size: 0.72rem; /* Tamanho pequeno */
   color: #5cd6c0; /* Verde-água */
   font-weight: 700; /* Negrito */
 } /* Fecha .kind */
 
-.media-info h3 { /* Título do episódio/foto */
+.media-info h3 { /* Título do episódio */
   margin: 2px 0 6px; /* Espaçamento vertical */
-  font-size: 1rem; /* Tamanho legível */
+  font-size: 1rem; /* Tamanho normal */
 } /* Fecha .media-info h3 */
 
-.actions { /* Faixa de botões secundários do card */
+.actions { /* Faixa de botões do card */
   display: flex; /* Botões em linha */
   gap: 8px; /* Espaço entre botões */
-  flex-wrap: wrap; /* Permite quebrar linha se faltar espaço */
+  flex-wrap: wrap; /* Quebra linha se faltar espaço */
 } /* Fecha .actions */
 
-.action { /* Botão de ação do card */
+.action { /* Botão Curtir / Favoritar / Abrir */
   border: 1px solid rgba(255, 255, 255, 0.18); /* Borda clara */
   background: #0b303c; /* Fundo azul escuro */
   color: #fff; /* Texto branco */
-  padding: 6px 10px; /* Tamanho interno */
-  border-radius: 8px; /* Cantos suaves */
+  padding: 6px 10px; /* Espaço interno */
+  border-radius: 8px; /* Cantos arredondados */
   cursor: pointer; /* Cursor de clique */
   font-size: 0.85rem; /* Tamanho reduzido */
 } /* Fecha .action */
 
-.action.like-btn.active { /* Estado ativo do botão Curtir */
-  background: #0284c7; /* Azul médio */
+.action.like-btn.active { /* Botão Curtir ativo */
+  background: #0284c7; /* Azul */
   border-color: #38bdf8; /* Borda azul clara */
 } /* Fecha .action.like-btn.active */
 
-.action.fav-btn.active { /* Estado ativo do botão Favoritar */
+.action.fav-btn.active { /* Botão Favoritar ativo */
   background: #0f766e; /* Verde-azulado */
-  border-color: #34d399; /* Borda verde clara */
+  border-color: #34d399; /* Borda verde */
 } /* Fecha .action.fav-btn.active */
 
-.expanded-details { /* Área de detalhes recolhida por padrão */
-  display: none; /* Oculta a descrição inicialmente */
-  margin-top: 8px; /* Espaço acima do texto */
-  color: #c5e2e8; /* Cor clara suave */
-  font-size: 0.9rem; /* Tamanho da descrição */
+.expanded-details { /* Descrição escondida por padrão */
+  display: none; /* Oculta inicialmente */
+  margin-top: 8px; /* Espaço acima */
+  color: #c5e2e8; /* Texto claro */
+  font-size: 0.9rem; /* Tamanho */
 } /* Fecha .expanded-details */
 
-.media-card.is-expanded .expanded-details { /* Detalhes quando o card é expandido */
-  display: block; /* Exibe a descrição */
+.media-card.is-expanded .expanded-details { /* Descrição quando o card é expandido */
+  display: block; /* Exibe o texto */
 } /* Fecha .media-card.is-expanded .expanded-details */
 
-.play { /* Botão principal de reproduzir */
+.play { /* Botão circular de reproduzir */
   width: 42px; /* Largura */
   height: 42px; /* Altura */
-  border-radius: 999px; /* Formato circular */
+  border-radius: 999px; /* Redondo */
   border: none; /* Sem borda */
-  background: #22c55e; /* Verde destaque */
+  background: #22c55e; /* Verde */
   color: #03151b; /* Ícone escuro */
   font-weight: 700; /* Negrito */
   cursor: pointer; /* Cursor de clique */
-  flex-shrink: 0; /* Mantém tamanho fixo */
+  flex-shrink: 0; /* Não encolhe */
 } /* Fecha .play */
 
 .support-card { /* Cartão da aba Suporte */
   background: #07222b; /* Fundo escuro */
-  border: 1px solid rgba(52, 211, 153, 0.25); /* Borda verde translúcida */
+  border: 1px solid rgba(52, 211, 153, 0.25); /* Borda verde suave */
   border-radius: 18px; /* Cantos arredondados */
   padding: 20px; /* Espaço interno */
   text-align: center; /* Centraliza o conteúdo */
 } /* Fecha .support-card */
 
-.support-avatar-wrap { /* Contêiner do avatar de suporte */
+.support-avatar-wrap { /* Contêiner do avatar do suporte */
   display: flex; /* Layout flexível */
   justify-content: center; /* Centraliza horizontalmente */
 } /* Fecha .support-avatar-wrap */
 
 .support-photo { /* Foto circular do suporte */
-  display: block; /* Evita comportamento inline indesejado */
+  display: block; /* Comportamento em bloco */
   width: 124px; /* Largura */
   height: 124px; /* Altura */
   border-radius: 999px; /* Recorte redondo */
   object-fit: cover; /* Preenche o círculo sem distorcer */
   border: 3px solid #22c55e; /* Borda verde */
   box-shadow: 0 0 22px rgba(14, 165, 233, 0.35); /* Brilho azul e verde */
-  background: #082d38; /* Fundo de reserva enquanto carrega */
+  background: #082d38; /* Fundo de reserva */
   cursor: pointer; /* Permite ampliar ao clicar */
 } /* Fecha .support-photo */
 
-.support-badge { /* Selo de identificação do suporte */
-  display: inline-block; /* Mantém na linha com padding/margem */
-  margin-top: 10px; /* Espaço acima do selo */
-  padding: 4px 10px; /* Preenchimento interno */
+.support-badge { /* Selo SEU AMÔ • SUPORTE */
+  display: inline-block; /* Fica na linha com margem/padding */
+  margin-top: 10px; /* Espaço acima */
+  padding: 4px 10px; /* Espaço interno */
   border-radius: 999px; /* Formato pílula */
-  background: rgba(34, 197, 94, 0.16); /* Fundo verde suave */
+  background: rgba(34, 197, 94, 0.16); /* Fundo verde translúcido */
   color: #86efac; /* Texto verde claro */
   font-size: 0.78rem; /* Tamanho pequeno */
   font-weight: 700; /* Negrito */
 } /* Fecha .support-badge */
 
-.surprise-area { /* Bloco que envolve o botão e a caixa do Easter Egg */
+.surprise-area { /* Área do Easter Egg */
   width: 100%; /* Largura total */
-  margin: 16px 0; /* Margem vertical */
+  margin: 16px 0; /* Espaço vertical */
 } /* Fecha .surprise-area */
 
 .gold-egg-btn { /* Botão dourado do Easter Egg */
   background: linear-gradient(135deg, #f5d061, #c69224); /* Degradê dourado */
-  color: #1c1202; /* Texto escuro para contraste */
+  color: #1c1202; /* Texto escuro */
   border: 1px solid rgba(253, 230, 138, 0.65); /* Borda dourada clara */
   box-shadow: 0 0 18px rgba(245, 208, 97, 0.28); /* Brilho dourado */
   border-radius: 12px; /* Cantos arredondados */
   padding: 12px 18px; /* Espaço interno */
-  font-weight: 800; /* Peso extra negrito */
+  font-weight: 800; /* Extra negrito */
   cursor: pointer; /* Cursor de clique */
 } /* Fecha .gold-egg-btn */
 
 .surprise-box { /* Caixa da surpresa dentro do suporte */
-  width: 100% !important; /* Sobrepõe regras antigas com largura total */
-  max-width: 560px !important; /* Limita largura máxima */
-  margin: 16px auto 0 !important; /* Centraliza horizontalmente */
+  width: 100%; /* Largura total */
+  max-width: 560px; /* Limite máximo */
+  margin: 16px auto 0; /* Centraliza horizontalmente */
   padding: 0; /* Sem preenchimento externo */
   background: transparent; /* Fundo transparente */
-  display: flex !important; /* Layout em coluna */
-  flex-direction: column !important; /* Empilha moldura, texto e ações */
+  display: flex; /* Layout flexível */
+  flex-direction: column; /* Empilha moldura, texto e botões */
   gap: 12px; /* Espaço entre os blocos */
 } /* Fecha .surprise-box */
 
-.surprise-box[hidden] { /* Regra para quando a caixa está oculta */
-  display: none !important; /* Garante que não ocupe espaço na tela */
+.surprise-box[hidden] { /* Oculta a caixa quando tem o atributo hidden */
+  display: none; /* Remove da tela */
 } /* Fecha .surprise-box[hidden] */
 
-.surprise-frame { /* Moldura externa da carta */
+.surprise-frame { /* Moldura da carta */
   width: 100%; /* Largura total */
   border-radius: 22px; /* Cantos arredondados */
   padding: 4px; /* Espessura da moldura */
   background: linear-gradient(135deg, #22c55e, #0ea5e9); /* Degradê verde e azul */
   box-shadow: 0 0 24px rgba(14, 165, 233, 0.28); /* Sombra azulada */
-  overflow: hidden; /* Corta excessos nas bordas */
+  overflow: hidden; /* Corta excessos */
 } /* Fecha .surprise-frame */
 
-.surprise-photo { /* Imagem da carta sorteada */
-  width: 100% !important; /* Largura total */
-  max-width: 100% !important; /* Não passa da moldura */
-  height: auto !important; /* Mantém proporção original */
+.surprise-photo { /* Foto da carta */
+  width: 100%; /* Largura total */
+  max-width: 100%; /* Não passa da moldura */
+  height: auto; /* Mantém proporção */
   max-height: 78vh; /* Evita estourar a altura da tela */
-  object-fit: contain; /* Exibe a foto inteira sem cortar */
+  object-fit: contain; /* Mostra a foto inteira sem cortar */
   border-radius: 18px; /* Cantos arredondados */
-  display: block; /* Remove espaço vazio abaixo da imagem */
+  display: block; /* Evita espaço vazio embaixo */
   background: #041a22; /* Fundo escuro nas sobras */
-  cursor: zoom-in; /* Indica que pode ampliar */
+  cursor: zoom-in; /* Indica clique para ampliar */
 } /* Fecha .surprise-photo */
 
-.surprise-message { /* Legenda da carta na caixa */
-  margin: 0 !important; /* Remove margens extras */
+.surprise-message { /* Legenda da carta */
+  margin: 0; /* Sem margem extra */
   width: 100%; /* Largura total */
   padding: 12px 16px; /* Espaço interno */
   border-radius: 14px; /* Cantos arredondados */
   background: #082834; /* Fundo azul escuro */
-  border: 1px solid rgba(52, 211, 153, 0.42); /* Borda verde suave */
+  border: 1px solid rgba(52, 211, 153, 0.42); /* Borda verde */
   color: #dcfce7; /* Texto verde claro */
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Fonte monoespaçada */
-  font-size: 0.92rem; /* Tamanho da legenda */
-  line-height: 1.45; /* Altura de linha para leitura */
-  white-space: pre-line; /* Preserva quebras de linha do texto */
-  text-align: center; /* Centraliza a legenda */
+  font-size: 0.92rem; /* Tamanho */
+  line-height: 1.45; /* Altura entre linhas */
+  white-space: pre-line; /* Mantém quebras de linha */
+  text-align: center; /* Centralizado */
 } /* Fecha .surprise-message */
 
 .surprise-actions,
-.modal-egg-actions { /* Contêiner dos botões de ação da surpresa */
-  display: grid; /* Grade */
-  grid-template-columns: 1fr 1fr; /* Duas colunas de igual largura */
+.modal-egg-actions { /* Barra com 2 botões do Easter Egg */
+  display: grid; /* Layout em grade */
+  grid-template-columns: 1fr 1fr; /* Duas colunas iguais */
   gap: 12px; /* Espaço entre os botões */
   width: 100%; /* Largura total */
 } /* Fecha .surprise-actions, .modal-egg-actions */
 
-.modal-egg-actions { /* Ajuste específico dos botões dentro do modal */
+.modal-egg-actions { /* Espaçamento específico no modal */
   margin-top: 12px; /* Separa os botões da legenda */
 } /* Fecha .modal-egg-actions */
 
@@ -329,7 +329,7 @@ body { /* Corpo da página: define o visual base de todo o app */
   border-radius: 14px; /* Cantos arredondados */
   padding: 12px 14px; /* Espaço interno */
   font-weight: 700; /* Negrito */
-  font-size: 0.95rem; /* Tamanho do texto */
+  font-size: 0.95rem; /* Tamanho */
   cursor: pointer; /* Cursor de clique */
 } /* Fecha .surprise-next */
 
@@ -341,129 +341,27 @@ body { /* Corpo da página: define o visual base de todo o app */
   border-radius: 14px; /* Cantos arredondados */
   padding: 12px 14px; /* Espaço interno */
   font-weight: 800; /* Extra negrito */
-  font-size: 0.95rem; /* Tamanho do texto */
+  font-size: 0.95rem; /* Tamanho */
   cursor: pointer; /* Cursor de clique */
 } /* Fecha .surprise-close */
 
-.whatsapp-btn { /* Botão de contato no WhatsApp */
-  display: inline-block; /* Ajusta ao conteúdo com margens */
+.whatsapp-btn { /* Botão do WhatsApp */
+  display: inline-block; /* Ajusta ao texto */
   margin-top: 10px; /* Espaço acima */
   background: #16a34a; /* Verde */
   color: #fff; /* Texto branco */
-  text-decoration: none; /* Remove sublinhado de link */
+  text-decoration: none; /* Remove sublinhado */
   padding: 10px 18px; /* Espaço interno */
   border-radius: 12px; /* Cantos arredondados */
   font-weight: 700; /* Negrito */
 } /* Fecha .whatsapp-btn */
 
-footer { /* Rodapé da página */
-  text-align: center; /* Centraliza o texto */
-  margin: 24px 0 12px; /* Espaçamento vertical */
-  font-size: 0.78rem; /* Texto discreto */
-  opacity: 0.75; /* Reduz levemente a intensidade */
+footer { /* Rodapé */
+  text-align: center; /* Centralizado */
+  margin: 24px 0 12px; /* Espaço vertical */
+  font-size: 0.78rem; /* Texto pequeno */
+  opacity: 0.75; /* Levemente apagado */
 } /* Fecha footer */
 
-.nav-arrows { /* Grupo de botões flutuantes de rolagem */
-  position: fixed; /* Fixa na tela mesmo ao rolar */
-  right: 14px; /* Distância da borda direita */
-  bottom: 14px; /* Distância da borda inferior */
-  display: flex; /* Layout flexível */
-  flex-direction: column; /* Empilha as setas */
-  gap: 8px; /* Espaço entre setas */
-} /* Fecha .nav-arrows */
-
-.nav-arrow { /* Botão individual de seta */
-  width: 38px; /* Largura */
-  height: 38px; /* Altura */
-  border-radius: 999px; /* Formato circular */
-  border: 1px solid rgba(255, 255, 255, 0.2); /* Borda sutil */
-  background: #082630; /* Fundo escuro */
-  color: #fff; /* Cor da seta */
-  cursor: pointer; /* Cursor de clique */
-} /* Fecha .nav-arrow */
-
-.player-modal { /* Sobreposição escura da janela modal */
-  position: fixed; /* Cobre a viewport inteira */
-  inset: 0; /* Encosta nas quatro bordas */
-  background: rgba(0, 0, 0, 0.9); /* Fundo preto forte */
-  display: flex; /* Centraliza o conteúdo */
-  align-items: center; /* Centro vertical */
-  justify-content: center; /* Centro horizontal */
-  padding: 12px; /* Margem de segurança nas bordas */
-  z-index: 50; /* Fica acima dos demais elementos */
-  overflow-y: auto; /* Permite rolagem se a janela for curta */
-} /* Fecha .player-modal */
-
-.player-modal[hidden] { /* Modal oculto */
-  display: none; /* Remove da renderização */
-} /* Fecha .player-modal[hidden] */
-
-.player-box { /* Caixa padrão do modal */
-  width: 100%; /* Largura total disponível */
-  max-width: 720px; /* Limite máximo */
-  background: #071f27; /* Fundo azul escuro */
-  border-radius: 18px; /* Cantos arredondados */
-  padding: 14px; /* Espaço interno */
-  display: flex; /* Layout flexível */
-  flex-direction: column; /* Empilha topo, mídia e legenda */
-} /* Fecha .player-box */
-
-.player-box.is-poster-modal { /* Variação grande do modal para cartas/pôsteres */
-  width: min(96vw, 680px); /* Usa até 96% da largura ou 680px */
-  max-height: 95dvh; /* Limita altura à janela dinâmica */
-  background: #051c24; /* Fundo escuro */
-  border: 2px solid rgba(52, 211, 153, 0.65); /* Borda verde */
-  box-shadow: 0 0 36px rgba(14, 165, 233, 0.3); /* Brilho azul */
-  overflow-y: auto; /* Habilita rolagem interna se necessário */
-} /* Fecha .player-box.is-poster-modal */
-
-.player-top { /* Cabeçalho superior do modal */
-  display: flex; /* Alinha título e fechar em linha */
-  justify-content: space-between; /* Joga cada um para um canto */
-  align-items: center; /* Centraliza verticalmente */
-  margin-bottom: 10px; /* Espaço abaixo do cabeçalho */
-  font-weight: 700; /* Negrito */
-} /* Fecha .player-top */
-
-.player-close { /* Botão "✕" do modal */
-  background: transparent; /* Sem fundo */
-  border: none; /* Sem borda */
-  color: #fff; /* Cor branca */
-  font-size: 22px; /* Tamanho do ícone */
-  cursor: pointer; /* Cursor de clique */
-} /* Fecha .player-close */
-
-.player-box video { /* Player de vídeo dentro do modal */
-  width: 100%; /* Largura total */
-  max-height: 75vh; /* Limite vertical */
-  border-radius: 12px; /* Cantos arredondados */
-} /* Fecha .player-box video */
-
-.player-box img { /* Imagem ampliada dentro do modal */
-  width: 100%; /* Largura total */
-  max-height: 74dvh; /* Altura máxima proporcional à tela */
-  min-height: 42dvh; /* Altura mínima para manter presença visual */
-  object-fit: contain; /* Mostra a foto inteira sem cortar */
-  border-radius: 14px; /* Cantos arredondados */
-  background: #03151b; /* Fundo escuro nas laterais/bordas */
-  transition: transform 0.2s ease; /* Suaviza o efeito de zoom */
-} /* Fecha .player-box img */
-
-.player-box img.is-zoomed { /* Estado ampliado da imagem no modal */
-  transform: scale(1.35); /* Aplica zoom de 135% */
-  cursor: zoom-out; /* Indica clique para voltar ao normal */
-} /* Fecha .player-box img.is-zoomed */
-
-.modal-caption { /* Legenda exibida abaixo da foto no modal */
-  margin: 12px 0 0; /* Espaço acima da legenda */
-  padding: 12px 16px; /* Espaço interno */
-  border-radius: 14px; /* Cantos arredondados */
-  background: #082834; /* Fundo azul escuro */
-  border: 1px solid rgba(52, 211, 153, 0.45); /* Borda verde suave */
-  color: #dcfce7; /* Texto verde claro */
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Fonte monoespaçada */
-  font-size: 0.94rem; /* Tamanho da legenda */
-  line-height: 1.45; /* Espaçamento entre linhas */
-  text-align: center; /* Centraliza o texto */
-  white-space: pre-line; /* Mantém quebras de linha */
-} /* Fecha .modal-caption */
+.nav-arrows { /* Conjunto de setas flutuantes */
+  position: fixed; /* Fixa na tela ao rolar */
