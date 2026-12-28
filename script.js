@@ -1,15 +1,17 @@
 /* ============================================================================
-   MOMÔFLIX — script.js (v=438)
+   MOMÔFLIX — script.js (v=439)
    Guia rápido pra manter o PWA sem dor de cabeça:
    - Episódios e fotos vêm de: videos.json
    - Cartas secretas (Easter Egg) vêm de: surprises.json
    - Foto oficial do avatar no Suporte: SuporteOficial.jpg
+   - WhatsApp do Suporte: +5551996381984
    - Se mexer em arquivo no GitHub Pages e o celular mostrar versão velha,
-     suba o número do CACHE_VERSION (ex.: "v=439").
+     suba o número do CACHE_VERSION (ex.: "v=440").
    ============================================================================ */
 
-const CACHE_VERSION = "v=438"; // DICA: Suba esse número quando atualizar arquivos no GitHub.
+const CACHE_VERSION = "v=439"; // DICA: Suba esse número quando atualizar arquivos no GitHub.
 const SUPPORT_PHOTO_SRC = "SuporteOficial.jpg"; // DICA: Nome exato da foto do avatar no Suporte.
+const WHATSAPP_NUMBER = "5551996381984"; // DICA: Número sem + nem espaços para o link wa.me.
 
 // DICA: Só entra em cena se o videos.json falhar ou estiver vazio.
 const FALLBACK_MEDIA = [
@@ -40,7 +42,7 @@ let searchQuery = "";
 let surpriseBag = [];
 let lastSurpriseKey = "";
 let activeEggState = null;
-let activeInlineVideo = null; // Guarda o <video> que está tocando no feed pra pausar/reiniciar ao trocar.
+let activeInlineVideo = null;
 
 const tabs = Array.from(document.querySelectorAll(".tab"));
 const searchBox = document.getElementById("searchBox");
@@ -54,8 +56,9 @@ const supportSection = document.getElementById("supportSection");
 const hero = document.querySelector(".hero");
 const heroPhoto = document.getElementById("heroPhoto");
 const supportPhoto = document.getElementById("supportPhoto");
+const whatsappBtn = document.querySelector(".whatsapp-btn");
 
-const scrollButtons = Array.from(document.querySelectorAll(".nav-arrows .nav-arrow"));
+const scrollButtons = Array.from(document.querySelectorAll(".nav-arrow"));
 
 const surpriseBtn = document.getElementById("surpriseBtn");
 const surpriseBox = document.getElementById("surpriseBox");
@@ -132,7 +135,6 @@ function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
   tryNext();
 }
 
-// DICA: Dá zoom na própria imagem onde ela está (sem rolar até embaixo). Clicar de novo tira o zoom.
 function toggleImageZoom(imgEl, scale = 1.65) {
   if (!imgEl) return;
   const zoomed = imgEl.dataset.zoomed === "true";
@@ -158,24 +160,40 @@ function stopActiveVideo(resetTime = true) {
   if (!activeInlineVideo) return;
   try {
     activeInlineVideo.pause();
-    if (resetTime) activeInlineVideo.currentTime = 0;
+    if (resetTime && activeInlineVideo.readyState > 0) {
+      activeInlineVideo.currentTime = 0;
+    }
   } catch {}
   activeInlineVideo = null;
 }
 
+function isPhotoItem(item) {
+  if (item?.type === "photo") return true;
+  const src = (item?.src || "").toLowerCase();
+  return /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(src);
+}
+
+// DICA: Numera episódios automaticamente conforme a ordem do videos.json (01, 02, 03...).
+function getEpisodeLabel(item, episodeNumber) {
+  const rawKind = (item?.kind || "").trim();
+  if (isPhotoItem(item)) return rawKind || "FOTO";
+  if (/\d/.test(rawKind)) return rawKind;
+  const num = String(episodeNumber).padStart(2, "0");
+  return rawKind ? `${rawKind} ${num}` : `EPISÓDIO ${num}`;
+}
+
 function toggleInlineVideo(card, item, safeId) {
   let playerWrap = card.querySelector(".inline-player-wrap");
-  const existingVideo = card.querySelector("video.inline-video");
+  let videoEl = card.querySelector("video.inline-video");
 
   // Se o mesmo vídeo já está aberto, alterna pausar/tocar mantendo o loop.
-  if (existingVideo && playerWrap && !playerWrap.hidden) {
-    if (existingVideo.paused) {
-      stopActiveVideo(true);
-      existingVideo.loop = true;
-      activeInlineVideo = existingVideo;
-      existingVideo.play().catch(() => {});
+  if (videoEl && playerWrap && !playerWrap.hidden && videoEl.dataset.src === item.src) {
+    if (videoEl.paused) {
+      activeInlineVideo = videoEl;
+      videoEl.loop = true;
+      videoEl.play().catch(() => {});
     } else {
-      existingVideo.pause();
+      videoEl.pause();
     }
     return;
   }
@@ -186,9 +204,8 @@ function toggleInlineVideo(card, item, safeId) {
     const v = wrap.querySelector("video");
     if (v) {
       v.pause();
-      v.currentTime = 0;
       v.removeAttribute("src");
-      v.load();
+      v.dataset.src = "";
     }
     wrap.hidden = true;
   });
@@ -198,21 +215,38 @@ function toggleInlineVideo(card, item, safeId) {
     playerWrap.className = "inline-player-wrap";
     playerWrap.style.cssText = "width:100%;margin-top:10px;text-align:center;";
     playerWrap.innerHTML = `
-      <video class="inline-video" controls playsinline loop style="display:block;width:100%;max-height:70vh;margin:0 auto;border-radius:14px;background:#03151b;"></video>
+      <video class="inline-video" controls playsinline preload="metadata" loop style="display:block;width:100%;max-height:70vh;margin:0 auto;border-radius:14px;background:#03151b;"></video>
+      <p class="inline-error" style="display:none;margin:8px 0 0;color:#fca5a5;font-size:0.88rem;"></p>
       <p class="inline-caption" style="margin:10px 0 0;color:#cde8ee;font-size:0.95rem;text-align:center;">${item.description || "Momento especial do MOMÔFLIX."}</p>
     `;
     card.appendChild(playerWrap);
+    videoEl = playerWrap.querySelector("video.inline-video");
   }
 
-  const videoEl = playerWrap.querySelector("video.inline-video");
+  const errorEl = playerWrap.querySelector(".inline-error");
+  if (errorEl) {
+    errorEl.style.display = "none";
+    errorEl.textContent = "";
+  }
+
+  videoEl.onerror = () => {
+    if (errorEl) {
+      errorEl.style.display = "block";
+      errorEl.textContent = `Não consegui carregar o vídeo: ${item.src}`;
+    }
+  };
+
   videoEl.loop = true;
-  videoEl.currentTime = 0;
+  videoEl.dataset.src = item.src;
   videoEl.src = withVersion(item.src);
-  videoEl.load();
   playerWrap.hidden = false;
   card.classList.add("is-expanded");
   activeInlineVideo = videoEl;
-  videoEl.play().catch(() => {});
+
+  const playPromise = videoEl.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {});
+  }
 
   const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== safeId);
   recent.unshift(safeId);
@@ -261,23 +295,33 @@ function getItemId(item, index) {
 
 function getFilteredItems() {
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
-  const indexed = mediaItems.map((item, index) => ({ item, safeId: getItemId(item, index), index }));
+  let videoCounter = 0;
+
+  const indexed = mediaItems.map((item, index) => {
+    const isPhoto = isPhotoItem(item);
+    if (!isPhoto) videoCounter += 1;
+    return {
+      item,
+      safeId: getItemId(item, index),
+      index,
+      kindLabel: getEpisodeLabel(item, videoCounter)
+    };
+  });
 
   if (currentTab === "favorites") {
     return indexed.filter(({ safeId }) => favorites.includes(safeId));
   }
 
-  // Em "Recente", mostra os 3 últimos adicionados no videos.json.
   if (currentTab === "recent") {
     return indexed.slice(-3).reverse();
   }
 
   if (searchQuery.trim()) {
     const q = searchQuery.trim().toLowerCase();
-    return indexed.filter(({ item }) =>
+    return indexed.filter(({ item, kindLabel }) =>
       (item.title || "").toLowerCase().includes(q) ||
       (item.description || "").toLowerCase().includes(q) ||
-      (item.kind || "").toLowerCase().includes(q)
+      kindLabel.toLowerCase().includes(q)
     );
   }
 
@@ -311,7 +355,7 @@ function renderMediaList() {
   }
   emptyState.hidden = true;
 
-  list.forEach(({ item, safeId }) => {
+  list.forEach(({ item, safeId, kindLabel }) => {
     const card = document.createElement("article");
     card.className = "media-card";
     card.style.width = "100%";
@@ -325,7 +369,7 @@ function renderMediaList() {
     card.innerHTML = `
       <img class="thumb" src="${thumbSrc}" alt="${item.title || "Episódio"}" style="cursor:zoom-in;">
       <div class="media-info">
-        <span class="kind">${item.kind || "EPISÓDIO"}</span>
+        <span class="kind">${kindLabel}</span>
         <h3>${item.title || "Sem título"}</h3>
         <div class="actions">
           <button type="button" class="action like-btn ${isLiked ? "active" : ""}">${isLiked ? "👍 Curtido" : "👍 Curtir"}</button>
@@ -347,7 +391,7 @@ function renderMediaList() {
       if (ev.target.closest(".inline-player-wrap") || ev.target.closest(".inline-photo-wrap")) return;
       if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
         ev.stopPropagation();
-        if (item.type === "photo") {
+        if (isPhotoItem(item)) {
           toggleInlinePhoto(card, item, safeId);
         } else {
           toggleInlineVideo(card, item, safeId);
@@ -488,14 +532,39 @@ async function loadSurprisesJson() {
   surpriseBag = [];
 }
 
-scrollButtons.forEach((btn) => {
-  const label = (btn.textContent || "").trim();
-  if (label.includes("↑")) {
-    btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  } else if (label.includes("↓")) {
-    btn.addEventListener("click", () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }));
+function scrollPageTo(y) {
+  try {
+    window.scrollTo({ top: y, behavior: "smooth" });
+  } catch {
+    window.scrollTo(0, y);
   }
+  document.documentElement.scrollTop = y;
+  document.body.scrollTop = y;
+}
+
+scrollButtons.forEach((btn, idx) => {
+  const label = (btn.textContent || "").trim();
+  const isUp = label.includes("↑") || label.includes("▲") || idx === 0;
+  btn.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    if (isUp) {
+      scrollPageTo(0);
+    } else {
+      const bottom = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+      );
+      scrollPageTo(bottom);
+    }
+  });
 });
+
+if (whatsappBtn) {
+  const msg = encodeURIComponent("Oi, amô! Vim pelo MOMÔFLIX 💙💚");
+  whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  whatsappBtn.target = "_blank";
+  whatsappBtn.rel = "noopener noreferrer";
+}
 
 tabs.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
 searchBox.addEventListener("input", (e) => {
@@ -503,7 +572,6 @@ searchBox.addEventListener("input", (e) => {
   renderMediaList();
 });
 
-// Capa: clicar dá zoom na própria foto (sem rolar).
 if (hero && heroPhoto) {
   heroPhoto.style.cursor = "zoom-in";
   heroPhoto.addEventListener("click", (e) => {
@@ -512,7 +580,6 @@ if (hero && heroPhoto) {
   });
 }
 
-// Avatar do Suporte: clicar dá zoom na própria foto (sem rolar).
 if (supportPhoto) {
   supportPhoto.src = withVersion(SUPPORT_PHOTO_SRC);
   supportPhoto.dataset.resolvedSrc = SUPPORT_PHOTO_SRC;
@@ -524,7 +591,6 @@ if (supportPhoto) {
   });
 }
 
-// Botões do Easter Egg (só funcionam no Suporte).
 if (surpriseBtn) surpriseBtn.addEventListener("click", triggerEasterEgg);
 if (nextSurpriseBtn) nextSurpriseBtn.addEventListener("click", triggerEasterEgg);
 
@@ -543,7 +609,6 @@ if (closeSurpriseBtn && surpriseBox) {
   });
 }
 
-// Foto do Easter Egg: clicar dá zoom nela mesma (sem rolar).
 if (surprisePhoto) {
   surprisePhoto.addEventListener("click", (e) => {
     if (currentTab !== "support") return;
