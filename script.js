@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v=42";
+const CACHE_VERSION = "v=43";
 
 const FALLBACK_MEDIA = [
   {
@@ -118,13 +118,56 @@ function withVersion(url) {
   return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
 }
 
+function buildImageCandidates(src) {
+  if (!src) return [];
+  const clean = src.split("?")[0];
+  const lastSlash = clean.lastIndexOf("/");
+  const dir = lastSlash >= 0 ? clean.slice(0, lastSlash + 1) : "";
+  const file = lastSlash >= 0 ? clean.slice(lastSlash + 1) : clean;
+  const dot = file.lastIndexOf(".");
+  const base = dot >= 0 ? file.slice(0, dot) : file;
+  const ext = dot >= 0 ? file.slice(dot) : "";
+
+  const candidates = [
+    clean,
+    `${dir}${file.toLowerCase()}`,
+    `${dir}${base.replace(/^ep/i, "")}${ext}`,
+    `${dir}${base.replace(/^ep/i, "").toLowerCase()}${ext}`,
+    `${dir}egg${base.replace(/\D+/g, "")}${ext.toLowerCase()}`,
+    `${dir}Egg${base.replace(/\D+/g, "")}${ext}`
+  ];
+  return Array.from(new Set(candidates.filter(Boolean)));
+}
+
+function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
+  const candidates = buildImageCandidates(src);
+  if (!candidates.length) {
+    onFail?.("");
+    return;
+  }
+  let idx = 0;
+  const tryNext = () => {
+    if (idx >= candidates.length) {
+      onFail?.(src);
+      return;
+    }
+    const current = candidates[idx++];
+    imgEl.onload = () => {
+      imgEl.dataset.resolvedSrc = current;
+      onSuccess?.(current);
+    };
+    imgEl.onerror = tryNext;
+    imgEl.src = withVersion(current);
+  };
+  tryNext();
+}
+
 function openPhotoModal(src, title, caption = "", isEasterEgg = false) {
   videoPlayer.pause();
   videoPlayer.removeAttribute("src");
   videoPlayer.hidden = true;
 
   photoPlayer.classList.remove("is-zoomed");
-  photoPlayer.src = withVersion(src);
   photoPlayer.alt = title || "Imagem";
   photoPlayer.hidden = false;
 
@@ -143,6 +186,22 @@ function openPhotoModal(src, title, caption = "", isEasterEgg = false) {
 
   playerTitle.textContent = title || "Visualização";
   playerModal.hidden = false;
+
+  loadImageWithFallback(
+    photoPlayer,
+    src,
+    () => {
+      photoPlayer.hidden = false;
+    },
+    () => {
+      photoPlayer.hidden = true;
+      if (modalCaption) {
+        const base = caption || title || "Imagem";
+        modalCaption.textContent = `${base}\n[Não achei a imagem: ${src}]`;
+        modalCaption.hidden = false;
+      }
+    }
+  );
 }
 
 function openVideoModal(item) {
@@ -357,14 +416,17 @@ function showRandomSurprise(openInModal = true) {
     return;
   }
 
-  surprisePhoto.onload = () => {
-    surprisePhoto.hidden = false;
-  };
-  surprisePhoto.onerror = () => {
-    surprisePhoto.hidden = true;
-    surpriseMessage.textContent = `${message}\n[Não achei a imagem: ${imgSrc}]`;
-  };
-  surprisePhoto.src = withVersion(imgSrc);
+  loadImageWithFallback(
+    surprisePhoto,
+    imgSrc,
+    () => {
+      surprisePhoto.hidden = false;
+    },
+    () => {
+      surprisePhoto.hidden = true;
+      surpriseMessage.textContent = `${message}\n[Não achei a imagem: ${imgSrc}]`;
+    }
+  );
 
   if (openInModal) {
     openPhotoModal(imgSrc, "Carta Lendária", message, true);
@@ -416,7 +478,20 @@ if (hero) {
 }
 
 if (supportPhoto) {
-  supportPhoto.addEventListener("click", () => openPhotoModal("Suporte01.jpg", "Seu amô • Suporte", "", false));
+  loadImageWithFallback(
+    supportPhoto,
+    "Suporte01.jpg",
+    () => {
+      supportPhoto.hidden = false;
+    },
+    () => {
+      supportPhoto.hidden = false;
+    }
+  );
+  supportPhoto.addEventListener("click", () => {
+    const resolved = supportPhoto.dataset.resolvedSrc || "Suporte01.jpg";
+    openPhotoModal(resolved, "Seu amô • Suporte", "", false);
+  });
 }
 
 if (surpriseBtn && surpriseBox) {
@@ -456,8 +531,8 @@ if (modalCloseEggBtn) {
 
 if (surprisePhoto) {
   surprisePhoto.addEventListener("click", () => {
-    const src = surprisePhoto.getAttribute("src");
-    if (src) openPhotoModal(src.split("?")[0], "Carta Lendária", surpriseMessage.textContent, true);
+    const resolved = surprisePhoto.dataset.resolvedSrc || (surprisePhoto.getAttribute("src") || "").split("?")[0];
+    if (resolved) openPhotoModal(resolved, "Carta Lendária", surpriseMessage.textContent, true);
   });
 }
 
