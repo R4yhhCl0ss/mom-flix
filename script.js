@@ -1,17 +1,17 @@
 /* ============================================================================
-   MOMÔFLIX — script.js (v=436)
+   MOMÔFLIX — script.js (v=437)
    Guia rápido pra manter o PWA sem dor de cabeça:
    - Episódios e fotos vêm de: videos.json
    - Cartas secretas (Easter Egg) vêm de: surprises.json
    - Foto oficial do avatar no Suporte: SuporteOficial.jpg
    - Se mexer em arquivo no GitHub Pages e o celular mostrar versão velha,
-     suba o número do CACHE_VERSION (ex.: "v=437") e atualize o ?v= no index.html.
+     suba o número do CACHE_VERSION (ex.: "v=438").
    ============================================================================ */
 
-const CACHE_VERSION = "v=436"; // DICA: Troque este valor quando atualizar arquivos no GitHub pra furar o cache do PWA.
-const SUPPORT_PHOTO_SRC = "SuporteOficial.jpg"; // DICA: Nome exato da foto do avatar na aba Suporte (respeite maiúsculas/minúsculas).
+const CACHE_VERSION = "v=437"; // DICA: Suba esse número quando atualizar arquivos no GitHub.
+const SUPPORT_PHOTO_SRC = "SuporteOficial.jpg"; // DICA: Nome exato da foto do avatar no Suporte.
 
-// DICA: Só entra em cena se o videos.json falhar ou estiver vazio (não apague, serve de salva-vidas).
+// DICA: Só entra em cena se o videos.json falhar ou estiver vazio.
 const FALLBACK_MEDIA = [
   { id: "v1", kind: "EPISÓDIO", title: "✨ Cada momento ao seu lado ✨", type: "video", src: "01.mp4", thumb: "capa.jpg", description: "Um episódio só nosso." },
   { id: "v2", kind: "EPISÓDIO", title: "Em cada clique: você 💗", type: "video", src: "02.mp4", thumb: "capa.jpg", description: "Mais um capítulo favorito." },
@@ -27,22 +27,21 @@ const SURPRISE_FALLBACK = [
   { image: "epEgg05.jpg", text: "O meu lugar favorito é bem ao teu lado. 💙💚" }
 ];
 
-// DICA: Onde o navegador salva curtidas, favoritos e histórico local (não mexe no GitHub).
 const STORAGE_KEYS = {
   likes: "momoflix_likes_v1",
   favorites: "momoflix_favorites_v1",
   recent: "momoflix_recent_v1"
 };
 
-let mediaItems = []; // Guarda os itens carregados do videos.json.
-let surprises = []; // Guarda as cartas carregadas do surprises.json.
-let currentTab = "videos"; // Aba atual: "videos", "recent", "favorites" ou "support".
-let searchQuery = ""; // Texto digitado na barra de busca.
-let surpriseBag = []; // Sacola embaralhada pra não repetir carta seguida.
-let lastSurpriseKey = ""; // Evita sortear exatamente a mesma carta duas vezes seguidas.
-let activeEggState = null; // Guarda { src, title, caption } da carta aberta pra deixar atrás ao fechar o modal.
+let mediaItems = [];
+let surprises = [];
+let currentTab = "videos";
+let searchQuery = "";
+let surpriseBag = [];
+let lastSurpriseKey = "";
+let activeEggState = null;
+let activeInlineVideo = null; // Guarda o <video> que está tocando no feed pra pausar/reiniciar ao trocar.
 
-// Referências dos elementos do index.html (se mudar um id lá, tem que atualizar aqui).
 const tabs = Array.from(document.querySelectorAll(".tab"));
 const searchBox = document.getElementById("searchBox");
 const listTitle = document.getElementById("listTitle");
@@ -65,18 +64,128 @@ const surpriseMessage = document.getElementById("surpriseMessage");
 const nextSurpriseBtn = document.getElementById("nextSurpriseBtn");
 const closeSurpriseBtn = document.getElementById("closeSurpriseBtn");
 
-const playerModal = document.getElementById("playerModal");
-const playerBox = document.querySelector(".player-box");
-const playerTitle = document.getElementById("playerTitle");
-const closePlayerBtn = document.getElementById("closePlayerBtn");
-const videoPlayer = document.getElementById("videoPlayer");
-const photoPlayer = document.getElementById("photoPlayer");
-const modalCaption = document.getElementById("modalCaption");
-const modalEggActions = document.getElementById("modalEggActions");
-const modalNextEggBtn = document.getElementById("modalNextEggBtn");
-const modalCloseEggBtn = document.getElementById("modalCloseEggBtn");
+// Seção criada no fim da página para abrir imagens grandes rolando para baixo (sem modal em cima).
+let bottomShowcase = document.getElementById("bottomShowcase");
+let bottomShowcaseTitle = null;
+let bottomShowcasePhoto = null;
+let bottomShowcaseCaption = null;
+let bottomShowcaseEggActions = null;
+let bottomShowcaseNextBtn = null;
+let bottomShowcaseCloseBtn = null;
 
-// Lê arrays do localStorage sem quebrar o app se o JSON estiver corrompido.
+function ensureBottomShowcase() {
+  if (bottomShowcase) return;
+  const page = document.querySelector(".page") || document.body;
+  const footer = document.querySelector("footer");
+
+  bottomShowcase = document.createElement("section");
+  bottomShowcase.id = "bottomShowcase";
+  bottomShowcase.className = "bottom-showcase";
+  bottomShowcase.hidden = true;
+  bottomShowcase.style.cssText = [
+    "margin-top: 20px",
+    "padding: 16px",
+    "border-radius: 18px",
+    "background: #07222b",
+    "border: 1px solid rgba(52, 211, 153, 0.35)",
+    "text-align: center"
+  ].join(";");
+
+  bottomShowcase.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <h3 id="bottomShowcaseTitle" style="margin:0;font-size:1rem;color:#e9f6f8;">Visualização</h3>
+      <button id="bottomShowcaseCloseBtn" type="button" class="surprise-close" style="width:auto;padding:8px 14px;">Fechar</button>
+    </div>
+    <img id="bottomShowcasePhoto" alt="Imagem ampliada" style="display:block;width:100%;max-height:78vh;object-fit:contain;border-radius:14px;background:#03151b;margin:0 auto;" />
+    <p id="bottomShowcaseCaption" class="modal-caption" style="margin-top:12px;" hidden></p>
+    <div id="bottomShowcaseEggActions" class="modal-egg-actions" style="margin-top:12px;" hidden>
+      <button id="bottomShowcaseNextBtn" type="button" class="surprise-next">✨ Outra Surpresa</button>
+      <button id="bottomShowcaseEggCloseBtn" type="button" class="surprise-close">Fechar</button>
+    </div>
+  `;
+
+  if (footer && footer.parentNode === page) {
+    page.insertBefore(bottomShowcase, footer);
+  } else {
+    page.appendChild(bottomShowcase);
+  }
+
+  bottomShowcaseTitle = document.getElementById("bottomShowcaseTitle");
+  bottomShowcasePhoto = document.getElementById("bottomShowcasePhoto");
+  bottomShowcaseCaption = document.getElementById("bottomShowcaseCaption");
+  bottomShowcaseEggActions = document.getElementById("bottomShowcaseEggActions");
+  bottomShowcaseNextBtn = document.getElementById("bottomShowcaseNextBtn");
+  bottomShowcaseCloseBtn = document.getElementById("bottomShowcaseCloseBtn");
+  const eggCloseBtn = document.getElementById("bottomShowcaseEggCloseBtn");
+
+  bottomShowcaseCloseBtn?.addEventListener("click", closeBottomShowcase);
+  eggCloseBtn?.addEventListener("click", closeBottomShowcase);
+  bottomShowcaseNextBtn?.addEventListener("click", () => {
+    if (currentTab === "support") triggerEasterEgg();
+  });
+}
+
+function closeBottomShowcase() {
+  if (!bottomShowcase) return;
+  const wasEgg = Boolean(bottomShowcase.dataset.isEgg === "true");
+  bottomShowcase.hidden = true;
+  bottomShowcase.dataset.isEgg = "false";
+
+  if (wasEgg && currentTab === "support" && activeEggState?.src && surpriseBox && surprisePhoto) {
+    surpriseBox.hidden = false;
+    surpriseBtn?.setAttribute("aria-expanded", "true");
+    if (surpriseMessage) {
+      surpriseMessage.textContent = "";
+      surpriseMessage.hidden = true;
+    }
+    loadImageWithFallback(
+      surprisePhoto,
+      activeEggState.src,
+      () => { surprisePhoto.hidden = false; },
+      () => { surprisePhoto.hidden = true; }
+    );
+  }
+}
+
+function openAtBottom(src, title, caption = "", isEasterEgg = false) {
+  ensureBottomShowcase();
+  if (!bottomShowcase || !bottomShowcasePhoto) return;
+
+  bottomShowcase.dataset.isEgg = isEasterEgg ? "true" : "false";
+  if (bottomShowcaseTitle) bottomShowcaseTitle.textContent = title || "Visualização";
+
+  if (bottomShowcaseCaption) {
+    bottomShowcaseCaption.textContent = caption || "";
+    bottomShowcaseCaption.hidden = !caption;
+  }
+
+  if (bottomShowcaseEggActions) {
+    bottomShowcaseEggActions.hidden = !isEasterEgg;
+    bottomShowcaseEggActions.style.display = isEasterEgg ? "grid" : "none";
+  }
+
+  bottomShowcase.hidden = false;
+
+  if (!src) {
+    bottomShowcasePhoto.hidden = true;
+  } else {
+    loadImageWithFallback(
+      bottomShowcasePhoto,
+      src,
+      () => { bottomShowcasePhoto.hidden = false; },
+      () => {
+        bottomShowcasePhoto.hidden = true;
+        if (bottomShowcaseCaption) {
+          bottomShowcaseCaption.textContent = `${caption || title || "Imagem"}\n[Não achei a imagem: ${src}]`;
+          bottomShowcaseCaption.hidden = false;
+        }
+      }
+    );
+  }
+
+  bottomShowcase.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function readStorageArray(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -87,20 +196,17 @@ function readStorageArray(key) {
   }
 }
 
-// Salva arrays no localStorage.
 function writeStorageArray(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
 
-// Adiciona ?v=436 (ou &v=436) nos arquivos pra evitar cache antigo.
 function withVersion(url) {
   if (!url) return "";
   return url.includes("?") ? `${url}&${CACHE_VERSION}` : `${url}?${CACHE_VERSION}`;
 }
 
-// DICA: Ajuda no GitHub Pages (que diferencia maiúscula/minúscula) a achar variações do nome da imagem.
 function buildImageCandidates(src) {
   if (!src) return [];
   const clean = src.split("?")[0];
@@ -125,7 +231,6 @@ function buildImageCandidates(src) {
   ].filter(Boolean)));
 }
 
-// Testa os nomes candidatos até a imagem carregar de verdade.
 function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
   const candidates = buildImageCandidates(src);
   if (!candidates.length) {
@@ -149,121 +254,71 @@ function loadImageWithFallback(imgEl, src, onSuccess, onFail) {
   tryNext();
 }
 
-// Controla se o modal está em modo Easter Egg (com botões embaixo) ou modo normal (vídeo/foto).
-function setModalEggMode(enabled) {
-  const active = Boolean(enabled);
-  if (modalEggActions) {
-    modalEggActions.hidden = !active;
-    modalEggActions.style.display = active ? "grid" : "none";
-  }
-  if (playerBox) {
-    playerBox.classList.toggle("is-poster-modal", active);
-  }
+function stopActiveVideo(resetTime = true) {
+  if (!activeInlineVideo) return;
+  try {
+    activeInlineVideo.pause();
+    if (resetTime) activeInlineVideo.currentTime = 0;
+  } catch {}
+  activeInlineVideo = null;
 }
 
-// Abre foto ou carta grande no modal (com zoom ao clicar na foto).
-function openPhotoModal(src, title, caption = "", isEasterEgg = false) {
-  videoPlayer.pause();
-  videoPlayer.currentTime = 0;
-  videoPlayer.loop = false;
-  videoPlayer.removeAttribute("src");
-  videoPlayer.hidden = true;
+function toggleInlineVideo(card, item, safeId) {
+  let playerWrap = card.querySelector(".inline-player-wrap");
+  const existingVideo = card.querySelector("video.inline-video");
 
-  photoPlayer.classList.remove("is-zoomed");
-  photoPlayer.alt = title || "Imagem";
-  photoPlayer.hidden = false;
-
-  if (modalCaption) {
-    modalCaption.textContent = caption || "";
-    modalCaption.hidden = !caption;
-  }
-  setModalEggMode(isEasterEgg);
-
-  playerTitle.textContent = title || "Visualização";
-  playerModal.hidden = false;
-
-  if (!src) {
-    photoPlayer.hidden = true;
+  // Se o mesmo vídeo já está aberto, alterna pausar/tocar sem perder o loop.
+  if (existingVideo && playerWrap && !playerWrap.hidden) {
+    if (existingVideo.paused) {
+      stopActiveVideo(true);
+      existingVideo.loop = true;
+      activeInlineVideo = existingVideo;
+      existingVideo.play().catch(() => {});
+    } else {
+      existingVideo.pause();
+    }
     return;
   }
 
-  loadImageWithFallback(
-    photoPlayer,
-    src,
-    () => { photoPlayer.hidden = false; },
-    () => {
-      photoPlayer.hidden = true;
-      if (modalCaption) {
-        const base = caption || title || "Imagem";
-        modalCaption.textContent = `${base}\n[Não achei a imagem: ${src}]`;
-        modalCaption.hidden = false;
-      }
+  // Para e reseta qualquer outro vídeo antes de abrir o novo.
+  stopActiveVideo(true);
+  document.querySelectorAll(".inline-player-wrap").forEach((wrap) => {
+    const v = wrap.querySelector("video");
+    if (v) {
+      v.pause();
+      v.currentTime = 0;
+      v.removeAttribute("src");
+      v.load();
     }
-  );
-}
+    wrap.hidden = true;
+  });
 
-// Abre vídeo: loop infinito, começa do zero ao trocar, e NUNCA mostra botões de surpresa.
-function openVideoModal(item) {
-  photoPlayer.hidden = true;
-  photoPlayer.removeAttribute("src");
-  photoPlayer.classList.remove("is-zoomed");
-  if (modalCaption) {
-    modalCaption.textContent = "";
-    modalCaption.hidden = true;
+  if (!playerWrap) {
+    playerWrap = document.createElement("div");
+    playerWrap.className = "inline-player-wrap";
+    playerWrap.style.cssText = "width:100%;margin-top:10px;text-align:center;";
+    playerWrap.innerHTML = `
+      <video class="inline-video" controls playsinline loop style="display:block;width:100%;max-height:70vh;margin:0 auto;border-radius:14px;background:#03151b;"></video>
+      <p class="inline-caption" style="margin:10px 0 0;color:#cde8ee;font-size:0.95rem;text-align:center;">${item.description || "Momento especial do MOMÔFLIX."}</p>
+    `;
+    card.appendChild(playerWrap);
   }
-  setModalEggMode(false);
 
-  videoPlayer.pause();
-  videoPlayer.currentTime = 0;
-  videoPlayer.hidden = false;
-  videoPlayer.loop = true;
-  videoPlayer.src = withVersion(item.src);
-  videoPlayer.load();
-  videoPlayer.play().catch(() => {});
+  const videoEl = playerWrap.querySelector("video.inline-video");
+  videoEl.loop = true;
+  videoEl.currentTime = 0;
+  videoEl.src = withVersion(item.src);
+  videoEl.load();
+  playerWrap.hidden = false;
+  card.classList.add("is-expanded");
+  activeInlineVideo = videoEl;
+  videoEl.play().catch(() => {});
 
-  playerTitle.textContent = item.title || "Episódio";
-  playerModal.hidden = false;
-
-  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== item.id);
-  recent.unshift(item.id);
+  const recent = readStorageArray(STORAGE_KEYS.recent).filter((id) => id !== safeId);
+  recent.unshift(safeId);
   writeStorageArray(STORAGE_KEYS.recent, recent.slice(0, 20));
 }
 
-// Fecha o modal. Se era Easter Egg, deixa a foto aparecendo atrás no Suporte SEM a escrita embaixo.
-function closeModal() {
-  const wasEgg = Boolean(playerBox?.classList.contains("is-poster-modal"));
-
-  playerModal.hidden = true;
-  videoPlayer.pause();
-  videoPlayer.currentTime = 0;
-  videoPlayer.loop = false;
-  videoPlayer.removeAttribute("src");
-
-  photoPlayer.removeAttribute("src");
-  photoPlayer.classList.remove("is-zoomed");
-  if (modalCaption) {
-    modalCaption.textContent = "";
-    modalCaption.hidden = true;
-  }
-  setModalEggMode(false);
-
-  if (wasEgg && currentTab === "support" && activeEggState?.src && surpriseBox && surprisePhoto) {
-    surpriseBox.hidden = false;
-    surpriseBtn?.setAttribute("aria-expanded", "true");
-    if (surpriseMessage) {
-      surpriseMessage.textContent = "";
-      surpriseMessage.hidden = true;
-    }
-    loadImageWithFallback(
-      surprisePhoto,
-      activeEggState.src,
-      () => { surprisePhoto.hidden = false; },
-      () => { surprisePhoto.hidden = true; }
-    );
-  }
-}
-
-// Alterna curtir ou favoritar no celular/navegador.
 function toggleListItem(storageKey, id) {
   const current = readStorageArray(storageKey);
   const updated = current.includes(id) ? current.filter((item) => item !== id) : [id, ...current];
@@ -271,12 +326,10 @@ function toggleListItem(storageKey, id) {
   renderMediaList();
 }
 
-// DICA: Garante um ID único mesmo se você esquecer de colocar "id" nos 3 últimos itens do videos.json.
 function getItemId(item, index) {
   return item.id || item.src || `item-${index}`;
 }
 
-// Filtra os itens conforme a aba e a busca.
 function getFilteredItems() {
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const indexed = mediaItems.map((item, index) => ({ item, safeId: getItemId(item, index), index }));
@@ -302,8 +355,8 @@ function getFilteredItems() {
   return indexed;
 }
 
-// Desenha os cartões de episódios e fotos na tela.
 function renderMediaList() {
+  stopActiveVideo(true);
   const likes = readStorageArray(STORAGE_KEYS.likes);
   const favorites = readStorageArray(STORAGE_KEYS.favorites);
   const list = getFilteredItems();
@@ -318,6 +371,10 @@ function renderMediaList() {
   listTitle.textContent = titles[currentTab] || "Episódios e fotos";
   itemCount.textContent = `${list.length} ${list.length === 1 ? "item" : "itens"}`;
   mediaList.innerHTML = "";
+  mediaList.style.display = "flex";
+  mediaList.style.flexDirection = "column";
+  mediaList.style.alignItems = "center";
+  mediaList.style.gap = "14px";
 
   if (!list.length) {
     emptyState.hidden = false;
@@ -328,6 +385,10 @@ function renderMediaList() {
   list.forEach(({ item, safeId }) => {
     const card = document.createElement("article");
     card.className = "media-card";
+    card.style.width = "100%";
+    card.style.maxWidth = "680px";
+    card.style.flexWrap = "wrap";
+
     const isLiked = likes.includes(safeId);
     const isFav = favorites.includes(safeId);
     const thumbSrc = withVersion(item.thumb || "capa.jpg");
@@ -348,10 +409,14 @@ function renderMediaList() {
     `;
 
     card.addEventListener("click", (ev) => {
+      if (ev.target.closest(".inline-player-wrap")) return;
       if (ev.target.closest(".play") || ev.target.closest(".open-btn")) {
         ev.stopPropagation();
-        if (item.type === "photo") openPhotoModal(item.src || item.thumb, item.title, item.description || "", false);
-        else openVideoModal({ ...item, id: safeId });
+        if (item.type === "photo") {
+          openAtBottom(item.src || item.thumb, item.title, item.description || "", false);
+        } else {
+          toggleInlineVideo(card, item, safeId);
+        }
         return;
       }
       if (ev.target.closest(".like-btn")) { ev.stopPropagation(); toggleListItem(STORAGE_KEYS.likes, safeId); return; }
@@ -363,8 +428,8 @@ function renderMediaList() {
   });
 }
 
-// Troca de aba.
 function setActiveTab(tabName) {
+  stopActiveVideo(true);
   currentTab = tabName;
   tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
   const isSupport = tabName === "support";
@@ -373,7 +438,6 @@ function setActiveTab(tabName) {
   if (!isSupport) renderMediaList();
 }
 
-// Funções do Easter Egg (exclusivo da aba Suporte).
 function getSurprisePool() {
   return surprises.length ? surprises : SURPRISE_FALLBACK;
 }
@@ -434,11 +498,10 @@ function triggerEasterEgg() {
     );
   }
 
-  // Já abre grande com a escrita embaixo ao clicar no botão.
-  openPhotoModal(imgSrc, "Carta Lendária", message, true);
+  // Abre grande lá embaixo, rolando a tela até lá, com a escrita embaixo.
+  openAtBottom(imgSrc, "Carta Lendária", message, true);
 }
 
-// Aceita JSON em formato de array direto [...] ou dentro de { items: [...] } / { surprises: [...] }.
 function extractArrayFromJson(data) {
   if (Array.isArray(data)) return data;
   if (data && typeof data === "object") {
@@ -449,7 +512,6 @@ function extractArrayFromJson(data) {
   return [];
 }
 
-// DICA: Lê os episódios e fotos do arquivo videos.json.
 async function loadMediaJson() {
   try {
     const res = await fetch(withVersion("videos.json"), { cache: "no-store" });
@@ -461,12 +523,11 @@ async function loadMediaJson() {
       return;
     }
   } catch (err) {
-    console.warn("Falha ao ler videos.json (verifique vírgulas/aspas):", err);
+    console.warn("Falha ao ler videos.json:", err);
   }
   mediaItems = FALLBACK_MEDIA;
 }
 
-// DICA: Lê as cartas do Easter Egg do arquivo surprises.json.
 async function loadSurprisesJson() {
   for (const file of ["surprises.json", "Surprise.json"]) {
     try {
@@ -480,14 +541,13 @@ async function loadSurprisesJson() {
         return;
       }
     } catch (err) {
-      console.warn(`Falha ao ler ${file} (verifique vírgulas/aspas):`, err);
+      console.warn(`Falha ao ler ${file}:`, err);
     }
   }
   surprises = SURPRISE_FALLBACK;
   surpriseBag = [];
 }
 
-// DICA: Botões flutuantes de subir (↑) e descer (↓) a página.
 scrollButtons.forEach((btn) => {
   const label = (btn.textContent || "").trim();
   if (label.includes("↑")) {
@@ -497,37 +557,32 @@ scrollButtons.forEach((btn) => {
   }
 });
 
-// Eventos de navegação e busca.
 tabs.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
 searchBox.addEventListener("input", (e) => {
   searchQuery = e.target.value || "";
   renderMediaList();
 });
 
-// Capa (sem modo surpresa).
 if (hero) {
   hero.addEventListener("click", (e) => {
     if (e.target.closest(".round-icon")) return;
     const src = heroPhoto ? heroPhoto.getAttribute("src") || "capa.jpg" : "capa.jpg";
-    openPhotoModal(src.split("?")[0], "Capa do MOMÔFLIX", "", false);
+    openAtBottom(src.split("?")[0], "Capa do MOMÔFLIX", "", false);
   });
 }
 
-// Avatar do Suporte: clicar em cima abre grande no modal (e clicar na foto aberta aplica zoom).
 if (supportPhoto) {
   supportPhoto.src = withVersion(SUPPORT_PHOTO_SRC);
   supportPhoto.dataset.resolvedSrc = SUPPORT_PHOTO_SRC;
   supportPhoto.hidden = false;
   supportPhoto.addEventListener("click", () => {
     const resolved = supportPhoto.dataset.resolvedSrc || SUPPORT_PHOTO_SRC;
-    openPhotoModal(resolved, "Seu amô • Suporte", "", false);
+    openAtBottom(resolved, "Seu amô • Suporte", "", false);
   });
 }
 
-// Botões do Easter Egg (só funcionam no Suporte).
 if (surpriseBtn) surpriseBtn.addEventListener("click", triggerEasterEgg);
 if (nextSurpriseBtn) nextSurpriseBtn.addEventListener("click", triggerEasterEgg);
-if (modalNextEggBtn) modalNextEggBtn.addEventListener("click", triggerEasterEgg);
 
 if (closeSurpriseBtn && surpriseBox) {
   closeSurpriseBtn.addEventListener("click", () => {
@@ -536,24 +591,14 @@ if (closeSurpriseBtn && surpriseBox) {
   });
 }
 
-if (modalCloseEggBtn) modalCloseEggBtn.addEventListener("click", closeModal);
-
-// Clicar na foto do Easter Egg atrás abre ela grande de novo com a escrita embaixo.
 if (surprisePhoto) {
   surprisePhoto.addEventListener("click", () => {
     if (currentTab !== "support" || !activeEggState) return;
-    openPhotoModal(activeEggState.src, activeEggState.title, activeEggState.caption, true);
+    openAtBottom(activeEggState.src, activeEggState.title, activeEggState.caption, true);
   });
 }
 
-// Fechar modal e alternar zoom na foto aberta.
-if (closePlayerBtn) closePlayerBtn.addEventListener("click", closeModal);
-if (playerModal) playerModal.addEventListener("click", (e) => { if (e.target === playerModal) closeModal(); });
-if (photoPlayer) photoPlayer.addEventListener("click", () => photoPlayer.classList.toggle("is-zoomed"));
-
-// Inicialização do PWA.
 (async function init() {
-  setModalEggMode(false);
   await Promise.all([loadMediaJson(), loadSurprisesJson()]);
   renderMediaList();
 })();
