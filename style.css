@@ -208,7 +208,7 @@ body {
 
 .support-card {
   background: #07222b;
-  border: 1px solid rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.25);
   border-radius: 18px;
   padding: 20px;
   text-align: center;
@@ -221,12 +221,12 @@ body {
 
 .support-photo {
   display: block;
-  width: 118px;
-  height: 118px;
+  width: 124px;
+  height: 124px;
   border-radius: 999px;
   object-fit: cover;
   border: 3px solid #22c55e;
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.28);
+  box-shadow: 0 0 22px rgba(14, 165, 233, 0.35);
   background: #082d38;
   cursor: pointer;
 }
@@ -257,7 +257,6 @@ body {
   cursor: pointer;
 }
 
-/* Easter Egg: azul e verde, carta grande em cima e legenda embaixo */
 .surprise-box {
   width: 100% !important;
   max-width: 560px !important;
@@ -324,8 +323,8 @@ body {
 .surprise-next {
   width: 100%;
   background: #07222b;
-  color: #86efac;
-  border: 1.5px solid rgba(34, 197, 94, 0.55);
+  color: #7dd3fc;
+  border: 1.5px solid rgba(14, 165, 233, 0.6);
   border-radius: 14px;
   padding: 12px 14px;
   font-weight: 700;
